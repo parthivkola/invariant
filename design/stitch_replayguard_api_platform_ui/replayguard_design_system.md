@@ -201,15 +201,29 @@ motion:
 
 ## Components
 
-Component implementations live as individual HTML sticker sheet files in
-`components/`. Each file contains the canonical, styled HTML components with
-`<!-- COMPONENT: name -->` comment markers. Read each file before use.
+| Component | Variants and behavior |
+| --- | --- |
+| App shell | Primary navigation, project switcher, breadcrumb and action slot. Current section has visible selection and an accessible name. |
+| Button and link | Primary, secondary, destructive and icon-only controls. Links navigate. Buttons act. Include focus, disabled and pending states. Name every icon-only control. |
+| Status badge | Use a domain and state to select label, icon and semantic tone. Distinguish verdicts, findings, tasks and baseline approvals. Hide decorative icons from assistive technology. |
+| Form field | Visible label, associated help and error, required state and read-only variant. Provide dedicated inputs for environment references, JSON, methods and JSON Pointers. |
+| Record collection | Desktop table, tablet condensed table and mobile record list share filter, sort and pagination state. Provide a keyboard-accessible primary link on each row. |
+| Progress and attempt timeline | Show completed cases out of total, task state, retry reason and correlation ID. Announce meaningful changes politely. |
+| Diff and code viewer | Side-by-side or unified with labeled tabs and added/removed markers. Preserve whitespace and line numbers, provide jump-to-pointer and scope scrolling to the code region. |
+| Evidence inspector | Open verified evidence by stable ID. Show source, locator and sanitized excerpt. Use a drawer where space permits and a dedicated page on compact widths. |
+| Confirmation and notice | Confirmation manages focus and returns it to its trigger on cancel. Inline notices cover loading, empty, no matches, error, success, queue delay and unavailable evidence. |
 
-- **Badge** → `@components/badge.html` — `badge-numeric`, `badge-dot`
-- **Button** → `@components/button.html` — `button-primary`, `button-icon`, `button-with-icon`
-- **Input Field** → `@components/input-field.html` — `input-field-text`, `input-field-icon`
-- **Table** → `@components/table.html` — `table-standard`, `table-interactive`, `table-selectable`
-- **Tabs** → `@components/tabs.html` — `tabs-horizontal`, `tabs-with-icon`
+Shared preview styles live in [replayguard.css](replayguard.css). The [freeze](UI-UX-Freeze.md) defines component behavior in context.
+
+### Responsive implementation
+
+| Width | Shell | Content and interaction |
+| --- | --- | --- |
+| ≥1200 CSS px | 240 px sidebar, 52 px header, 24–32 px content gutters | Full tables, side-by-side JSON and adjacent secondary inspectors where space permits. |
+| 768–1199 CSS px | 64 px rail with accessible labels, 16–24 px gutters | Condense secondary columns into record detail. Use two columns where readable and stack inspectors as needed. |
+| ≤767 CSS px | Compact header, 16 px gutters, six-section bottom navigation with safe-area inset | Single column, 2×2 metrics where space permits, record lists and unified diff by default. Place secondary actions in labeled overflow or inline. Keep touch targets at least 44×44 px. |
+
+Stack form rows and wrap metadata at narrow widths and increased zoom. Keep horizontal scrolling inside code and table regions. Reserve bottom spacing for navigation and sticky actions. Keep the same actions and data accessible across widths. The desktop, tablet and mobile exports are representative reference compositions.
 
 ## Do's and Don'ts
 

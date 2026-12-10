@@ -108,8 +108,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+<link rel="stylesheet" href="../replayguard.css">
+<script defer src="../replayguard.js"></script>
 </head>
-<body class="bg-background text-on-background font-body antialiased">
+<body data-screen="03" data-layout="tablet" class="bg-background text-on-background font-body antialiased">
   <div class="min-h-[1024px] flex bg-background text-on-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
     <!-- Tablet Icon Rail -->
@@ -123,12 +125,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </svg>
         </div>
         <nav aria-label="Primary navigation" class="flex flex-col items-center gap-sm w-full px-xs">
-          <a href="../overview-tablet/OverviewTablet.html" title="Overview" aria-label="Overview" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">dashboard</span></a>
-          <a href="../projects-tablet/ProjectsTablet.html" aria-current="page" title="Projects" aria-label="Projects" class="w-11 h-11 flex items-center justify-center rounded bg-surface-selected text-text-primary border border-border"><span class="material-symbols-outlined text-[20px]">folder</span></a>
-          <a href="../test-cases-tablet/TestCasesTablet.html" title="Test Cases" aria-label="Test Cases" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">checklist</span></a>
-          <a href="#" title="Baselines" aria-label="Baselines" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">verified</span></a>
-          <a href="../regression-analysis-tablet/RegressionAnalysisTablet.html" title="Runs" aria-label="Runs" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">play_circle</span></a>
-          <a href="#" title="Settings" aria-label="Settings" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">settings</span></a>
+          <a href="../01_overview_tablet_834_1194/code.html" title="Overview" aria-label="Overview" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">dashboard</span></a>
+          <a href="../02_projects_tablet_834_1194/code.html" aria-current="page" title="Projects" aria-label="Projects" class="w-11 h-11 flex items-center justify-center rounded bg-surface-selected text-text-primary border border-border"><span class="material-symbols-outlined text-[20px]">folder</span></a>
+          <a href="../04_test_cases_tablet_834_1194/code.html" title="Test Cases" aria-label="Test Cases" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">checklist</span></a>
+          <a href="../06_baselines_tablet_834_1194/code.html" title="Baselines" aria-label="Baselines" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">verified</span></a>
+          <a href="../08_run_history_tablet_834_1194/code.html" title="Runs" aria-label="Runs" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">play_circle</span></a>
+          <a href="../12_settings_ci_cd_tablet_834_1194/code.html" title="Settings" aria-label="Settings" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">settings</span></a>
         </nav>
       </div>
       <span class="font-mono text-mono-sm text-text-muted">v2.4</span>
@@ -138,7 +140,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <header class="h-[52px] px-md border-b border-border bg-background flex items-center justify-between gap-sm">
         <span class="font-label text-label-md text-text-primary">Commerce API — Config</span>
         <div class="flex items-center gap-sm">
-          <a href="../projects-tablet/ProjectsTablet.html" class="px-sm py-xs bg-secondary text-on-secondary rounded border border-border font-label text-label-md">Cancel</a>
+          <a class="px-sm py-xs bg-secondary text-on-secondary rounded border border-border font-label text-label-md" href="../02_projects_tablet_834_1194/code.html">Cancel</a>
           <button type="button" class="px-md py-xs bg-primary text-on-primary rounded border border-primary font-label text-label-md">Save</button>
         </div>
       </header>
@@ -152,8 +154,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <input type="text" value="Commerce API" class="px-sm py-sm bg-surface-secondary text-text-primary font-body text-body-sm rounded border border-border">
             </label>
             <label class="flex flex-col gap-xs">
-              <span class="font-label text-label-md text-text-primary">Credential reference</span>
-              <input type="text" value="ref:COMMERCE_API_TEST_TOKEN" readonly class="px-sm py-sm bg-surface-secondary text-text-secondary font-mono text-mono-sm rounded border border-border">
+              <span class="font-label text-label-md text-text-primary">Description</span><input value="" data-new-clear placeholder="Optional description">
             </label>
           </div>
         </section>
@@ -197,7 +198,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="font-body text-body-sm text-text-secondary">Allow mutation requests (requires explicit opt-in and isolated test data; read-only default).</span>
           </label>
         </section>
-      </main>
+      <section class="rg-panel"><h2>Environment secret references</h2><div class="rg-fields"><label class="rg-field">Baseline secret reference<input value="ref:COMMERCE_BASELINE_TOKEN" data-new-clear></label><label class="rg-field">Candidate secret reference<input value="ref:COMMERCE_CANDIDATE_TOKEN" data-new-clear></label></div></section>
+<section class="rg-panel"><h2>Latency policy</h2><label class="rg-field"><span><input type="checkbox"> Enable blocking latency regressions</span></label><p>Default: advisory when the median increases by more than both 30% and 50 ms.</p></section>
+</main>
     </div>
   </div>
 

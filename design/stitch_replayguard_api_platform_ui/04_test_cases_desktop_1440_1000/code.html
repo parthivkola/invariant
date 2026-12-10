@@ -108,8 +108,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+<link rel="stylesheet" href="../replayguard.css">
+<script defer src="../replayguard.js"></script>
 </head>
-<body class="bg-background text-on-background font-body antialiased">
+<body data-screen="04" data-layout="desktop" class="bg-background text-on-background font-body antialiased">
   <div class="min-h-[1024px] flex bg-background text-on-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
     <!-- Desktop Sidebar (240px) -->
@@ -141,27 +143,27 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
 
         <nav aria-label="Primary navigation" class="p-sm flex flex-col gap-xs">
-          <a href="../overview-desktop/OverviewDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary">
+          <a href="../01_overview_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
             <span class="font-label text-label-md">Overview</span>
           </a>
-          <a href="../projects-desktop/ProjectsDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary">
+          <a href="../02_projects_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">folder</span>
             <span class="font-label text-label-md">Projects</span>
           </a>
-          <a href="#" aria-current="page" class="flex items-center gap-sm px-sm py-sm rounded bg-surface-selected text-text-primary border border-border">
+          <a href="../04_test_cases_desktop_1440_1000/code.html" aria-current="page" class="flex items-center gap-sm px-sm py-sm rounded bg-surface-selected text-text-primary border border-border">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">checklist</span>
             <span class="font-label text-label-md">Test Cases</span>
           </a>
-          <a href="#" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary">
+          <a href="../06_baselines_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified</span>
             <span class="font-label text-label-md">Baselines</span>
           </a>
-          <a href="../regression-analysis-desktop/RegressionAnalysisDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary">
+          <a href="../08_run_history_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_circle</span>
             <span class="font-label text-label-md">Runs</span>
           </a>
-          <a href="#" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary">
+          <a href="../12_settings_ci_cd_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
             <span class="font-label text-label-md">Settings</span>
           </a>
@@ -184,11 +186,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </nav>
 
         <div class="flex items-center gap-sm">
-          <button type="button" class="inline-flex items-center gap-xs px-md py-sm bg-secondary text-on-secondary rounded border border-border hover:bg-surface-hover font-label text-label-md">
+          <a class="inline-flex items-center gap-xs px-md py-sm bg-secondary text-on-secondary rounded border border-border hover:bg-surface-hover font-label text-label-md" href="../15_json_import_desktop_1440_1000/code.html">
             <span class="material-symbols-outlined text-[16px]" aria-hidden="true">upload_file</span>
             <span>Import JSON</span>
-          </button>
-          <a href="../request-editor-desktop/RequestEditorDesktop.html" class="inline-flex items-center gap-xs px-md py-sm bg-primary text-on-primary rounded border border-primary hover:bg-text-secondary font-label text-label-md">
+          </a>
+          <a class="inline-flex items-center gap-xs px-md py-sm bg-primary text-on-primary rounded border border-primary hover:bg-text-secondary font-label text-label-md" href="../05_request_editor_desktop_1440_1000/code.html?mode=new">
             <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
             <span>New test case</span>
           </a>
@@ -248,7 +250,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <td class="px-md py-sm"><span class="inline-flex items-center gap-xs px-sm py-xs rounded bg-success-surface text-on-success-surface border border-border font-mono text-mono-sm">VALID</span></td>
                 <td class="px-md py-sm text-right">
                   <div class="inline-flex items-center gap-xs">
-                    <a href="../request-editor-desktop/RequestEditorDesktop.html" class="px-sm py-xs bg-surface-secondary border border-border rounded text-text-primary hover:bg-surface-hover font-label text-label-md">Edit</a>
+                    <a href="../05_request_editor_desktop_1440_1000/code.html" class="px-sm py-xs bg-surface-secondary border border-border rounded text-text-primary hover:bg-surface-hover font-label text-label-md">Edit</a>
                     <button type="button" class="px-sm py-xs bg-surface-secondary border border-border rounded text-text-secondary hover:text-text-primary font-label text-label-md">Duplicate</button>
                     <button type="button" aria-label="Delete Get User Profile" class="w-8 h-8 inline-flex items-center justify-center bg-surface-secondary border border-border rounded text-text-muted hover:text-on-error-surface"><span class="material-symbols-outlined text-[16px]">delete</span></button>
                   </div>
@@ -262,7 +264,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <td class="px-md py-sm"><span class="inline-flex items-center gap-xs px-sm py-xs rounded bg-success-surface text-on-success-surface border border-border font-mono text-mono-sm">VALID</span></td>
                 <td class="px-md py-sm text-right">
                   <div class="inline-flex items-center gap-xs">
-                    <a href="../request-editor-desktop/RequestEditorDesktop.html" class="px-sm py-xs bg-surface-secondary border border-border rounded text-text-primary hover:bg-surface-hover font-label text-label-md">Edit</a>
+                    <a href="../05_request_editor_desktop_1440_1000/code.html" class="px-sm py-xs bg-surface-secondary border border-border rounded text-text-primary hover:bg-surface-hover font-label text-label-md">Edit</a>
                     <button type="button" class="px-sm py-xs bg-surface-secondary border border-border rounded text-text-secondary hover:text-text-primary font-label text-label-md">Duplicate</button>
                     <button type="button" aria-label="Delete List Products" class="w-8 h-8 inline-flex items-center justify-center bg-surface-secondary border border-border rounded text-text-muted hover:text-on-error-surface"><span class="material-symbols-outlined text-[16px]">delete</span></button>
                   </div>
@@ -276,7 +278,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <td class="px-md py-sm"><span class="inline-flex items-center gap-xs px-sm py-xs rounded bg-success-surface text-on-success-surface border border-border font-mono text-mono-sm">VALID</span></td>
                 <td class="px-md py-sm text-right">
                   <div class="inline-flex items-center gap-xs">
-                    <a href="../request-editor-desktop/RequestEditorDesktop.html" class="px-sm py-xs bg-surface-secondary border border-border rounded text-text-primary hover:bg-surface-hover font-label text-label-md">Edit</a>
+                    <a href="../05_request_editor_desktop_1440_1000/code.html" class="px-sm py-xs bg-surface-secondary border border-border rounded text-text-primary hover:bg-surface-hover font-label text-label-md">Edit</a>
                     <button type="button" class="px-sm py-xs bg-surface-secondary border border-border rounded text-text-secondary hover:text-text-primary font-label text-label-md">Duplicate</button>
                     <button type="button" aria-label="Delete Get Order Details" class="w-8 h-8 inline-flex items-center justify-center bg-surface-secondary border border-border rounded text-text-muted hover:text-on-error-surface"><span class="material-symbols-outlined text-[16px]">delete</span></button>
                   </div>
@@ -290,7 +292,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <td class="px-md py-sm"><span class="inline-flex items-center gap-xs px-sm py-xs rounded bg-success-surface text-on-success-surface border border-border font-mono text-mono-sm">VALID</span></td>
                 <td class="px-md py-sm text-right">
                   <div class="inline-flex items-center gap-xs">
-                    <a href="../request-editor-desktop/RequestEditorDesktop.html" class="px-sm py-xs bg-surface-secondary border border-border rounded text-text-primary hover:bg-surface-hover font-label text-label-md">Edit</a>
+                    <a href="../05_request_editor_desktop_1440_1000/code.html" class="px-sm py-xs bg-surface-secondary border border-border rounded text-text-primary hover:bg-surface-hover font-label text-label-md">Edit</a>
                     <button type="button" class="px-sm py-xs bg-surface-secondary border border-border rounded text-text-secondary hover:text-text-primary font-label text-label-md">Duplicate</button>
                     <button type="button" aria-label="Delete Get Active Cart" class="w-8 h-8 inline-flex items-center justify-center bg-surface-secondary border border-border rounded text-text-muted hover:text-on-error-surface"><span class="material-symbols-outlined text-[16px]">delete</span></button>
                   </div>
@@ -304,7 +306,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <td class="px-md py-sm"><span class="inline-flex items-center gap-xs px-sm py-xs rounded bg-success-surface text-on-success-surface border border-border font-mono text-mono-sm">VALID</span></td>
                 <td class="px-md py-sm text-right">
                   <div class="inline-flex items-center gap-xs">
-                    <a href="../request-editor-desktop/RequestEditorDesktop.html" class="px-sm py-xs bg-surface-secondary border border-border rounded text-text-primary hover:bg-surface-hover font-label text-label-md">Edit</a>
+                    <a href="../05_request_editor_desktop_1440_1000/code.html" class="px-sm py-xs bg-surface-secondary border border-border rounded text-text-primary hover:bg-surface-hover font-label text-label-md">Edit</a>
                     <button type="button" class="px-sm py-xs bg-surface-secondary border border-border rounded text-text-secondary hover:text-text-primary font-label text-label-md">Duplicate</button>
                     <button type="button" aria-label="Delete Health Check" class="w-8 h-8 inline-flex items-center justify-center bg-surface-secondary border border-border rounded text-text-muted hover:text-on-error-surface"><span class="material-symbols-outlined text-[16px]">delete</span></button>
                   </div>

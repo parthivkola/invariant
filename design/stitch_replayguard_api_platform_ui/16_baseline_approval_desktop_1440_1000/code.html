@@ -108,8 +108,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+<link rel="stylesheet" href="../replayguard.css">
+<script defer src="../replayguard.js"></script>
 </head>
-<body class="bg-background text-on-background font-body antialiased">
+<body data-screen="16" data-layout="desktop" class="bg-background text-on-background font-body antialiased">
   <div class="min-h-[1024px] flex bg-background text-on-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
     <aside class="w-60 shrink-0 min-h-[1024px] bg-nav border-r border-border flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
@@ -126,12 +128,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span class="font-mono text-mono-sm text-text-muted">v2.4</span>
         </div>
         <nav aria-label="Primary navigation" class="p-sm flex flex-col gap-xs">
-          <a href="../overview-desktop/OverviewDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[18px]">dashboard</span><span class="font-label text-label-md">Overview</span></a>
-          <a href="../projects-desktop/ProjectsDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[18px]">folder</span><span class="font-label text-label-md">Projects</span></a>
-          <a href="../test-cases-desktop/TestCasesDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[18px]">checklist</span><span class="font-label text-label-md">Test Cases</span></a>
-          <a href="../baselines-desktop/BaselinesDesktop.html" aria-current="page" class="flex items-center gap-sm px-sm py-sm rounded bg-surface-selected text-text-primary border border-border"><span class="material-symbols-outlined text-[18px]">verified</span><span class="font-label text-label-md">Baselines</span></a>
-          <a href="../runs-desktop/RunsDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[18px]">play_circle</span><span class="font-label text-label-md">Runs</span></a>
-          <a href="../settings-desktop/SettingsDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[18px]">settings</span><span class="font-label text-label-md">Settings</span></a>
+          <a href="../01_overview_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[18px]">dashboard</span><span class="font-label text-label-md">Overview</span></a>
+          <a href="../02_projects_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[18px]">folder</span><span class="font-label text-label-md">Projects</span></a>
+          <a href="../04_test_cases_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[18px]">checklist</span><span class="font-label text-label-md">Test Cases</span></a>
+          <a href="../06_baselines_desktop_1440_1000/code.html" aria-current="page" class="flex items-center gap-sm px-sm py-sm rounded bg-surface-selected text-text-primary border border-border"><span class="material-symbols-outlined text-[18px]">verified</span><span class="font-label text-label-md">Baselines</span></a>
+          <a href="../08_run_history_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[18px]">play_circle</span><span class="font-label text-label-md">Runs</span></a>
+          <a href="../12_settings_ci_cd_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[18px]">settings</span><span class="font-label text-label-md">Settings</span></a>
         </nav>
       </div>
       <div class="p-md border-t border-border flex flex-col gap-xs">
@@ -143,23 +145,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <div class="flex-1 min-w-0 flex flex-col">
       <header class="h-[52px] px-lg border-b border-border bg-background flex items-center justify-between gap-md shrink-0">
         <nav aria-label="Breadcrumb" class="flex items-center gap-xs">
-          <a href="../baselines-desktop/BaselinesDesktop.html" class="font-label text-label-md text-text-muted hover:text-text-primary">Baselines</a>
+          <a href="../06_baselines_desktop_1440_1000/code.html" class="font-label text-label-md text-text-muted hover:text-text-primary">Baselines</a>
           <span class="text-text-muted">/</span>
-          <a href="../baseline-review-desktop/BaselineReviewDesktop.html" class="font-label text-label-md text-text-muted hover:text-text-primary">v1.4 Candidate</a>
+          <a href="../07_baseline_review_desktop_1440_1000/code.html" class="font-label text-label-md text-text-muted hover:text-text-primary">v1.4 draft</a>
           <span class="text-text-muted">/</span>
           <span class="font-label text-label-md text-text-primary">Approval Confirmation</span>
         </nav>
         <div class="flex items-center gap-sm">
-          <a href="../baseline-review-desktop/BaselineReviewDesktop.html" class="px-md py-sm bg-secondary text-on-secondary rounded border border-border hover:bg-surface-hover font-label text-label-md">Cancel</a>
-          <a href="../baselines-desktop/BaselinesDesktop.html" class="px-md py-sm bg-primary text-on-primary rounded border border-primary hover:bg-text-secondary font-label text-label-md">Approve baseline v1.4</a>
+          <a class="px-md py-sm bg-secondary text-on-secondary rounded border border-border hover:bg-surface-hover font-label text-label-md" href="../07_baseline_review_desktop_1440_1000/code.html">Cancel</a>
+          <a href="../06_baselines_desktop_1440_1000/code.html" class="px-md py-sm bg-primary text-on-primary rounded border border-primary hover:bg-text-secondary font-label text-label-md">Approve baseline v1.4</a>
         </div>
       </header>
 
       <main class="flex-1 p-lg flex flex-col gap-lg max-w-4xl w-full">
         <div>
-          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-text-primary">Confirm Baseline Promotion</h1>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-text-primary">Confirm baseline approval</h1>
           <p class="font-body text-body-sm text-text-secondary mt-xs">
-            Promoting candidate capture <span class="font-mono text-mono-sm text-text-primary">v1.4 (a81c92f)</span> will replace <span class="font-mono text-mono-sm text-text-primary">v1.3 (b761d2e)</span> as the active CI/CD reference for <span class="font-mono text-mono-sm text-text-primary">Commerce API</span>.
+            Approve the reviewed capture as immutable revision v1.4 for Commerce API. Existing runs and CI workflows keep their pinned revision IDs.
           </p>
         </div>
 
@@ -167,24 +169,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="flex flex-col gap-xs">
             <span class="font-label text-label-sm text-text-muted">CURRENT APPROVED</span>
             <span class="font-mono text-mono-sm text-text-primary">v1.3 · b761d2e</span>
-            <span class="font-label text-label-sm text-text-secondary">5 endpoints · http://baseline:8080</span>
+            <span class="font-label text-label-sm text-text-secondary">20 fixtures · http://baseline:8080</span>
           </div>
           <div class="flex flex-col gap-xs">
-            <span class="font-label text-label-sm text-text-muted">CANDIDATE VERSION</span>
-            <span class="font-mono text-mono-sm text-text-primary">v1.4 · a81c92f</span>
-            <span class="font-label text-label-sm text-text-secondary">5 endpoints · http://candidate:8080</span>
+            <span class="font-label text-label-sm text-text-muted">REVIEWED CAPTURE</span>
+            <span class="font-mono text-mono-sm text-text-primary">v1.4 · c04f11a</span>
+            <span class="font-label text-label-sm text-text-secondary">20 fixtures · http://baseline:8080</span>
           </div>
           <div class="flex flex-col gap-xs">
             <span class="font-label text-label-sm text-text-muted">SCHEMA DELTA</span>
             <span class="inline-flex self-start items-center gap-xs px-sm py-xs rounded-sm bg-warning-surface text-on-warning-surface font-mono text-mono-sm">1 BREAKING · 1 LATENCY</span>
-            <span class="font-label text-label-sm text-text-secondary">3 endpoints unchanged</span>
+            <span class="font-label text-label-sm text-text-secondary">18 endpoints unchanged</span>
           </div>
         </section>
 
         <section class="border border-border rounded-md bg-surface overflow-hidden">
           <div class="px-md py-sm bg-surface-secondary border-b border-border flex items-center justify-between">
             <h2 class="font-headline text-headline-sm text-text-primary">Changes Included in v1.4</h2>
-            <span class="font-mono text-mono-sm text-text-muted">Source run: RG-1042</span>
+            <span class="font-mono text-mono-sm text-text-muted">Capture: c04f11a</span>
           </div>
           <div class="divide-y divide-border">
             <div class="px-md py-sm flex items-center justify-between gap-md">
@@ -211,14 +213,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <section class="border border-border rounded-md bg-surface p-md flex flex-col gap-md">
           <label class="flex flex-col gap-xs">
             <span class="font-label text-label-md text-text-primary">Approval note (recorded in audit log)</span>
-            <input type="text" value="Intentional removal of legacy /email field in UserResponse v1.4" class="px-sm py-sm bg-surface-secondary text-text-primary font-body text-body-sm rounded border border-border">
+            <input type="text" placeholder="Optional reason for the change" class="px-sm py-sm bg-surface-secondary text-text-primary font-body text-body-sm rounded border border-border">
           </label>
           <label class="flex items-start gap-sm">
-            <input type="checkbox" checked class="mt-xs rounded-sm bg-surface-elevated border-border-strong">
-            <span class="font-body text-body-sm text-text-primary">I confirm the schema change on <span class="font-mono text-mono-sm">/api/users/42</span> is intentional and authorize <span class="font-mono text-mono-sm">v1.4 (a81c92f)</span> as the new CI/CD baseline.</span>
+            <input type="checkbox" class="mt-xs rounded-sm bg-surface-elevated border-border-strong">
+            <span class="font-body text-body-sm text-text-primary">I confirm the schema change on <span class="font-mono text-mono-sm">/api/users/42</span> is intentional and authorize <span class="font-mono text-mono-sm">v1.4 (c04f11a)</span> as a new approved revision.</span>
           </label>
         </section>
-      </main>
+      <p class="rg-note">The workflow must explicitly select v1.4 to use it in CI. Previous approved revisions remain available.</p>
+</main>
     </div>
   </div>
 

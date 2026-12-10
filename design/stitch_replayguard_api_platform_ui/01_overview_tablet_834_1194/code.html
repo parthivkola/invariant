@@ -108,8 +108,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+<link rel="stylesheet" href="../replayguard.css">
+<script defer src="../replayguard.js"></script>
 </head>
-<body class="bg-background text-on-background font-body antialiased">
+<body data-screen="01" data-layout="tablet" class="bg-background text-on-background font-body antialiased">
   <div class="min-h-[1024px] flex bg-background text-on-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
     <!-- Tablet Compact Navigation Icon Rail (64px) -->
@@ -126,22 +128,22 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <!-- Primary Navigation Rail -->
         <nav aria-label="Primary navigation" class="flex flex-col items-center gap-sm w-full px-xs">
-          <a href="#" aria-current="page" title="Overview" aria-label="Overview" class="w-11 h-11 flex items-center justify-center rounded bg-surface-selected text-text-primary border border-border">
+          <a href="../01_overview_tablet_834_1194/code.html" aria-current="page" title="Overview" aria-label="Overview" class="w-11 h-11 flex items-center justify-center rounded bg-surface-selected text-text-primary border border-border">
             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
           </a>
-          <a href="#" title="Projects" aria-label="Projects" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary">
+          <a href="../02_projects_tablet_834_1194/code.html" title="Projects" aria-label="Projects" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary">
             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">folder</span>
           </a>
-          <a href="#" title="Test Cases" aria-label="Test Cases" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary">
+          <a href="../04_test_cases_tablet_834_1194/code.html" title="Test Cases" aria-label="Test Cases" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary">
             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">checklist</span>
           </a>
-          <a href="#" title="Baselines" aria-label="Baselines" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary">
+          <a href="../06_baselines_tablet_834_1194/code.html" title="Baselines" aria-label="Baselines" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary">
             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">verified</span>
           </a>
-          <a href="#" title="Runs" aria-label="Runs" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary">
+          <a href="../08_run_history_tablet_834_1194/code.html" title="Runs" aria-label="Runs" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary">
             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">play_circle</span>
           </a>
-          <a href="#" title="Settings" aria-label="Settings" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary">
+          <a href="../12_settings_ci_cd_tablet_834_1194/code.html" title="Settings" aria-label="Settings" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary">
             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
           </a>
         </nav>
@@ -195,7 +197,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <span class="material-symbols-outlined text-[14px]" aria-hidden="true">error</span>
                 <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">RELEASE GATE: FAIL</span>
               </span>
-              <a href="../regression-analysis-tablet/RegressionAnalysisTablet.html" class="inline-flex items-center gap-xs px-sm py-xs bg-secondary text-on-secondary rounded border border-border hover:bg-surface-hover">
+              <a href="../11_regression_analysis_tablet_834_1194/code.html" class="inline-flex items-center gap-xs px-sm py-xs bg-secondary text-on-secondary rounded border border-border hover:bg-surface-hover">
                 <span data-design-text-token="label-md" class="font-label text-label-md">Inspect RG-1042</span>
                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
               </a>
@@ -325,7 +327,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
         </section>
 
-      </main>
+      <div class="rg-actions"><a class="rg-link" href="../10_run_details_tablet_834_1194/code.html">Latest completed run</a> <a class="rg-link" href="../02_projects_tablet_834_1194/code.html?mode=new">Create project</a></div>
+</main>
     </div>
   </div>
 

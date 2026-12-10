@@ -108,8 +108,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+<link rel="stylesheet" href="../replayguard.css">
+<script defer src="../replayguard.js"></script>
 </head>
-<body class="bg-background text-on-background font-body antialiased">
+<body data-screen="18" data-layout="desktop" class="bg-background text-on-background font-body antialiased">
   <div class="min-h-[1024px] flex bg-background text-on-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
     <aside class="w-60 shrink-0 min-h-[1024px] bg-nav border-r border-border flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
@@ -126,12 +128,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span class="font-mono text-mono-sm text-text-muted">v2.4</span>
         </div>
         <nav aria-label="Primary navigation" class="p-sm flex flex-col gap-xs">
-          <a href="../overview-desktop/OverviewDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[18px]">dashboard</span><span class="font-label text-label-md">Overview</span></a>
-          <a href="../projects-desktop/ProjectsDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[18px]">folder</span><span class="font-label text-label-md">Projects</span></a>
-          <a href="../test-cases-desktop/TestCasesDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[18px]">checklist</span><span class="font-label text-label-md">Test Cases</span></a>
-          <a href="../baselines-desktop/BaselinesDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[18px]">verified</span><span class="font-label text-label-md">Baselines</span></a>
-          <a href="../runs-desktop/RunsDesktop.html" aria-current="page" class="flex items-center gap-sm px-sm py-sm rounded bg-surface-selected text-text-primary border border-border"><span class="material-symbols-outlined text-[18px]">play_circle</span><span class="font-label text-label-md">Runs</span></a>
-          <a href="../settings-desktop/SettingsDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[18px]">settings</span><span class="font-label text-label-md">Settings</span></a>
+          <a href="../01_overview_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[18px]">dashboard</span><span class="font-label text-label-md">Overview</span></a>
+          <a href="../02_projects_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[18px]">folder</span><span class="font-label text-label-md">Projects</span></a>
+          <a href="../04_test_cases_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[18px]">checklist</span><span class="font-label text-label-md">Test Cases</span></a>
+          <a href="../06_baselines_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[18px]">verified</span><span class="font-label text-label-md">Baselines</span></a>
+          <a href="../08_run_history_desktop_1440_1000/code.html" aria-current="page" class="flex items-center gap-sm px-sm py-sm rounded bg-surface-selected text-text-primary border border-border"><span class="material-symbols-outlined text-[18px]">play_circle</span><span class="font-label text-label-md">Runs</span></a>
+          <a href="../12_settings_ci_cd_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[18px]">settings</span><span class="font-label text-label-md">Settings</span></a>
         </nav>
       </div>
       <div class="p-md border-t border-border flex flex-col gap-xs">
@@ -143,14 +145,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <div class="flex-1 min-w-0 flex flex-col">
       <header class="h-[52px] px-lg border-b border-border bg-background flex items-center justify-between gap-md shrink-0">
         <nav aria-label="Breadcrumb" class="flex items-center gap-xs">
-          <a href="../runs-desktop/RunsDesktop.html" class="font-label text-label-md text-text-muted hover:text-text-primary">Runs</a>
+          <a href="../08_run_history_desktop_1440_1000/code.html" class="font-label text-label-md text-text-muted hover:text-text-primary">Runs</a>
           <span class="text-text-muted">/</span>
-          <a href="../run-details-desktop/RunDetailsDesktop.html" class="font-label text-label-md text-text-muted hover:text-text-primary">RG-1042</a>
+          <a href="../10_run_details_desktop_1440_1000/code.html" class="font-label text-label-md text-text-muted hover:text-text-primary">RG-1042</a>
           <span class="text-text-muted">/</span>
           <span class="font-label text-label-md text-text-primary">AI Diagnosis Evidence</span>
         </nav>
         <div class="flex items-center gap-sm">
-          <a href="../regression-analysis-desktop/RegressionAnalysisDesktop.html" class="px-md py-sm bg-secondary text-on-secondary rounded border border-border hover:bg-surface-hover font-label text-label-md">View diff</a>
+          <a href="../11_regression_analysis_desktop_1440_1000/code.html" class="px-md py-sm bg-secondary text-on-secondary rounded border border-border hover:bg-surface-hover font-label text-label-md">View diff</a>
           <button type="button" class="px-md py-sm bg-primary text-on-primary rounded border border-primary hover:bg-text-secondary font-label text-label-md">Export diagnosis JSON</button>
         </div>
       </header>
@@ -169,14 +171,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <section class="border border-border rounded-md bg-surface p-md flex flex-col gap-sm">
           <div class="flex items-center justify-between border-b border-border pb-xs">
             <h2 class="font-headline text-headline-sm text-text-primary">Root-Cause Hypothesis</h2>
-            <span class="font-mono text-mono-sm text-text-muted">Model: gpt-4.1-mini · Evidence: E-01, E-02, E-03</span>
+            <span class="font-mono text-mono-sm text-text-muted">Confidence: High · Evidence: E-01, E-02, E-03</span>
           </div>
           <p class="font-body text-body-sm text-text-primary">
-            Commit <span class="font-mono text-mono-sm">a81c92f</span> removed the <span class="font-mono text-mono-sm">email</span> property from <span class="font-mono text-mono-sm">serializeUserResponse()</span> in <span class="font-mono text-mono-sm">src/dto/UserResponse.ts</span> as part of PII minimization, breaking the required <span class="font-mono text-mono-sm">/email</span> contract against baseline <span class="font-mono text-mono-sm">v1.3</span>.
-          </p>
+            Commit <span class="font-mono text-mono-sm">a81c92f</span> likely removed the field from the serialized response. See the sanitized diff, correlated log and deterministic finding below.</p>
           <div class="flex items-center gap-md pt-xs font-mono text-mono-sm text-text-secondary">
-            <span>Suggested action: Restore <span class="text-text-primary">email</span> field or approve baseline <span class="text-text-primary">v1.4</span> if removal is intentional.</span>
-          </div>
+            <span>Next check: verify whether the serializer change was intentional.</span></div>
         </section>
 
         <div class="flex flex-col gap-md">
@@ -184,7 +184,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <section class="border border-border rounded-md bg-surface overflow-hidden">
             <div class="px-md py-sm bg-surface-secondary border-b border-border flex items-center justify-between">
               <div class="flex items-center gap-sm">
-                <span class="px-sm py-xs rounded-sm bg-surface-elevated border border-border font-mono text-mono-sm text-text-primary">E-01</span>
+                <span id="E-01" class="px-sm py-xs rounded-sm bg-surface-elevated border border-border font-mono text-mono-sm text-text-primary">E-01</span>
                 <span class="font-label text-label-md text-text-primary">Git Commit Diff · a81c92f</span>
               </div>
               <span class="font-mono text-mono-sm text-text-muted">src/dto/UserResponse.ts</span>
@@ -203,10 +203,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <section class="border border-border rounded-md bg-surface overflow-hidden">
             <div class="px-md py-sm bg-surface-secondary border-b border-border flex items-center justify-between">
               <div class="flex items-center gap-sm">
-                <span class="px-sm py-xs rounded-sm bg-surface-elevated border border-border font-mono text-mono-sm text-text-primary">E-02</span>
+                <span id="E-02" class="px-sm py-xs rounded-sm bg-surface-elevated border border-border font-mono text-mono-sm text-text-primary">E-02</span>
                 <span class="font-label text-label-md text-text-primary">Candidate Application Log Trace</span>
               </div>
-              <span class="font-mono text-mono-sm text-text-muted">candidate:8080 · req_id=rg1042_01</span>
+              <span class="font-mono text-mono-sm text-text-muted">candidate:8080 · req_id=req-8821-a81c92f</span>
             </div>
             <pre class="p-md font-mono text-mono-sm leading-6 text-text-secondary overflow-x-auto">2026-12-10T03:41:12.104Z INFO  [http] GET /api/users/42 status=200 duration=45ms
 2026-12-10T03:41:12.105Z DEBUG [dto]  serializeUserResponse fields=[id,name,role] pii_redacted=true</pre>
@@ -216,7 +216,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <section class="border border-border rounded-md bg-surface overflow-hidden">
             <div class="px-md py-sm bg-surface-secondary border-b border-border flex items-center justify-between">
               <div class="flex items-center gap-sm">
-                <span class="px-sm py-xs rounded-sm bg-surface-elevated border border-border font-mono text-mono-sm text-text-primary">E-03</span>
+                <span id="E-03" class="px-sm py-xs rounded-sm bg-surface-elevated border border-border font-mono text-mono-sm text-text-primary">E-03</span>
                 <span class="font-label text-label-md text-text-primary">Deterministic Schema Contract Diff</span>
               </div>
               <span class="px-sm py-xs rounded-sm bg-error-surface text-on-error-surface font-mono text-mono-sm">BREAKING</span>
@@ -226,7 +226,8 @@ Expected: string (required in baseline v1.3)
 Actual:   &lt;missing&gt; (omitted in candidate a81c92f)</pre>
           </section>
         </div>
-      </main>
+      <section class="rg-panel"><h2>Diagnosis context</h2><p>Confidence: High. An environment-specific response transformation is another possibility. Missing evidence: confirmation of the intended API contract.</p><div class="rg-actions"><a class="rg-link" href="#E-01">E-01 · Commit diff</a><a class="rg-link" href="#E-02">E-02 · Candidate log</a><a class="rg-link" href="#E-03">E-03 · Comparator finding</a></div></section>
+</main>
     </div>
   </div>
 

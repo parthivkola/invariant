@@ -108,8 +108,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+<link rel="stylesheet" href="../replayguard.css">
+<script defer src="../replayguard.js"></script>
 </head>
-<body class="bg-background text-on-background font-body antialiased">
+<body data-screen="10" data-layout="tablet" class="bg-background text-on-background font-body antialiased">
   <div class="min-h-[1024px] flex bg-background text-on-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
     <aside class="w-16 shrink-0 min-h-[1024px] bg-nav border-r border-border flex flex-col items-center justify-between py-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
       <div class="flex flex-col items-center gap-md w-full">
@@ -121,12 +123,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </svg>
         </div>
         <nav aria-label="Primary navigation" class="flex flex-col items-center gap-sm w-full px-xs">
-          <a href="../overview-tablet/OverviewTablet.html" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">dashboard</span></a>
-          <a href="../projects-tablet/ProjectsTablet.html" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">folder</span></a>
-          <a href="../test-cases-tablet/TestCasesTablet.html" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">checklist</span></a>
-          <a href="../baselines-tablet/BaselinesTablet.html" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">verified</span></a>
-          <a href="../runs-tablet/RunsTablet.html" aria-current="page" class="w-11 h-11 flex items-center justify-center rounded bg-surface-selected text-text-primary border border-border"><span class="material-symbols-outlined text-[20px]">play_circle</span></a>
-          <a href="#" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">settings</span></a>
+          <a href="../01_overview_tablet_834_1194/code.html" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">dashboard</span></a>
+          <a href="../02_projects_tablet_834_1194/code.html" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">folder</span></a>
+          <a href="../04_test_cases_tablet_834_1194/code.html" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">checklist</span></a>
+          <a href="../06_baselines_tablet_834_1194/code.html" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">verified</span></a>
+          <a href="../08_run_history_tablet_834_1194/code.html" aria-current="page" class="w-11 h-11 flex items-center justify-center rounded bg-surface-selected text-text-primary border border-border"><span class="material-symbols-outlined text-[20px]">play_circle</span></a>
+          <a href="../12_settings_ci_cd_tablet_834_1194/code.html" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">settings</span></a>
         </nav>
       </div>
       <span class="font-mono text-mono-sm text-text-muted">v2.4</span>
@@ -140,7 +142,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
         <div class="flex items-center gap-sm">
           <button type="button" class="px-sm py-xs bg-secondary text-on-secondary rounded border border-border font-label text-label-md">Export</button>
-          <a href="../new-replay-tablet/NewReplayTablet.html" class="px-sm py-xs bg-primary text-on-primary rounded border border-primary font-label text-label-md">Replay</a>
+          <a href="../09_new_replay_tablet_834_1194/code.html" class="px-sm py-xs bg-primary text-on-primary rounded border border-primary font-label text-label-md">Replay</a>
         </div>
       </header>
 
@@ -167,24 +169,27 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <td class="px-md py-sm text-text-primary">GET /api/users/42</td>
                 <td class="px-md py-sm text-on-error-surface">SCHEMA_REQUIRED_REMOVED (/email)</td>
                 <td class="px-md py-sm"><span class="px-sm py-xs rounded bg-error-surface text-on-error-surface border border-border">BREAKING</span></td>
-                <td class="px-md py-sm text-right"><a href="../regression-analysis-tablet/RegressionAnalysisTablet.html" class="px-sm py-xs bg-primary text-on-primary rounded font-label text-label-md">Inspect</a></td>
+                <td class="px-md py-sm text-right"><a href="../11_regression_analysis_tablet_834_1194/code.html" class="px-sm py-xs bg-primary text-on-primary rounded font-label text-label-md">Inspect</a></td>
               </tr>
               <tr class="hover:bg-surface-hover">
                 <td class="px-md py-sm text-text-primary">GET /api/orders/101</td>
                 <td class="px-md py-sm text-on-warning-surface">Latency +58 ms (+48.3%)</td>
                 <td class="px-md py-sm"><span class="px-sm py-xs rounded bg-warning-surface text-on-warning-surface border border-border">WARNING</span></td>
-                <td class="px-md py-sm text-right"><a href="../regression-analysis-tablet/RegressionAnalysisTablet.html" class="px-sm py-xs bg-surface-secondary border border-border rounded font-label text-label-md text-text-primary">Inspect</a></td>
+                <td class="px-md py-sm text-right"><a href="../11_regression_analysis_tablet_834_1194/code.html" class="px-sm py-xs bg-surface-secondary border border-border rounded font-label text-label-md text-text-primary">Inspect</a></td>
               </tr>
               <tr class="hover:bg-surface-hover">
                 <td class="px-md py-sm text-text-secondary">GET /api/products</td>
                 <td class="px-md py-sm text-text-muted">No findings</td>
                 <td class="px-md py-sm"><span class="px-sm py-xs rounded bg-success-surface text-on-success-surface border border-border">PASS</span></td>
-                <td class="px-md py-sm text-right"><a href="../regression-analysis-tablet/RegressionAnalysisTablet.html" class="px-sm py-xs bg-surface-secondary border border-border rounded font-label text-label-md text-text-secondary">View</a></td>
+                <td class="px-md py-sm text-right"><a href="../11_regression_analysis_tablet_834_1194/code.html" class="px-sm py-xs bg-surface-secondary border border-border rounded font-label text-label-md text-text-secondary">View</a></td>
               </tr>
             </tbody>
           </table>
         </section>
-      </main>
+      <div class="rg-actions"><a class="rg-link" href="../11_regression_analysis_tablet_834_1194/code.html">Inspect /email finding</a> <a class="rg-link" href="../17_latency_comparison_tablet_834_1194/code.html">View latency comparison</a></div>
+<section class="rg-panel"><h2>Filter case results</h2><div class="rg-fields"><label class="rg-field">Finding severity<select><option>All severities</option><option>BREAKING</option><option>WARNING</option><option>INFO</option><option>INCONCLUSIVE</option></select></label></div></section>
+<p class="rg-note">Commit a81c92f · baseline v1.3 (b761d2e) · CI/CD · Completed 20/20</p>
+</main>
     </div>
   </div>
 

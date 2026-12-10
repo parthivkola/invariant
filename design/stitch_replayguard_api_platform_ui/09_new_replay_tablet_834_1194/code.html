@@ -108,8 +108,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+<link rel="stylesheet" href="../replayguard.css">
+<script defer src="../replayguard.js"></script>
 </head>
-<body class="bg-background text-on-background font-body antialiased">
+<body data-screen="09" data-layout="tablet" class="bg-background text-on-background font-body antialiased">
   <div class="min-h-[1024px] flex bg-background text-on-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
     <aside class="w-16 shrink-0 min-h-[1024px] bg-nav border-r border-border flex flex-col items-center justify-between py-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
       <div class="flex flex-col items-center gap-md w-full">
@@ -121,12 +123,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </svg>
         </div>
         <nav aria-label="Primary navigation" class="flex flex-col items-center gap-sm w-full px-xs">
-          <a href="../overview-tablet/OverviewTablet.html" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">dashboard</span></a>
-          <a href="../projects-tablet/ProjectsTablet.html" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">folder</span></a>
-          <a href="../test-cases-tablet/TestCasesTablet.html" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">checklist</span></a>
-          <a href="../baselines-tablet/BaselinesTablet.html" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">verified</span></a>
-          <a href="../runs-tablet/RunsTablet.html" aria-current="page" class="w-11 h-11 flex items-center justify-center rounded bg-surface-selected text-text-primary border border-border"><span class="material-symbols-outlined text-[20px]">play_circle</span></a>
-          <a href="#" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">settings</span></a>
+          <a href="../01_overview_tablet_834_1194/code.html" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">dashboard</span></a>
+          <a href="../02_projects_tablet_834_1194/code.html" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">folder</span></a>
+          <a href="../04_test_cases_tablet_834_1194/code.html" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">checklist</span></a>
+          <a href="../06_baselines_tablet_834_1194/code.html" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">verified</span></a>
+          <a href="../08_run_history_tablet_834_1194/code.html" aria-current="page" class="w-11 h-11 flex items-center justify-center rounded bg-surface-selected text-text-primary border border-border"><span class="material-symbols-outlined text-[20px]">play_circle</span></a>
+          <a href="../12_settings_ci_cd_tablet_834_1194/code.html" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">settings</span></a>
         </nav>
       </div>
       <span class="font-mono text-mono-sm text-text-muted">v2.4</span>
@@ -136,8 +138,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <header class="h-[52px] px-md border-b border-border bg-background flex items-center justify-between gap-sm">
         <span class="font-label text-label-md text-text-primary">New Replay</span>
         <div class="flex items-center gap-sm">
-          <a href="../runs-tablet/RunsTablet.html" class="px-sm py-xs bg-secondary text-on-secondary rounded border border-border font-label text-label-md">Cancel</a>
-          <a href="../run-details-tablet/RunDetailsTablet.html" class="px-md py-xs bg-primary text-on-primary rounded border border-primary font-label text-label-md">Start replay</a>
+          <a href="../08_run_history_tablet_834_1194/code.html" class="px-sm py-xs bg-secondary text-on-secondary rounded border border-border font-label text-label-md">Cancel</a>
+          <a class="px-md py-xs bg-primary text-on-primary rounded border border-primary font-label text-label-md" href="../13_live_execution_tablet_834_1194/code.html">Start replay</a>
         </div>
       </header>
 
@@ -147,14 +149,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <label class="flex flex-col gap-xs"><span class="font-label text-label-md text-text-primary">Approved baseline</span><select class="px-sm py-sm bg-surface-secondary text-text-primary font-mono text-mono-sm rounded border border-border"><option>v1.3 · b761d2e</option></select></label>
           <label class="flex flex-col gap-xs"><span class="font-label text-label-md text-text-primary">Candidate env</span><select class="px-sm py-sm bg-surface-secondary text-text-primary font-mono text-mono-sm rounded border border-border"><option>http://candidate:8080</option></select></label>
           <label class="flex flex-col gap-xs"><span class="font-label text-label-md text-text-primary">Commit SHA</span><input type="text" value="a81c92f" class="px-sm py-sm bg-surface-secondary text-text-primary font-mono text-mono-sm rounded border border-border"></label>
-          <label class="flex flex-col gap-xs"><span class="font-label text-label-md text-text-primary">Concurrency</span><input type="number" value="8" class="px-sm py-sm bg-surface-secondary text-text-primary font-mono text-mono-sm rounded border border-border"></label>
-          <label class="flex flex-col gap-xs"><span class="font-label text-label-md text-text-primary">Timeout (ms)</span><input type="number" value="5000" class="px-sm py-sm bg-surface-secondary text-text-primary font-mono text-mono-sm rounded border border-border"></label>
+
+
         </section>
 
         <section class="border border-border rounded-md bg-surface p-md font-body text-body-sm text-text-secondary">
           AI diagnosis is advisory and asynchronous; it does not determine or override the deterministic CI verdict.
         </section>
-      </main>
+      <p class="rg-note">The replay uses the fixtures and comparison policy pinned to the selected approved revision.</p>
+</main>
     </div>
   </div>
 

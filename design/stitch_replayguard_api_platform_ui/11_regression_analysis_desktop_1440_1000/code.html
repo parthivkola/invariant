@@ -108,8 +108,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+<link rel="stylesheet" href="../replayguard.css">
+<script defer src="../replayguard.js"></script>
 </head>
-<body class="bg-background text-on-background font-body antialiased">
+<body data-screen="11" data-layout="desktop" class="bg-background text-on-background font-body antialiased">
   <div class="min-h-[1024px] flex bg-background text-on-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
     <!-- Desktop Sidebar (240px) -->
@@ -141,27 +143,27 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
 
         <nav aria-label="Primary navigation" class="p-sm flex flex-col gap-xs">
-          <a href="../overview-desktop/OverviewDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors duration-state-change">
+          <a href="../01_overview_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors duration-state-change">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
             <span data-design-text-token="label-md" class="font-label text-label-md">Overview</span>
           </a>
-          <a href="#" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors duration-state-change">
+          <a href="../02_projects_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors duration-state-change">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">folder</span>
             <span data-design-text-token="label-md" class="font-label text-label-md">Projects</span>
           </a>
-          <a href="#" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors duration-state-change">
+          <a href="../04_test_cases_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors duration-state-change">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">checklist</span>
             <span data-design-text-token="label-md" class="font-label text-label-md">Test Cases</span>
           </a>
-          <a href="#" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors duration-state-change">
+          <a href="../06_baselines_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors duration-state-change">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified</span>
             <span data-design-text-token="label-md" class="font-label text-label-md">Baselines</span>
           </a>
-          <a href="#" aria-current="page" class="flex items-center gap-sm px-sm py-sm rounded bg-surface-selected text-text-primary border border-border">
+          <a href="../08_run_history_desktop_1440_1000/code.html" aria-current="page" class="flex items-center gap-sm px-sm py-sm rounded bg-surface-selected text-text-primary border border-border">
             <span class="material-symbols-outlined text-[18px] text-text-primary" aria-hidden="true">play_circle</span>
             <span data-design-text-token="label-md" class="font-label text-label-md">Runs</span>
           </a>
-          <a href="#" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors duration-state-change">
+          <a href="../12_settings_ci_cd_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors duration-state-change">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
             <span data-design-text-token="label-md" class="font-label text-label-md">Settings</span>
           </a>
@@ -186,7 +188,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <!-- Compact Top Header -->
       <header class="h-[52px] px-lg border-b border-border bg-background flex items-center justify-between gap-md shrink-0">
         <nav aria-label="Breadcrumb" class="flex items-center gap-xs min-w-0">
-          <a href="../overview-desktop/OverviewDesktop.html" class="font-label text-label-md text-text-muted hover:text-text-primary">Commerce API</a>
+          <a href="../01_overview_desktop_1440_1000/code.html" class="font-label text-label-md text-text-muted hover:text-text-primary">Commerce API</a>
           <span class="text-text-muted">/</span>
           <span class="font-label text-label-md text-text-muted">Runs</span>
           <span class="text-text-muted">/</span>
@@ -223,7 +225,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span>Baseline: <span class="text-text-primary">v1.3 (b761d2e)</span></span>
             <span>Candidate: <span class="text-text-primary">a81c92f</span></span>
             <span>HTTP: <span class="text-on-success-surface">200</span> vs <span class="text-on-success-surface">200</span></span>
-            <span>Latency: <span class="text-text-primary">42 ms</span> vs <span class="text-text-primary">46 ms</span></span>
+            <span>Latency: <span class="text-text-primary">42 ms</span> vs <span class="text-text-primary">45 ms</span></span>
           </div>
         </div>
 
@@ -399,14 +401,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <div role="tabpanel" id="panel-latency" aria-labelledby="tab-latency" hidden class="pt-md">
               <div class="border border-border rounded-md bg-surface p-md flex flex-col gap-sm">
                 <span class="font-label text-label-md text-text-primary">Endpoint Latency (GET /api/users/42)</span>
-                <span class="font-mono text-mono-sm text-text-secondary tabular-nums">Baseline median: 42 ms · Candidate median: 46 ms (+9.5%, within threshold)</span>
+                <span class="font-mono text-mono-sm text-text-secondary tabular-nums">Baseline median: 42 ms · Candidate median: 45 ms (+9.5%, within threshold)</span>
               </div>
             </div>
 
             <!-- Panel: Execution Attempts -->
             <div role="tabpanel" id="panel-attempts" aria-labelledby="tab-attempts" hidden class="pt-md">
               <div class="border border-border rounded-md bg-surface p-md flex flex-col gap-xs font-mono text-mono-sm">
-                <span class="text-text-primary">Attempt #1 · Succeeded in 46 ms · Correlation: req-8821-a81c92f</span>
+                <span class="text-text-primary">Attempt #1 · Succeeded in 45 ms · Correlation: req-8821-a81c92f</span>
                 <span class="text-text-muted">Deterministic regression findings are not retried as infrastructure errors.</span>
               </div>
             </div>
@@ -414,9 +416,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <!-- Panel: Evidence -->
             <div role="tabpanel" id="panel-evidence" aria-labelledby="tab-evidence" hidden class="pt-md">
               <div class="border border-border rounded-md bg-surface p-md flex flex-col gap-xs font-mono text-mono-sm">
-                <span class="text-text-primary">E-01: Comparator detected missing /email</span>
+                <span class="text-text-primary">E-03: Comparator detected missing /email</span>
                 <span class="text-text-secondary">E-02: Correlated application log indicates reduced response fields</span>
-                <span class="text-text-secondary">E-03: Commit diff (a81c92f) shows email field removal in UserDto.java</span>
+                <span class="text-text-secondary">E-01: Commit diff (a81c92f) shows email field removal in src/dto/UserResponse.ts</span>
               </div>
             </div>
           </div>
@@ -442,7 +444,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </div>
               <div class="flex flex-col gap-xs border border-border rounded bg-surface-secondary p-sm">
                 <div class="flex items-start gap-xs">
-                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary shrink-0">E-01</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary shrink-0">E-03</span>
                   <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Comparator detected missing <span class="font-mono text-text-primary">/email</span>.</span>
                 </div>
                 <div class="flex items-start gap-xs">
@@ -450,7 +452,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Correlated application log indicates reduced response fields.</span>
                 </div>
                 <div class="flex items-start gap-xs">
-                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary shrink-0">E-03</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary shrink-0">E-01</span>
                   <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Commit diff (<span class="font-mono text-text-primary">a81c92f</span>) shows email field removal.</span>
                 </div>
               </div>
@@ -460,7 +462,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <div class="flex flex-col gap-xs pt-sm border-t border-border">
               <div class="flex items-center justify-between">
                 <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary uppercase tracking-wider">AI Hypothesis</span>
-                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary">Confidence: High (0.91)</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary">Confidence: High</span>
               </div>
               <div class="border border-border rounded bg-surface-secondary p-sm flex flex-col gap-xs">
                 <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Suspected root cause</span>
@@ -481,7 +483,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <div class="flex flex-col gap-xs">
               <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Suggested verification steps</span>
               <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">
-                Inspect DTO mapping and serialization configuration in <span class="font-mono text-text-primary">UserDto.java</span>.
+                Inspect DTO mapping and serialization configuration in <span class="font-mono text-text-primary">src/dto/UserResponse.ts</span>.
               </p>
             </div>
 
@@ -499,7 +501,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
         </aside>
 
-      </main>
+      <div class="rg-actions"><a class="rg-link" href="../10_run_details_desktop_1440_1000/code.html">Back to run</a> <a class="rg-link" href="../17_latency_comparison_desktop_1440_1000/code.html">Latency samples</a> <a class="rg-link" href="../18_ai_diagnosis_evidence_desktop_1440_1000/code.html">Open diagnosis evidence</a></div>
+</main>
     </div>
   </div>
 

@@ -108,8 +108,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+<link rel="stylesheet" href="../replayguard.css">
+<script defer src="../replayguard.js"></script>
 </head>
-<body class="bg-background text-on-background font-body antialiased">
+<body data-screen="06" data-layout="tablet" class="bg-background text-on-background font-body antialiased">
   <div class="min-h-[1024px] flex bg-background text-on-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
     <aside class="w-16 shrink-0 min-h-[1024px] bg-nav border-r border-border flex flex-col items-center justify-between py-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
@@ -122,12 +124,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </svg>
         </div>
         <nav aria-label="Primary navigation" class="flex flex-col items-center gap-sm w-full px-xs">
-          <a href="../overview-tablet/OverviewTablet.html" title="Overview" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">dashboard</span></a>
-          <a href="../projects-tablet/ProjectsTablet.html" title="Projects" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">folder</span></a>
-          <a href="../test-cases-tablet/TestCasesTablet.html" title="Test Cases" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">checklist</span></a>
-          <a href="#" aria-current="page" title="Baselines" class="w-11 h-11 flex items-center justify-center rounded bg-surface-selected text-text-primary border border-border"><span class="material-symbols-outlined text-[20px]">verified</span></a>
-          <a href="../runs-tablet/RunsTablet.html" title="Runs" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">play_circle</span></a>
-          <a href="#" title="Settings" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">settings</span></a>
+          <a href="../01_overview_tablet_834_1194/code.html" title="Overview" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">dashboard</span></a>
+          <a href="../02_projects_tablet_834_1194/code.html" title="Projects" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">folder</span></a>
+          <a href="../04_test_cases_tablet_834_1194/code.html" title="Test Cases" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">checklist</span></a>
+          <a href="../06_baselines_tablet_834_1194/code.html" aria-current="page" title="Baselines" class="w-11 h-11 flex items-center justify-center rounded bg-surface-selected text-text-primary border border-border"><span class="material-symbols-outlined text-[20px]">verified</span></a>
+          <a href="../08_run_history_tablet_834_1194/code.html" title="Runs" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">play_circle</span></a>
+          <a href="../12_settings_ci_cd_tablet_834_1194/code.html" title="Settings" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">settings</span></a>
         </nav>
       </div>
       <span class="font-mono text-mono-sm text-text-muted">v2.4</span>
@@ -136,7 +138,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <div class="flex-1 min-w-0 flex flex-col">
       <header class="h-[52px] px-md border-b border-border bg-background flex items-center justify-between gap-sm">
         <span class="font-label text-label-md text-text-primary">Commerce API / Baselines</span>
-        <a href="../baseline-review-tablet/BaselineReviewTablet.html" class="px-md py-xs bg-primary text-on-primary rounded border border-primary font-label text-label-md">Capture baseline</a>
+        <button type="button" class="rg-link" data-open-capture>Capture baseline</button>
       </header>
 
       <main class="flex-1 p-md flex flex-col gap-md">
@@ -148,7 +150,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
             <span class="font-body text-body-sm text-text-secondary">20 fixtures · Approved 4d ago</span>
           </div>
-          <a href="../baseline-review-tablet/BaselineReviewTablet.html" class="px-sm py-xs bg-secondary text-on-secondary rounded border border-border font-label text-label-md">Inspect</a>
+          <a class="px-sm py-xs bg-secondary text-on-secondary rounded border border-border font-label text-label-md" href="../07_baseline_review_tablet_834_1194/code.html?state=approved">Inspect</a>
         </section>
 
         <section class="w-full overflow-x-auto border border-border rounded-md bg-surface">
@@ -168,26 +170,36 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <td class="px-md py-sm font-mono text-mono-sm text-text-secondary">c04f11a</td>
                 <td class="px-md py-sm font-mono text-mono-sm text-text-primary tabular-nums">20/20</td>
                 <td class="px-md py-sm"><span class="px-sm py-xs rounded bg-warning-surface text-on-warning-surface border border-border font-mono text-mono-sm">DRAFT</span></td>
-                <td class="px-md py-sm text-right"><a href="../baseline-review-tablet/BaselineReviewTablet.html" class="px-sm py-xs bg-primary text-on-primary rounded font-label text-label-md">Review</a></td>
+                <td class="px-md py-sm text-right"><a class="px-sm py-xs bg-primary text-on-primary rounded font-label text-label-md" href="../07_baseline_review_tablet_834_1194/code.html">Review</a></td>
               </tr>
               <tr class="hover:bg-surface-hover">
                 <td class="px-md py-sm font-mono text-mono-sm text-text-primary">v1.3</td>
                 <td class="px-md py-sm font-mono text-mono-sm text-text-secondary">b761d2e</td>
                 <td class="px-md py-sm font-mono text-mono-sm text-text-primary tabular-nums">20/20</td>
                 <td class="px-md py-sm"><span class="px-sm py-xs rounded bg-success-surface text-on-success-surface border border-border font-mono text-mono-sm">APPROVED</span></td>
-                <td class="px-md py-sm text-right"><a href="../baseline-review-tablet/BaselineReviewTablet.html" class="px-sm py-xs bg-surface-secondary border border-border rounded font-label text-label-md text-text-primary">Inspect</a></td>
+                <td class="px-md py-sm text-right"><a class="px-sm py-xs bg-surface-secondary border border-border rounded font-label text-label-md text-text-primary" href="../07_baseline_review_tablet_834_1194/code.html?state=approved">Inspect</a></td>
               </tr>
               <tr class="hover:bg-surface-hover">
                 <td class="px-md py-sm font-mono text-mono-sm text-text-secondary">v1.2</td>
                 <td class="px-md py-sm font-mono text-mono-sm text-text-muted">90e3a81</td>
                 <td class="px-md py-sm font-mono text-mono-sm text-text-secondary tabular-nums">18/18</td>
                 <td class="px-md py-sm"><span class="px-sm py-xs rounded bg-neutral-status-surface text-on-neutral-status-surface border border-border font-mono text-mono-sm">APPROVED</span></td>
-                <td class="px-md py-sm text-right"><a href="../baseline-review-tablet/BaselineReviewTablet.html" class="px-sm py-xs bg-surface-secondary border border-border rounded font-label text-label-md text-text-secondary">Inspect</a></td>
+                <td class="px-md py-sm text-right"><a class="px-sm py-xs bg-surface-secondary border border-border rounded font-label text-label-md text-text-secondary" href="../07_baseline_review_tablet_834_1194/code.html?state=approved">Inspect</a></td>
               </tr>
             </tbody>
           </table>
         </section>
-      </main>
+      <div class="rg-actions"><a class="rg-link" href="../07_baseline_review_tablet_834_1194/code.html?state=captured">Preview captured baseline</a></div>
+<dialog class="rg-panel rg-dialog" aria-labelledby="capture-title">
+  <h2 id="capture-title">Capture baseline</h2>
+  <form method="dialog">
+    <label class="rg-field">Known-good environment<select><option value="baseline">baseline · http://baseline:8080</option></select></label>
+    <label class="rg-field">Baseline commit SHA<input required pattern="[0-9a-fA-F]{7,40}" value="c04f11a"></label>
+    <p>Capture 20 validated fixtures and their current comparison policies.</p>
+    <div class="rg-actions"><button class="rg-link" value="cancel" formnovalidate>Cancel</button><button class="rg-link" value="capture" data-review-url="../07_baseline_review_tablet_834_1194/code.html">Preview capture</button></div>
+  </form>
+</dialog>
+</main>
     </div>
   </div>
 

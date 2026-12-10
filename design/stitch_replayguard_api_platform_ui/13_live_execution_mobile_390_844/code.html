@@ -108,8 +108,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+<link rel="stylesheet" href="../replayguard.css">
+<script defer src="../replayguard.js"></script>
 </head>
-<body class="bg-background text-on-background font-body antialiased">
+<body data-screen="13" data-layout="mobile" class="bg-background text-on-background font-body antialiased">
   <div class="min-h-[884px] flex flex-col bg-background text-on-background pb-20" data-stitch-vh="min-h-[884px]===min-h-screen">
     <header class="sticky top-0 z-20 h-14 px-md bg-nav border-b border-border flex items-center justify-between">
       <span class="font-mono text-mono-md text-text-primary">RG-1043 · Live</span>
@@ -125,15 +127,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="p-md flex items-center justify-between"><span>GET /api/products</span><span class="text-on-warning-surface">Retry wait (#2)</span></div>
         <div class="p-md flex items-center justify-between"><span>GET /api/cart</span><span class="text-on-error-surface">Terminal error</span></div>
       </section>
-    </main>
+    <p class="rg-note">RG-1043 · commit b92d10a · baseline v1.3. Verdict pending while execution is running.</p>
+</main>
 
     <nav aria-label="Primary navigation" class="fixed bottom-0 left-0 right-0 z-30 h-16 bg-nav border-t border-border grid grid-cols-6">
-      <a href="../overview-mobile/OverviewMobile.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">dashboard</span><span class="font-label text-label-sm">Overview</span></a>
-      <a href="../projects-mobile/ProjectsMobile.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">folder</span><span class="font-label text-label-sm">Projects</span></a>
-      <a href="../test-cases-mobile/TestCasesMobile.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">checklist</span><span class="font-label text-label-sm">Cases</span></a>
-      <a href="../baselines-mobile/BaselinesMobile.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">verified</span><span class="font-label text-label-sm">Baselines</span></a>
-      <a href="../runs-mobile/RunsMobile.html" aria-current="page" class="flex flex-col items-center justify-center gap-xs text-text-primary bg-surface-selected"><span class="material-symbols-outlined text-[20px]">play_circle</span><span class="font-label text-label-sm">Runs</span></a>
-      <a href="../settings-mobile/SettingsMobile.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">settings</span><span class="font-label text-label-sm">Settings</span></a>
+      <a href="../01_overview_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">dashboard</span><span class="font-label text-label-sm">Overview</span></a>
+      <a href="../02_projects_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">folder</span><span class="font-label text-label-sm">Projects</span></a>
+      <a href="../04_test_cases_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">checklist</span><span class="font-label text-label-sm">Cases</span></a>
+      <a href="../06_baselines_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">verified</span><span class="font-label text-label-sm">Baselines</span></a>
+      <a href="../08_run_history_mobile_390_844/code.html" aria-current="page" class="flex flex-col items-center justify-center gap-xs text-text-primary bg-surface-selected"><span class="material-symbols-outlined text-[20px]">play_circle</span><span class="font-label text-label-sm">Runs</span></a>
+      <a href="../12_settings_ci_cd_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">settings</span><span class="font-label text-label-sm">Settings</span></a>
     </nav>
   </div>
 

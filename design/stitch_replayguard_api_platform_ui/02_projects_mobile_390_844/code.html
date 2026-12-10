@@ -108,13 +108,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+<link rel="stylesheet" href="../replayguard.css">
+<script defer src="../replayguard.js"></script>
 </head>
-<body class="bg-background text-on-background font-body antialiased">
+<body data-screen="02" data-layout="mobile" class="bg-background text-on-background font-body antialiased">
   <div class="min-h-[884px] flex flex-col bg-background text-on-background pb-20" data-stitch-vh="min-h-[884px]===min-h-screen">
 
     <header class="sticky top-0 z-20 h-14 px-md bg-nav border-b border-border flex items-center justify-between gap-sm">
       <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-text-primary">Projects</h1>
-      <a href="../project-config-mobile/ProjectConfigMobile.html" class="inline-flex items-center justify-center gap-xs px-sm py-sm bg-primary text-on-primary rounded border border-primary min-h-10 font-label text-label-md">
+      <a class="inline-flex items-center justify-center gap-xs px-sm py-sm bg-primary text-on-primary rounded border border-primary min-h-10 font-label text-label-md" href="../03_project_config_mobile_390_844/code.html?mode=new">
         <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
         <span>New project</span>
       </a>
@@ -140,7 +142,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
           <div class="flex items-center justify-between pt-xs">
             <span class="font-mono text-mono-sm text-text-muted">Updated 12m ago</span>
-            <a href="../project-config-mobile/ProjectConfigMobile.html" class="px-md py-xs min-h-10 inline-flex items-center bg-secondary text-on-secondary rounded border border-border font-label text-label-md">Configure</a>
+            <a class="px-md py-xs min-h-10 inline-flex items-center bg-secondary text-on-secondary rounded border border-border font-label text-label-md" href="../03_project_config_mobile_390_844/code.html">Configure</a>
           </div>
         </div>
 
@@ -171,27 +173,27 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </main>
 
     <nav aria-label="Primary navigation" class="fixed bottom-0 left-0 right-0 z-30 h-16 bg-nav border-t border-border grid grid-cols-6">
-      <a href="../overview-mobile/OverviewMobile.html" class="flex flex-col items-center justify-center gap-xs text-text-muted hover:text-text-primary">
+      <a href="../01_overview_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted hover:text-text-primary">
         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
         <span class="font-label text-label-sm">Overview</span>
       </a>
-      <a href="#" aria-current="page" class="flex flex-col items-center justify-center gap-xs text-text-primary bg-surface-selected">
+      <a href="../02_projects_mobile_390_844/code.html" aria-current="page" class="flex flex-col items-center justify-center gap-xs text-text-primary bg-surface-selected">
         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">folder</span>
         <span class="font-label text-label-sm">Projects</span>
       </a>
-      <a href="../test-cases-mobile/TestCasesMobile.html" class="flex flex-col items-center justify-center gap-xs text-text-muted hover:text-text-primary">
+      <a href="../04_test_cases_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted hover:text-text-primary">
         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">checklist</span>
         <span class="font-label text-label-sm">Cases</span>
       </a>
-      <a href="#" class="flex flex-col items-center justify-center gap-xs text-text-muted hover:text-text-primary">
+      <a href="../06_baselines_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted hover:text-text-primary">
         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">verified</span>
         <span class="font-label text-label-sm">Baselines</span>
       </a>
-      <a href="../regression-analysis-mobile/RegressionAnalysisMobile.html" class="flex flex-col items-center justify-center gap-xs text-text-muted hover:text-text-primary">
+      <a href="../08_run_history_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted hover:text-text-primary">
         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">play_circle</span>
         <span class="font-label text-label-sm">Runs</span>
       </a>
-      <a href="#" class="flex flex-col items-center justify-center gap-xs text-text-muted hover:text-text-primary">
+      <a href="../12_settings_ci_cd_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted hover:text-text-primary">
         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
         <span class="font-label text-label-sm">Settings</span>
       </a>

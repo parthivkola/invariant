@@ -108,16 +108,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+<link rel="stylesheet" href="../replayguard.css">
+<script defer src="../replayguard.js"></script>
 </head>
-<body class="bg-background text-on-background font-body antialiased">
+<body data-screen="07" data-layout="mobile" class="bg-background text-on-background font-body antialiased">
   <div class="min-h-[884px] flex flex-col bg-background text-on-background pb-20" data-stitch-vh="min-h-[884px]===min-h-screen">
 
     <header class="sticky top-0 z-20 h-14 px-md bg-nav border-b border-border flex items-center justify-between gap-sm">
       <div class="flex items-center gap-xs">
-        <a href="../baselines-mobile/BaselinesMobile.html" aria-label="Back to Baselines" class="w-10 h-10 flex items-center justify-center rounded border border-border bg-surface-secondary text-text-primary"><span class="material-symbols-outlined text-[18px]">arrow_back</span></a>
+        <a href="../06_baselines_mobile_390_844/code.html" aria-label="Back to Baselines" class="w-10 h-10 flex items-center justify-center rounded border border-border bg-surface-secondary text-text-primary"><span class="material-symbols-outlined text-[18px]">arrow_back</span></a>
         <h1 class="font-mono text-mono-md text-text-primary">v1.4-draft</h1>
       </div>
-      <button type="button" class="px-md py-xs min-h-10 bg-primary text-on-primary rounded border border-primary font-label text-label-md">Approve</button>
+      <a class="px-md py-xs min-h-10 bg-primary text-on-primary rounded border border-primary font-label text-label-md" href="../16_baseline_approval_mobile_390_844/code.html">Approve</a>
     </header>
 
     <main class="flex-1 p-md flex flex-col gap-md">
@@ -140,15 +142,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="flex px-sm"><span class="w-6 shrink-0 text-text-muted">6</span><span>}</span></div>
         </div>
       </section>
-    </main>
+    <section class="rg-panel"><h2>Captured fixture</h2><div class="rg-fields"><label class="rg-field">Fixture<select><option>GET /api/users/42</option><option>GET /api/products</option><option>GET /api/orders/101</option><option>GET /api/cart</option><option>GET /health</option></select></label></div></section>
+<p class="rg-note">Capture c04f11a · baseline environment · 20 fixture revisions with their comparison policies.</p>
+</main>
 
     <nav aria-label="Primary navigation" class="fixed bottom-0 left-0 right-0 z-30 h-16 bg-nav border-t border-border grid grid-cols-6">
-      <a href="../overview-mobile/OverviewMobile.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">dashboard</span><span class="font-label text-label-sm">Overview</span></a>
-      <a href="../projects-mobile/ProjectsMobile.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">folder</span><span class="font-label text-label-sm">Projects</span></a>
-      <a href="../test-cases-mobile/TestCasesMobile.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">checklist</span><span class="font-label text-label-sm">Cases</span></a>
-      <a href="../baselines-mobile/BaselinesMobile.html" aria-current="page" class="flex flex-col items-center justify-center gap-xs text-text-primary bg-surface-selected"><span class="material-symbols-outlined text-[20px]">verified</span><span class="font-label text-label-sm">Baselines</span></a>
-      <a href="../runs-mobile/RunsMobile.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">play_circle</span><span class="font-label text-label-sm">Runs</span></a>
-      <a href="#" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">settings</span><span class="font-label text-label-sm">Settings</span></a>
+      <a href="../01_overview_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">dashboard</span><span class="font-label text-label-sm">Overview</span></a>
+      <a href="../02_projects_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">folder</span><span class="font-label text-label-sm">Projects</span></a>
+      <a href="../04_test_cases_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">checklist</span><span class="font-label text-label-sm">Cases</span></a>
+      <a href="../06_baselines_mobile_390_844/code.html" aria-current="page" class="flex flex-col items-center justify-center gap-xs text-text-primary bg-surface-selected"><span class="material-symbols-outlined text-[20px]">verified</span><span class="font-label text-label-sm">Baselines</span></a>
+      <a href="../08_run_history_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">play_circle</span><span class="font-label text-label-sm">Runs</span></a>
+      <a href="../12_settings_ci_cd_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">settings</span><span class="font-label text-label-sm">Settings</span></a>
     </nav>
   </div>
 

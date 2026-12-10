@@ -108,8 +108,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+<link rel="stylesheet" href="../replayguard.css">
+<script defer src="../replayguard.js"></script>
 </head>
-<body class="bg-background text-on-background font-body antialiased">
+<body data-screen="16" data-layout="tablet" class="bg-background text-on-background font-body antialiased">
   <div class="min-h-[1024px] flex bg-background text-on-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
     <aside class="w-16 shrink-0 min-h-[1024px] bg-nav border-r border-border flex flex-col items-center justify-between py-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
       <div class="flex flex-col items-center gap-md w-full">
@@ -121,12 +123,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </svg>
         </div>
         <nav aria-label="Primary navigation" class="flex flex-col items-center gap-sm w-full px-xs">
-          <a href="../overview-tablet/OverviewTablet.html" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">dashboard</span></a>
-          <a href="../projects-tablet/ProjectsTablet.html" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">folder</span></a>
-          <a href="../test-cases-tablet/TestCasesTablet.html" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">checklist</span></a>
-          <a href="../baselines-tablet/BaselinesTablet.html" aria-current="page" class="w-11 h-11 flex items-center justify-center rounded bg-surface-selected text-text-primary border border-border"><span class="material-symbols-outlined text-[20px]">verified</span></a>
-          <a href="../runs-tablet/RunsTablet.html" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">play_circle</span></a>
-          <a href="../settings-tablet/SettingsTablet.html" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">settings</span></a>
+          <a href="../01_overview_tablet_834_1194/code.html" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">dashboard</span></a>
+          <a href="../02_projects_tablet_834_1194/code.html" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">folder</span></a>
+          <a href="../04_test_cases_tablet_834_1194/code.html" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">checklist</span></a>
+          <a href="../06_baselines_tablet_834_1194/code.html" aria-current="page" class="w-11 h-11 flex items-center justify-center rounded bg-surface-selected text-text-primary border border-border"><span class="material-symbols-outlined text-[20px]">verified</span></a>
+          <a href="../08_run_history_tablet_834_1194/code.html" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">play_circle</span></a>
+          <a href="../12_settings_ci_cd_tablet_834_1194/code.html" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">settings</span></a>
         </nav>
       </div>
       <span class="font-mono text-mono-sm text-text-muted">v2.4</span>
@@ -136,28 +138,29 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <header class="h-[52px] px-md border-b border-border bg-background flex items-center justify-between gap-sm">
         <span class="font-label text-label-md text-text-primary">Approve Baseline v1.4</span>
         <div class="flex items-center gap-sm">
-          <a href="../baseline-review-tablet/BaselineReviewTablet.html" class="px-sm py-xs bg-secondary text-on-secondary rounded border border-border font-label text-label-md">Cancel</a>
-          <a href="../baselines-tablet/BaselinesTablet.html" class="px-md py-xs bg-primary text-on-primary rounded border border-primary font-label text-label-md">Approve v1.4</a>
+          <a class="px-sm py-xs bg-secondary text-on-secondary rounded border border-border font-label text-label-md" href="../07_baseline_review_tablet_834_1194/code.html">Cancel</a>
+          <a href="../06_baselines_tablet_834_1194/code.html" class="px-md py-xs bg-primary text-on-primary rounded border border-primary font-label text-label-md">Approve v1.4</a>
         </div>
       </header>
 
       <main class="flex-1 p-md flex flex-col gap-md">
         <section class="border border-border rounded-md bg-surface p-md grid grid-cols-2 gap-md">
           <div class="flex flex-col gap-xs"><span class="font-label text-label-sm text-text-muted">CURRENT</span><span class="font-mono text-mono-sm text-text-primary">v1.3 · b761d2e</span></div>
-          <div class="flex flex-col gap-xs"><span class="font-label text-label-sm text-text-muted">CANDIDATE</span><span class="font-mono text-mono-sm text-text-primary">v1.4 · a81c92f</span></div>
+          <div class="flex flex-col gap-xs"><span class="font-label text-label-sm text-text-muted">REVIEWED CAPTURE</span><span class="font-mono text-mono-sm text-text-primary">v1.4 · c04f11a</span></div>
         </section>
 
         <section class="border border-border rounded-md bg-surface divide-y divide-border">
           <div class="px-md py-sm flex items-center justify-between"><span class="font-mono text-mono-sm text-text-primary">GET /api/users/42</span><span class="px-sm py-xs rounded-sm bg-error-surface text-on-error-surface font-mono text-mono-sm">SCHEMA_REQUIRED_REMOVED</span></div>
           <div class="px-md py-sm flex items-center justify-between"><span class="font-mono text-mono-sm text-text-primary">GET /api/orders/101</span><span class="px-sm py-xs rounded-sm bg-warning-surface text-on-warning-surface font-mono text-mono-sm">LATENCY +58 MS</span></div>
-          <div class="px-md py-sm flex items-center justify-between"><span class="font-mono text-mono-sm text-text-primary">3 remaining endpoints</span><span class="px-sm py-xs rounded-sm bg-success-surface text-on-success-surface font-mono text-mono-sm">NO DIFF</span></div>
+          <div class="px-md py-sm flex items-center justify-between"><span class="font-mono text-mono-sm text-text-primary">18 remaining endpoints</span><span class="px-sm py-xs rounded-sm bg-success-surface text-on-success-surface font-mono text-mono-sm">NO DIFF</span></div>
         </section>
 
         <section class="border border-border rounded-md bg-surface p-md flex flex-col gap-sm">
-          <label class="flex flex-col gap-xs"><span class="font-label text-label-md text-text-primary">Approval note</span><input type="text" value="Intentional removal of legacy /email field in v1.4" class="px-sm py-sm bg-surface-secondary text-text-primary font-body text-body-sm rounded border border-border"></label>
-          <label class="flex items-center gap-sm"><input type="checkbox" checked class="rounded-sm bg-surface-elevated border-border-strong"><span class="font-body text-body-sm text-text-primary">Confirm schema changes are intentional</span></label>
+          <label class="flex flex-col gap-xs"><span class="font-label text-label-md text-text-primary">Approval note</span><input type="text" placeholder="Optional reason for the change" class="px-sm py-sm bg-surface-secondary text-text-primary font-body text-body-sm rounded border border-border"></label>
+          <label class="flex items-center gap-sm"><input type="checkbox" class="rounded-sm bg-surface-elevated border-border-strong"><span class="font-body text-body-sm text-text-primary">Confirm schema changes are intentional</span></label>
         </section>
-      </main>
+      <p class="rg-note">The workflow must explicitly select v1.4 to use it in CI. Previous approved revisions remain available.</p>
+</main>
     </div>
   </div>
 

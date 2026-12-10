@@ -108,14 +108,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+<link rel="stylesheet" href="../replayguard.css">
+<script defer src="../replayguard.js"></script>
 </head>
-<body class="bg-background text-on-background font-body antialiased">
+<body data-screen="11" data-layout="mobile" class="bg-background text-on-background font-body antialiased">
   <div class="min-h-[884px] flex flex-col bg-background text-on-background pb-20" data-stitch-vh="min-h-[884px]===min-h-screen">
 
     <!-- Compact Mobile Header -->
     <header class="sticky top-0 z-20 h-14 px-md bg-nav border-b border-border flex items-center justify-between gap-sm">
       <div class="flex items-center gap-xs min-w-0">
-        <a href="../overview-mobile/OverviewMobile.html" aria-label="Back to Overview" class="w-9 h-9 flex items-center justify-center rounded border border-border bg-surface-secondary text-text-primary shrink-0">
+        <a href="../01_overview_mobile_390_844/code.html" aria-label="Back to Overview" class="w-9 h-9 flex items-center justify-center rounded border border-border bg-surface-secondary text-text-primary shrink-0">
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
         </a>
         <div class="flex flex-col min-w-0">
@@ -206,9 +208,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <div class="flex flex-col gap-xs border border-border rounded bg-surface-secondary p-sm font-body text-body-sm text-text-secondary">
           <span class="font-label text-label-sm text-text-primary uppercase">Confirmed Observations</span>
-          <div><span class="font-mono text-text-primary">E-01:</span> Missing <span class="font-mono">/email</span> detected.</div>
+          <div><span class="font-mono text-text-primary">E-03:</span> Missing <span class="font-mono">/email</span> detected.</div>
           <div><span class="font-mono text-text-primary">E-02:</span> App log shows reduced response fields.</div>
-          <div><span class="font-mono text-text-primary">E-03:</span> Commit diff shows email removal.</div>
+          <div><span class="font-mono text-text-primary">E-01:</span> Commit diff shows email removal.</div>
         </div>
 
         <div class="flex flex-col gap-xs border border-border rounded bg-surface-secondary p-sm font-body text-body-sm text-text-secondary">
@@ -225,31 +227,32 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </button>
       </section>
 
-    </main>
+    <div class="rg-actions"><a class="rg-link" href="../10_run_details_mobile_390_844/code.html">Back to run</a> <a class="rg-link" href="../17_latency_comparison_mobile_390_844/code.html">Latency samples</a> <a class="rg-link" href="../18_ai_diagnosis_evidence_mobile_390_844/code.html">Open diagnosis evidence</a></div>
+</main>
 
     <!-- Fixed Bottom Navigation -->
     <nav aria-label="Primary navigation" class="fixed bottom-0 left-0 right-0 z-30 h-16 bg-nav border-t border-border grid grid-cols-6">
-      <a href="../overview-mobile/OverviewMobile.html" class="flex flex-col items-center justify-center gap-xs text-text-muted hover:text-text-primary">
+      <a href="../01_overview_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted hover:text-text-primary">
         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
         <span data-design-text-token="label-sm" class="font-label text-label-sm">Overview</span>
       </a>
-      <a href="#" class="flex flex-col items-center justify-center gap-xs text-text-muted hover:text-text-primary">
+      <a href="../02_projects_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted hover:text-text-primary">
         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">folder</span>
         <span data-design-text-token="label-sm" class="font-label text-label-sm">Projects</span>
       </a>
-      <a href="#" class="flex flex-col items-center justify-center gap-xs text-text-muted hover:text-text-primary">
+      <a href="../04_test_cases_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted hover:text-text-primary">
         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">checklist</span>
         <span data-design-text-token="label-sm" class="font-label text-label-sm">Cases</span>
       </a>
-      <a href="#" class="flex flex-col items-center justify-center gap-xs text-text-muted hover:text-text-primary">
+      <a href="../06_baselines_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted hover:text-text-primary">
         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">verified</span>
         <span data-design-text-token="label-sm" class="font-label text-label-sm">Baselines</span>
       </a>
-      <a href="#" aria-current="page" class="flex flex-col items-center justify-center gap-xs text-text-primary bg-surface-selected">
+      <a href="../08_run_history_mobile_390_844/code.html" aria-current="page" class="flex flex-col items-center justify-center gap-xs text-text-primary bg-surface-selected">
         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">play_circle</span>
         <span data-design-text-token="label-sm" class="font-label text-label-sm">Runs</span>
       </a>
-      <a href="#" class="flex flex-col items-center justify-center gap-xs text-text-muted hover:text-text-primary">
+      <a href="../12_settings_ci_cd_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted hover:text-text-primary">
         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
         <span data-design-text-token="label-sm" class="font-label text-label-sm">Settings</span>
       </a>

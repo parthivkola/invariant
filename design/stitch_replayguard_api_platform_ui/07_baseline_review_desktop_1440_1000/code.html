@@ -108,8 +108,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+<link rel="stylesheet" href="../replayguard.css">
+<script defer src="../replayguard.js"></script>
 </head>
-<body class="bg-background text-on-background font-body antialiased">
+<body data-screen="07" data-layout="desktop" class="bg-background text-on-background font-body antialiased">
   <div class="min-h-[1024px] flex bg-background text-on-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
     <!-- Desktop Sidebar (240px) -->
@@ -127,12 +129,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span class="font-mono text-mono-sm text-text-muted">v2.4</span>
         </div>
         <nav aria-label="Primary navigation" class="p-sm flex flex-col gap-xs">
-          <a href="../overview-desktop/OverviewDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">dashboard</span><span class="font-label text-label-md">Overview</span></a>
-          <a href="../projects-desktop/ProjectsDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">folder</span><span class="font-label text-label-md">Projects</span></a>
-          <a href="../test-cases-desktop/TestCasesDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">checklist</span><span class="font-label text-label-md">Test Cases</span></a>
-          <a href="../baselines-desktop/BaselinesDesktop.html" aria-current="page" class="flex items-center gap-sm px-sm py-sm rounded bg-surface-selected text-text-primary border border-border"><span class="material-symbols-outlined text-[18px]">verified</span><span class="font-label text-label-md">Baselines</span></a>
-          <a href="../runs-desktop/RunsDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">play_circle</span><span class="font-label text-label-md">Runs</span></a>
-          <a href="#" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">settings</span><span class="font-label text-label-md">Settings</span></a>
+          <a href="../01_overview_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">dashboard</span><span class="font-label text-label-md">Overview</span></a>
+          <a href="../02_projects_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">folder</span><span class="font-label text-label-md">Projects</span></a>
+          <a href="../04_test_cases_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">checklist</span><span class="font-label text-label-md">Test Cases</span></a>
+          <a href="../06_baselines_desktop_1440_1000/code.html" aria-current="page" class="flex items-center gap-sm px-sm py-sm rounded bg-surface-selected text-text-primary border border-border"><span class="material-symbols-outlined text-[18px]">verified</span><span class="font-label text-label-md">Baselines</span></a>
+          <a href="../08_run_history_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">play_circle</span><span class="font-label text-label-md">Runs</span></a>
+          <a href="../12_settings_ci_cd_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">settings</span><span class="font-label text-label-md">Settings</span></a>
         </nav>
       </div>
       <div class="p-md border-t border-border flex flex-col gap-xs">
@@ -145,14 +147,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <div class="flex-1 min-w-0 flex flex-col">
       <header class="h-[52px] px-lg border-b border-border bg-background flex items-center justify-between gap-md shrink-0">
         <nav aria-label="Breadcrumb" class="flex items-center gap-xs">
-          <a href="../baselines-desktop/BaselinesDesktop.html" class="font-label text-label-md text-text-muted hover:text-text-primary">Baselines</a>
+          <a href="../06_baselines_desktop_1440_1000/code.html" class="font-label text-label-md text-text-muted hover:text-text-primary">Baselines</a>
           <span class="text-text-muted">/</span>
           <span class="font-mono text-mono-sm text-text-primary">v1.4-draft (c04f11a)</span>
         </nav>
 
         <div class="flex items-center gap-sm">
           <span class="px-sm py-xs rounded bg-warning-surface text-on-warning-surface border border-border font-mono text-mono-sm">20 / 20 CAPTURED · DRAFT</span>
-          <button type="button" class="px-md py-sm bg-primary text-on-primary rounded border border-primary hover:bg-text-secondary font-label text-label-md">Approve baseline</button>
+          <a class="px-md py-sm bg-primary text-on-primary rounded border border-primary hover:bg-text-secondary font-label text-label-md" href="../16_baseline_approval_desktop_1440_1000/code.html">Approve baseline</a>
         </div>
       </header>
 
@@ -265,7 +267,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
         </section>
 
-      </main>
+      <p class="rg-note">Capture c04f11a · baseline environment · 20 fixture revisions with their comparison policies.</p>
+</main>
     </div>
   </div>
 

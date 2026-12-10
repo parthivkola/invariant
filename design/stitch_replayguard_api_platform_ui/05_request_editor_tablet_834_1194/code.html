@@ -108,8 +108,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+<link rel="stylesheet" href="../replayguard.css">
+<script defer src="../replayguard.js"></script>
 </head>
-<body class="bg-background text-on-background font-body antialiased">
+<body data-screen="05" data-layout="tablet" class="bg-background text-on-background font-body antialiased">
   <div class="min-h-[1024px] flex bg-background text-on-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
     <aside class="w-16 shrink-0 min-h-[1024px] bg-nav border-r border-border flex flex-col items-center justify-between py-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
@@ -122,12 +124,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </svg>
         </div>
         <nav aria-label="Primary navigation" class="flex flex-col items-center gap-sm w-full px-xs">
-          <a href="../overview-tablet/OverviewTablet.html" title="Overview" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">dashboard</span></a>
-          <a href="../projects-tablet/ProjectsTablet.html" title="Projects" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">folder</span></a>
-          <a href="../test-cases-tablet/TestCasesTablet.html" aria-current="page" title="Test Cases" class="w-11 h-11 flex items-center justify-center rounded bg-surface-selected text-text-primary border border-border"><span class="material-symbols-outlined text-[20px]">checklist</span></a>
-          <a href="#" title="Baselines" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">verified</span></a>
-          <a href="../regression-analysis-tablet/RegressionAnalysisTablet.html" title="Runs" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">play_circle</span></a>
-          <a href="#" title="Settings" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">settings</span></a>
+          <a href="../01_overview_tablet_834_1194/code.html" title="Overview" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">dashboard</span></a>
+          <a href="../02_projects_tablet_834_1194/code.html" title="Projects" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">folder</span></a>
+          <a href="../04_test_cases_tablet_834_1194/code.html" aria-current="page" title="Test Cases" class="w-11 h-11 flex items-center justify-center rounded bg-surface-selected text-text-primary border border-border"><span class="material-symbols-outlined text-[20px]">checklist</span></a>
+          <a href="../06_baselines_tablet_834_1194/code.html" title="Baselines" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">verified</span></a>
+          <a href="../08_run_history_tablet_834_1194/code.html" title="Runs" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">play_circle</span></a>
+          <a href="../12_settings_ci_cd_tablet_834_1194/code.html" title="Settings" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">settings</span></a>
         </nav>
       </div>
       <span class="font-mono text-mono-sm text-text-muted">v2.4</span>
@@ -172,11 +174,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="grid grid-cols-2 gap-md">
             <label class="flex flex-col gap-xs"><span class="font-label text-label-md text-text-primary">Ignored paths</span><input type="text" value="/updatedAt, /requestId" class="px-sm py-xs bg-surface-secondary text-text-primary font-mono text-mono-sm rounded border border-border"></label>
             <label class="flex flex-col gap-xs"><span class="font-label text-label-md text-text-primary">Required fields</span><input type="text" value="/id, /name, /email, /role" class="px-sm py-xs bg-surface-secondary text-text-primary font-mono text-mono-sm rounded border border-border"></label>
-            <label class="flex flex-col gap-xs"><span class="font-label text-label-md text-text-primary">Latency threshold</span><input type="text" value="+30% &amp; +50ms" class="px-sm py-xs bg-surface-secondary text-text-primary font-mono text-mono-sm rounded border border-border"></label>
-            <label class="flex flex-col gap-xs"><span class="font-label text-label-md text-text-primary">Latency gating</span><select class="px-sm py-xs bg-surface-secondary text-text-primary font-mono text-mono-sm rounded border border-border"><option selected>Advisory</option><option>Blocking</option></select></label>
+
+
           </div>
         </section>
-      </main>
+      <section class="rg-panel"><h2>Request data</h2><div class="rg-fields"><label class="rg-field">Query parameters (JSON)<textarea rows="2" spellcheck="false"></textarea></label><label class="rg-field">Request headers (JSON)<textarea rows="2" spellcheck="false"></textarea></label><label class="rg-field">Request body (JSON)<textarea rows="2" spellcheck="false"></textarea></label></div></section>
+<section class="rg-panel"><h2>Comparison overrides</h2><div class="rg-fields"><label class="rg-field">Array rules by JSON Pointer (JSON)<textarea rows="2" spellcheck="false" placeholder="{}"></textarea></label><label class="rg-field">Meaningful value changes<select><option>Warning</option><option>Breaking</option></select></label></div></section>
+<p class="rg-note">Strict array order is the default. Latency gating is configured in the project.</p>
+</main>
     </div>
   </div>
 

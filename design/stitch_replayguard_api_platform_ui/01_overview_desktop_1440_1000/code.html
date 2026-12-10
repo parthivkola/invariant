@@ -108,8 +108,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+<link rel="stylesheet" href="../replayguard.css">
+<script defer src="../replayguard.js"></script>
 </head>
-<body class="bg-background text-on-background font-body antialiased">
+<body data-screen="01" data-layout="desktop" class="bg-background text-on-background font-body antialiased">
   <div class="min-h-[1024px] flex bg-background text-on-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
     <!-- Desktop Sidebar (240px) -->
@@ -144,27 +146,27 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <!-- Primary Navigation -->
         <nav aria-label="Primary navigation" class="p-sm flex flex-col gap-xs">
-          <a href="#" aria-current="page" class="flex items-center gap-sm px-sm py-sm rounded bg-surface-selected text-text-primary border border-border">
+          <a href="../01_overview_desktop_1440_1000/code.html" aria-current="page" class="flex items-center gap-sm px-sm py-sm rounded bg-surface-selected text-text-primary border border-border">
             <span class="material-symbols-outlined text-[18px] text-text-primary" aria-hidden="true">dashboard</span>
             <span data-design-text-token="label-md" class="font-label text-label-md">Overview</span>
           </a>
-          <a href="#" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors duration-state-change ease-state-change">
+          <a href="../02_projects_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors duration-state-change ease-state-change">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">folder</span>
             <span data-design-text-token="label-md" class="font-label text-label-md">Projects</span>
           </a>
-          <a href="#" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors duration-state-change ease-state-change">
+          <a href="../04_test_cases_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors duration-state-change ease-state-change">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">checklist</span>
             <span data-design-text-token="label-md" class="font-label text-label-md">Test Cases</span>
           </a>
-          <a href="#" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors duration-state-change ease-state-change">
+          <a href="../06_baselines_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors duration-state-change ease-state-change">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified</span>
             <span data-design-text-token="label-md" class="font-label text-label-md">Baselines</span>
           </a>
-          <a href="#" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors duration-state-change ease-state-change">
+          <a href="../08_run_history_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors duration-state-change ease-state-change">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_circle</span>
             <span data-design-text-token="label-md" class="font-label text-label-md">Runs</span>
           </a>
-          <a href="#" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors duration-state-change ease-state-change">
+          <a href="../12_settings_ci_cd_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors duration-state-change ease-state-change">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
             <span data-design-text-token="label-md" class="font-label text-label-md">Settings</span>
           </a>
@@ -253,7 +255,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 </span>
               </div>
             </div>
-            <a href="../regression-analysis-desktop/RegressionAnalysisDesktop.html" class="inline-flex items-center gap-xs px-md py-sm bg-secondary text-on-secondary rounded border border-border hover:bg-surface-hover hover:border-border-strong shrink-0 transition-colors duration-state-change">
+            <a href="../11_regression_analysis_desktop_1440_1000/code.html" class="inline-flex items-center gap-xs px-md py-sm bg-secondary text-on-secondary rounded border border-border hover:bg-surface-hover hover:border-border-strong shrink-0 transition-colors duration-state-change">
               <span data-design-text-token="label-md" class="font-label text-label-md">Inspect regression</span>
               <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
             </a>
@@ -374,7 +376,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <section class="flex flex-col gap-sm">
           <div class="flex items-center justify-between">
             <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-text-primary">Recent replay history</h2>
-            <a href="#" class="font-label text-label-md text-text-secondary hover:text-text-primary inline-flex items-center gap-xs">
+            <a class="font-label text-label-md text-text-secondary hover:text-text-primary inline-flex items-center gap-xs" href="../08_run_history_desktop_1440_1000/code.html">
               <span>View all runs</span>
               <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
             </a>
@@ -483,7 +485,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
         </section>
 
-      </main>
+      <div class="rg-actions"><a class="rg-link" href="../10_run_details_desktop_1440_1000/code.html">Latest completed run</a> <a class="rg-link" href="../02_projects_desktop_1440_1000/code.html?mode=new">Create project</a></div>
+</main>
     </div>
   </div>
 

@@ -108,8 +108,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+<link rel="stylesheet" href="../replayguard.css">
+<script defer src="../replayguard.js"></script>
 </head>
-<body class="bg-background text-on-background font-body antialiased">
+<body data-screen="08" data-layout="desktop" class="bg-background text-on-background font-body antialiased">
   <div class="min-h-[1024px] flex bg-background text-on-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
     <!-- Desktop Sidebar (240px) -->
@@ -141,12 +143,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
 
         <nav aria-label="Primary navigation" class="p-sm flex flex-col gap-xs">
-          <a href="../overview-desktop/OverviewDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">dashboard</span><span class="font-label text-label-md">Overview</span></a>
-          <a href="../projects-desktop/ProjectsDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">folder</span><span class="font-label text-label-md">Projects</span></a>
-          <a href="../test-cases-desktop/TestCasesDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">checklist</span><span class="font-label text-label-md">Test Cases</span></a>
-          <a href="../baselines-desktop/BaselinesDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">verified</span><span class="font-label text-label-md">Baselines</span></a>
-          <a href="#" aria-current="page" class="flex items-center gap-sm px-sm py-sm rounded bg-surface-selected text-text-primary border border-border"><span class="material-symbols-outlined text-[18px]">play_circle</span><span class="font-label text-label-md">Runs</span></a>
-          <a href="#" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">settings</span><span class="font-label text-label-md">Settings</span></a>
+          <a href="../01_overview_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">dashboard</span><span class="font-label text-label-md">Overview</span></a>
+          <a href="../02_projects_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">folder</span><span class="font-label text-label-md">Projects</span></a>
+          <a href="../04_test_cases_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">checklist</span><span class="font-label text-label-md">Test Cases</span></a>
+          <a href="../06_baselines_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">verified</span><span class="font-label text-label-md">Baselines</span></a>
+          <a href="../08_run_history_desktop_1440_1000/code.html" aria-current="page" class="flex items-center gap-sm px-sm py-sm rounded bg-surface-selected text-text-primary border border-border"><span class="material-symbols-outlined text-[18px]">play_circle</span><span class="font-label text-label-md">Runs</span></a>
+          <a href="../12_settings_ci_cd_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">settings</span><span class="font-label text-label-md">Settings</span></a>
         </nav>
       </div>
 
@@ -165,7 +167,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span class="font-label text-label-md text-text-primary">Runs</span>
         </nav>
 
-        <a href="../new-replay-desktop/NewReplayDesktop.html" class="inline-flex items-center gap-xs px-md py-sm bg-primary text-on-primary rounded border border-primary hover:bg-text-secondary font-label text-label-md">
+        <a href="../09_new_replay_desktop_1440_1000/code.html" class="inline-flex items-center gap-xs px-md py-sm bg-primary text-on-primary rounded border border-primary hover:bg-text-secondary font-label text-label-md">
           <span class="material-symbols-outlined text-[16px]">play_arrow</span>
           <span>New replay</span>
         </a>
@@ -243,7 +245,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <td class="px-md py-sm text-right text-text-muted tabular-nums">Queued</td>
               </tr>
               <tr data-search="rg-1043 b92d10a" data-verdict="RUNNING" class="hover:bg-surface-hover">
-                <td class="px-md py-sm text-text-primary tabular-nums">RG-1043</td>
+                <td class="px-md py-sm text-text-primary tabular-nums"><a class="underline" href="../13_live_execution_desktop_1440_1000/code.html">RG-1043</a></td>
                 <td class="px-md py-sm text-text-secondary">b92d10a</td>
                 <td class="px-md py-sm text-text-secondary">v1.3</td>
                 <td class="px-md py-sm text-text-muted">http://candidate:8080</td>
@@ -254,7 +256,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <td class="px-md py-sm text-right text-text-muted tabular-nums">Just now</td>
               </tr>
               <tr data-search="rg-1042 a81c92f" data-verdict="FAIL" onclick="window.location.href=&#39;../run-details-desktop/RunDetailsDesktop.html&#39;" class="hover:bg-surface-hover cursor-pointer">
-                <td class="px-md py-sm text-text-primary underline tabular-nums">RG-1042</td>
+                <td class="px-md py-sm text-text-primary underline tabular-nums"><a class="underline" href="../10_run_details_desktop_1440_1000/code.html">RG-1042</a></td>
                 <td class="px-md py-sm text-text-secondary">a81c92f</td>
                 <td class="px-md py-sm text-text-secondary">v1.3</td>
                 <td class="px-md py-sm text-text-muted">http://candidate:8080</td>
@@ -311,7 +313,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <button type="button" class="px-sm py-xs bg-surface border border-border rounded text-text-secondary hover:bg-surface-hover font-label text-label-md">Next</button>
           </div>
         </nav>
-      </main>
+      <div class="rg-actions"><a class="rg-link" href="../13_live_execution_desktop_1440_1000/code.html">Open live run RG-1043</a> <a class="rg-link" href="../10_run_details_desktop_1440_1000/code.html">Open completed run RG-1042</a></div>
+</main>
     </div>
   </div>
 

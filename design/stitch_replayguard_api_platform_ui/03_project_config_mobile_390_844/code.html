@@ -108,13 +108,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+<link rel="stylesheet" href="../replayguard.css">
+<script defer src="../replayguard.js"></script>
 </head>
-<body class="bg-background text-on-background font-body antialiased">
+<body data-screen="03" data-layout="mobile" class="bg-background text-on-background font-body antialiased">
   <div class="min-h-[884px] flex flex-col bg-background text-on-background pb-20" data-stitch-vh="min-h-[884px]===min-h-screen">
 
     <header class="sticky top-0 z-20 h-14 px-md bg-nav border-b border-border flex items-center justify-between gap-sm">
       <div class="flex items-center gap-xs">
-        <a href="../projects-mobile/ProjectsMobile.html" aria-label="Back to Projects" class="w-10 h-10 flex items-center justify-center rounded border border-border bg-surface-secondary text-text-primary">
+        <a href="../02_projects_mobile_390_844/code.html" aria-label="Back to Projects" class="w-10 h-10 flex items-center justify-center rounded border border-border bg-surface-secondary text-text-primary">
           <span class="material-symbols-outlined text-[18px]">arrow_back</span>
         </a>
         <h1 class="font-headline text-headline-sm text-text-primary">Project Config</h1>
@@ -130,8 +132,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <input type="text" value="Commerce API" class="w-full min-h-11 px-sm py-sm bg-surface-secondary text-text-primary font-body text-body-sm rounded border border-border">
         </label>
         <label class="flex flex-col gap-xs">
-          <span class="font-label text-label-md text-text-primary">Credential reference</span>
-          <input type="text" value="ref:COMMERCE_API_TEST_TOKEN" readonly class="w-full min-h-11 px-sm py-sm bg-surface-secondary text-text-secondary font-mono text-mono-sm rounded border border-border">
+          <span class="font-label text-label-md text-text-primary">Description</span><input value="" data-new-clear placeholder="Optional description">
         </label>
       </section>
 
@@ -158,15 +159,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span class="font-body text-body-sm text-text-secondary">Explicit opt-in for mutation requests (requires isolated test data; read-only default).</span>
         </label>
       </section>
-    </main>
+    <section class="rg-panel"><h2>Environment secret references</h2><div class="rg-fields"><label class="rg-field">Baseline secret reference<input value="ref:COMMERCE_BASELINE_TOKEN" data-new-clear></label><label class="rg-field">Candidate secret reference<input value="ref:COMMERCE_CANDIDATE_TOKEN" data-new-clear></label></div></section>
+<section class="rg-panel"><h2>Execution defaults</h2><div class="rg-fields"><label class="rg-field">Timeout (ms)<input value="5000" type="number" min="1"></label><label class="rg-field">Concurrency<input value="8" type="number" min="1"></label></div></section>
+<section class="rg-panel"><h2>Latency policy</h2><label class="rg-field"><span><input type="checkbox"> Enable blocking latency regressions</span></label><p>Default: advisory when the median increases by more than both 30% and 50 ms.</p></section>
+</main>
 
     <nav aria-label="Primary navigation" class="fixed bottom-0 left-0 right-0 z-30 h-16 bg-nav border-t border-border grid grid-cols-6">
-      <a href="../overview-mobile/OverviewMobile.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">dashboard</span><span class="font-label text-label-sm">Overview</span></a>
-      <a href="../projects-mobile/ProjectsMobile.html" aria-current="page" class="flex flex-col items-center justify-center gap-xs text-text-primary bg-surface-selected"><span class="material-symbols-outlined text-[20px]">folder</span><span class="font-label text-label-sm">Projects</span></a>
-      <a href="../test-cases-mobile/TestCasesMobile.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">checklist</span><span class="font-label text-label-sm">Cases</span></a>
-      <a href="#" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">verified</span><span class="font-label text-label-sm">Baselines</span></a>
-      <a href="../regression-analysis-mobile/RegressionAnalysisMobile.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">play_circle</span><span class="font-label text-label-sm">Runs</span></a>
-      <a href="#" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">settings</span><span class="font-label text-label-sm">Settings</span></a>
+      <a href="../01_overview_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">dashboard</span><span class="font-label text-label-sm">Overview</span></a>
+      <a href="../02_projects_mobile_390_844/code.html" aria-current="page" class="flex flex-col items-center justify-center gap-xs text-text-primary bg-surface-selected"><span class="material-symbols-outlined text-[20px]">folder</span><span class="font-label text-label-sm">Projects</span></a>
+      <a href="../04_test_cases_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">checklist</span><span class="font-label text-label-sm">Cases</span></a>
+      <a href="../06_baselines_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">verified</span><span class="font-label text-label-sm">Baselines</span></a>
+      <a href="../08_run_history_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">play_circle</span><span class="font-label text-label-sm">Runs</span></a>
+      <a href="../12_settings_ci_cd_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">settings</span><span class="font-label text-label-sm">Settings</span></a>
     </nav>
   </div>
 

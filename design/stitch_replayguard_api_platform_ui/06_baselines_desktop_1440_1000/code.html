@@ -108,8 +108,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+<link rel="stylesheet" href="../replayguard.css">
+<script defer src="../replayguard.js"></script>
 </head>
-<body class="bg-background text-on-background font-body antialiased">
+<body data-screen="06" data-layout="desktop" class="bg-background text-on-background font-body antialiased">
   <div class="min-h-[1024px] flex bg-background text-on-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
     <!-- Desktop Sidebar (240px) -->
@@ -141,12 +143,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
 
         <nav aria-label="Primary navigation" class="p-sm flex flex-col gap-xs">
-          <a href="../overview-desktop/OverviewDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">dashboard</span><span class="font-label text-label-md">Overview</span></a>
-          <a href="../projects-desktop/ProjectsDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">folder</span><span class="font-label text-label-md">Projects</span></a>
-          <a href="../test-cases-desktop/TestCasesDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">checklist</span><span class="font-label text-label-md">Test Cases</span></a>
-          <a href="#" aria-current="page" class="flex items-center gap-sm px-sm py-sm rounded bg-surface-selected text-text-primary border border-border"><span class="material-symbols-outlined text-[18px]">verified</span><span class="font-label text-label-md">Baselines</span></a>
-          <a href="../runs-desktop/RunsDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">play_circle</span><span class="font-label text-label-md">Runs</span></a>
-          <a href="#" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">settings</span><span class="font-label text-label-md">Settings</span></a>
+          <a href="../01_overview_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">dashboard</span><span class="font-label text-label-md">Overview</span></a>
+          <a href="../02_projects_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">folder</span><span class="font-label text-label-md">Projects</span></a>
+          <a href="../04_test_cases_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">checklist</span><span class="font-label text-label-md">Test Cases</span></a>
+          <a href="../06_baselines_desktop_1440_1000/code.html" aria-current="page" class="flex items-center gap-sm px-sm py-sm rounded bg-surface-selected text-text-primary border border-border"><span class="material-symbols-outlined text-[18px]">verified</span><span class="font-label text-label-md">Baselines</span></a>
+          <a href="../08_run_history_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">play_circle</span><span class="font-label text-label-md">Runs</span></a>
+          <a href="../12_settings_ci_cd_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">settings</span><span class="font-label text-label-md">Settings</span></a>
         </nav>
       </div>
 
@@ -165,10 +167,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span class="font-label text-label-md text-text-primary">Baselines</span>
         </nav>
 
-        <a href="../baseline-review-desktop/BaselineReviewDesktop.html" class="inline-flex items-center gap-xs px-md py-sm bg-primary text-on-primary rounded border border-primary hover:bg-text-secondary font-label text-label-md">
+        <button type="button" data-open-capture class="inline-flex items-center gap-xs px-md py-sm bg-primary text-on-primary rounded border border-primary hover:bg-text-secondary font-label text-label-md">
           <span class="material-symbols-outlined text-[16px]" aria-hidden="true">camera</span>
           <span>Capture baseline</span>
-        </a>
+        </button>
       </header>
 
       <main class="flex-1 p-lg flex flex-col gap-lg max-w-[1280px] w-full">
@@ -194,7 +196,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               20 captured fixtures from <span class="font-mono text-text-primary">http://baseline:8080</span> · Approved 4 days ago · Immutable
             </span>
           </div>
-          <a href="../baseline-review-desktop/BaselineReviewDesktop.html" class="inline-flex items-center gap-xs px-md py-sm bg-secondary text-on-secondary rounded border border-border hover:bg-surface-hover font-label text-label-md">
+          <a class="inline-flex items-center gap-xs px-md py-sm bg-secondary text-on-secondary rounded border border-border hover:bg-surface-hover font-label text-label-md" href="../07_baseline_review_desktop_1440_1000/code.html?state=approved">
             <span>Inspect v1.3</span>
             <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
           </a>
@@ -228,7 +230,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                     </span>
                   </td>
                   <td class="px-md py-sm text-right">
-                    <a href="../baseline-review-desktop/BaselineReviewDesktop.html" class="px-sm py-xs bg-primary text-on-primary rounded border border-primary font-label text-label-md">Review &amp; approve</a>
+                    <a class="px-sm py-xs bg-primary text-on-primary rounded border border-primary font-label text-label-md" href="../07_baseline_review_desktop_1440_1000/code.html">Review &amp; approve</a>
                   </td>
                 </tr>
                 <tr class="hover:bg-surface-hover">
@@ -243,7 +245,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                     </span>
                   </td>
                   <td class="px-md py-sm text-right">
-                    <a href="../baseline-review-desktop/BaselineReviewDesktop.html" class="px-sm py-xs bg-surface-secondary border border-border rounded text-text-primary hover:bg-surface-hover font-label text-label-md">Inspect</a>
+                    <a class="px-sm py-xs bg-surface-secondary border border-border rounded text-text-primary hover:bg-surface-hover font-label text-label-md" href="../07_baseline_review_desktop_1440_1000/code.html?state=approved">Inspect</a>
                   </td>
                 </tr>
                 <tr class="hover:bg-surface-hover">
@@ -258,14 +260,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                     </span>
                   </td>
                   <td class="px-md py-sm text-right">
-                    <a href="../baseline-review-desktop/BaselineReviewDesktop.html" class="px-sm py-xs bg-surface-secondary border border-border rounded text-text-secondary hover:text-text-primary font-label text-label-md">Inspect</a>
+                    <a class="px-sm py-xs bg-surface-secondary border border-border rounded text-text-secondary hover:text-text-primary font-label text-label-md" href="../07_baseline_review_desktop_1440_1000/code.html?state=approved">Inspect</a>
                   </td>
                 </tr>
               </tbody>
             </table>
           </div>
         </section>
-      </main>
+      <div class="rg-actions"><a class="rg-link" href="../07_baseline_review_desktop_1440_1000/code.html?state=captured">Preview captured baseline</a></div>
+<dialog class="rg-panel rg-dialog" aria-labelledby="capture-title">
+  <h2 id="capture-title">Capture baseline</h2>
+  <form method="dialog">
+    <label class="rg-field">Known-good environment<select><option value="baseline">baseline · http://baseline:8080</option></select></label>
+    <label class="rg-field">Baseline commit SHA<input required pattern="[0-9a-fA-F]{7,40}" value="c04f11a"></label>
+    <p>Capture 20 validated fixtures and their current comparison policies.</p>
+    <div class="rg-actions"><button class="rg-link" value="cancel" formnovalidate>Cancel</button><button class="rg-link" value="capture" data-review-url="../07_baseline_review_desktop_1440_1000/code.html">Preview capture</button></div>
+  </form>
+</dialog>
+</main>
     </div>
   </div>
 

@@ -108,8 +108,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+<link rel="stylesheet" href="../replayguard.css">
+<script defer src="../replayguard.js"></script>
 </head>
-<body class="bg-background text-on-background font-body antialiased">
+<body data-screen="05" data-layout="desktop" class="bg-background text-on-background font-body antialiased">
   <div class="min-h-[1024px] flex bg-background text-on-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
     <!-- Desktop Sidebar (240px) -->
@@ -128,12 +130,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
 
         <nav aria-label="Primary navigation" class="p-sm flex flex-col gap-xs">
-          <a href="../overview-desktop/OverviewDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">dashboard</span><span class="font-label text-label-md">Overview</span></a>
-          <a href="../projects-desktop/ProjectsDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">folder</span><span class="font-label text-label-md">Projects</span></a>
-          <a href="../test-cases-desktop/TestCasesDesktop.html" aria-current="page" class="flex items-center gap-sm px-sm py-sm rounded bg-surface-selected text-text-primary border border-border"><span class="material-symbols-outlined text-[18px]">checklist</span><span class="font-label text-label-md">Test Cases</span></a>
-          <a href="#" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">verified</span><span class="font-label text-label-md">Baselines</span></a>
-          <a href="../regression-analysis-desktop/RegressionAnalysisDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">play_circle</span><span class="font-label text-label-md">Runs</span></a>
-          <a href="#" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">settings</span><span class="font-label text-label-md">Settings</span></a>
+          <a href="../01_overview_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">dashboard</span><span class="font-label text-label-md">Overview</span></a>
+          <a href="../02_projects_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">folder</span><span class="font-label text-label-md">Projects</span></a>
+          <a href="../04_test_cases_desktop_1440_1000/code.html" aria-current="page" class="flex items-center gap-sm px-sm py-sm rounded bg-surface-selected text-text-primary border border-border"><span class="material-symbols-outlined text-[18px]">checklist</span><span class="font-label text-label-md">Test Cases</span></a>
+          <a href="../06_baselines_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">verified</span><span class="font-label text-label-md">Baselines</span></a>
+          <a href="../08_run_history_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">play_circle</span><span class="font-label text-label-md">Runs</span></a>
+          <a href="../12_settings_ci_cd_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">settings</span><span class="font-label text-label-md">Settings</span></a>
         </nav>
       </div>
 
@@ -147,7 +149,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <div class="flex-1 min-w-0 flex flex-col">
       <header class="h-[52px] px-lg border-b border-border bg-background flex items-center justify-between gap-md shrink-0">
         <nav aria-label="Breadcrumb" class="flex items-center gap-xs">
-          <a href="../test-cases-desktop/TestCasesDesktop.html" class="font-label text-label-md text-text-muted hover:text-text-primary">Test Cases</a>
+          <a href="../04_test_cases_desktop_1440_1000/code.html" class="font-label text-label-md text-text-muted hover:text-text-primary">Test Cases</a>
           <span class="text-text-muted">/</span>
           <span class="font-mono text-mono-sm text-text-primary">Get User Profile (rev 4 → rev 5)</span>
         </nav>
@@ -165,11 +167,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <option selected>GET</option>
           <option>POST</option>
           <option>PUT</option>
-          <option>DELETE</option>
+          <option>PATCH</option><option>DELETE</option>
         </select>
         <input type="text" aria-label="Relative request path" value="/api/users/42" class="flex-1 px-sm py-sm bg-surface-secondary text-text-primary font-mono text-mono-sm rounded border border-border">
         <div class="px-sm py-sm bg-surface-secondary border border-border rounded font-mono text-mono-sm text-text-secondary">
-          Auth: ref:COMMERCE_API_TEST_TOKEN
+          Auth comes from the selected environment’s secret reference
         </div>
       </div>
 
@@ -188,7 +190,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <!-- Schema JSON Editor -->
           <div id="req-panel-schema" class="border border-border rounded-md bg-surface overflow-hidden">
             <div class="px-md py-sm bg-surface-secondary border-b border-border flex items-center justify-between">
-              <span class="font-label text-label-md text-text-primary">Expected JSON Schema (Draft 2020-12)</span>
+              <span class="font-label text-label-md text-text-primary">Optional expected JSON schema</span>
               <span class="font-mono text-mono-sm text-on-success-surface">JSON valid · 0 syntax errors</span>
             </div>
             <div class="font-mono text-mono-sm leading-6 py-sm overflow-x-auto">
@@ -274,22 +276,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <input type="text" value="content-type, cache-control" class="px-sm py-xs bg-surface-secondary text-text-primary font-mono text-mono-sm rounded border border-border">
             </label>
             <div class="grid grid-cols-2 gap-sm pt-sm border-t border-border">
-              <label class="flex flex-col gap-xs">
-                <span class="font-label text-label-md text-text-primary">Latency threshold</span>
-                <input type="text" value="+30% &amp; +50ms" class="px-sm py-xs bg-surface-secondary text-text-primary font-mono text-mono-sm rounded border border-border">
-              </label>
-              <label class="flex flex-col gap-xs">
-                <span class="font-label text-label-md text-text-primary">Latency gating</span>
-                <select class="px-sm py-xs bg-surface-secondary text-text-primary font-mono text-mono-sm rounded border border-border">
-                  <option selected>Advisory</option>
-                  <option>Blocking</option>
-                </select>
-              </label>
+
+
             </div>
           </div>
         </aside>
 
-      </main>
+      <section class="rg-panel"><h2>Comparison overrides</h2><div class="rg-fields"><label class="rg-field">Array rules by JSON Pointer (JSON)<textarea rows="2" spellcheck="false" placeholder="{}"></textarea></label><label class="rg-field">Meaningful value changes<select><option>Warning</option><option>Breaking</option></select></label></div></section>
+<p class="rg-note">Strict array order is the default. Latency gating is configured in the project.</p>
+</main>
     </div>
   </div>
 

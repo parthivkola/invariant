@@ -108,8 +108,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+<link rel="stylesheet" href="../replayguard.css">
+<script defer src="../replayguard.js"></script>
 </head>
-<body class="bg-background text-on-background font-body antialiased">
+<body data-screen="15" data-layout="desktop" class="bg-background text-on-background font-body antialiased">
   <div class="min-h-[1024px] flex bg-background text-on-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
     <aside class="w-60 shrink-0 min-h-[1024px] bg-nav border-r border-border flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
@@ -126,12 +128,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span class="font-mono text-mono-sm text-text-muted">v2.4</span>
         </div>
         <nav aria-label="Primary navigation" class="p-sm flex flex-col gap-xs">
-          <a href="../overview-desktop/OverviewDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[18px]">dashboard</span><span class="font-label text-label-md">Overview</span></a>
-          <a href="../projects-desktop/ProjectsDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[18px]">folder</span><span class="font-label text-label-md">Projects</span></a>
-          <a href="../test-cases-desktop/TestCasesDesktop.html" aria-current="page" class="flex items-center gap-sm px-sm py-sm rounded bg-surface-selected text-text-primary border border-border"><span class="material-symbols-outlined text-[18px]">checklist</span><span class="font-label text-label-md">Test Cases</span></a>
-          <a href="../baselines-desktop/BaselinesDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[18px]">verified</span><span class="font-label text-label-md">Baselines</span></a>
-          <a href="../runs-desktop/RunsDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[18px]">play_circle</span><span class="font-label text-label-md">Runs</span></a>
-          <a href="../settings-desktop/SettingsDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[18px]">settings</span><span class="font-label text-label-md">Settings</span></a>
+          <a href="../01_overview_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[18px]">dashboard</span><span class="font-label text-label-md">Overview</span></a>
+          <a href="../02_projects_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[18px]">folder</span><span class="font-label text-label-md">Projects</span></a>
+          <a href="../04_test_cases_desktop_1440_1000/code.html" aria-current="page" class="flex items-center gap-sm px-sm py-sm rounded bg-surface-selected text-text-primary border border-border"><span class="material-symbols-outlined text-[18px]">checklist</span><span class="font-label text-label-md">Test Cases</span></a>
+          <a href="../06_baselines_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[18px]">verified</span><span class="font-label text-label-md">Baselines</span></a>
+          <a href="../08_run_history_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[18px]">play_circle</span><span class="font-label text-label-md">Runs</span></a>
+          <a href="../12_settings_ci_cd_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[18px]">settings</span><span class="font-label text-label-md">Settings</span></a>
         </nav>
       </div>
       <div class="p-md border-t border-border flex flex-col gap-xs">
@@ -143,15 +145,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <div class="flex-1 min-w-0 flex flex-col">
       <header class="h-[52px] px-lg border-b border-border bg-background flex items-center justify-between gap-md shrink-0">
         <nav aria-label="Breadcrumb" class="flex items-center gap-xs">
-          <a href="../test-cases-desktop/TestCasesDesktop.html" class="font-label text-label-md text-text-muted hover:text-text-primary">Test Cases</a>
+          <a href="../04_test_cases_desktop_1440_1000/code.html" class="font-label text-label-md text-text-muted hover:text-text-primary">Test Cases</a>
           <span class="text-text-muted">/</span>
           <span class="font-label text-label-md text-text-muted">Commerce API</span>
           <span class="text-text-muted">/</span>
           <span class="font-label text-label-md text-text-primary">Import JSON Fixture</span>
         </nav>
         <div class="flex items-center gap-sm">
-          <a href="../test-cases-desktop/TestCasesDesktop.html" class="px-md py-sm bg-secondary text-on-secondary rounded border border-border hover:bg-surface-hover font-label text-label-md">Cancel</a>
-          <a href="../test-cases-desktop/TestCasesDesktop.html" class="px-md py-sm bg-primary text-on-primary rounded border border-primary hover:bg-text-secondary font-label text-label-md">Import 4 test cases</a>
+          <a href="../04_test_cases_desktop_1440_1000/code.html" class="px-md py-sm bg-secondary text-on-secondary rounded border border-border hover:bg-surface-hover font-label text-label-md">Cancel</a>
+          <a href="../04_test_cases_desktop_1440_1000/code.html" class="px-md py-sm bg-primary text-on-primary rounded border border-primary hover:bg-text-secondary font-label text-label-md">Import 3 test cases</a>
         </div>
       </header>
 
@@ -159,7 +161,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div>
           <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-text-primary">Import JSON Fixture</h1>
           <p class="font-body text-body-sm text-text-secondary mt-xs">
-            Validate and import ReplayGuard JSON fixtures, OpenAPI 3.1 specs, or Postman v2.1 collections into <span class="font-mono text-mono-sm text-text-primary">Commerce API</span>.
+            Validate and import ReplayGuard JSON fixtures into <span class="font-mono text-mono-sm text-text-primary">Commerce API</span>.
           </p>
         </div>
 
@@ -174,18 +176,33 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <span class="material-symbols-outlined text-[20px] text-text-secondary">upload_file</span>
                 <div class="flex flex-col">
                   <span class="font-label text-label-md text-text-primary">commerce-api-v1.4-cases.json</span>
-                  <span class="font-label text-label-sm text-text-muted">5 endpoints parsed · 4 valid · 1 duplicate</span>
+                  <span class="font-label text-label-sm text-text-muted">4 endpoints parsed · 3 valid · 1 duplicate</span>
                 </div>
               </div>
               <button type="button" class="px-sm py-xs bg-secondary text-on-secondary rounded border border-border font-label text-label-md">Replace file</button>
             </div>
             <pre class="p-sm rounded bg-background border border-border font-mono text-mono-sm text-text-secondary overflow-x-auto">{
-  &#34;schemaVersion&#34;: &#34;replayguard/v2&#34;,
-  &#34;project&#34;: &#34;commerce-api&#34;,
-  &#34;cases&#34;: [
-    { &#34;id&#34;: &#34;TC-01&#34;, &#34;method&#34;: &#34;GET&#34;, &#34;path&#34;: &#34;/api/users/42&#34;, &#34;expectedStatus&#34;: 200 },
-    { &#34;id&#34;: &#34;TC-02&#34;, &#34;method&#34;: &#34;GET&#34;, &#34;path&#34;: &#34;/api/orders/101&#34;, &#34;expectedStatus&#34;: 200 },
-    { &#34;id&#34;: &#34;TC-06&#34;, &#34;method&#34;: &#34;POST&#34;, &#34;path&#34;: &#34;/api/cart/items&#34;, &#34;expectedStatus&#34;: 201 }
+  "project": "commerce-api",
+  "cases": [
+    {
+      "method": "GET",
+      "path": "/api/users/42"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cart"
+    },
+    {
+      "method": "GET",
+      "path": "/api/products",
+      "query": {
+        "limit": 20
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/health"
+    }
   ]
 }</pre>
           </section>
@@ -193,24 +210,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <section class="border border-border rounded-md bg-surface p-md flex flex-col gap-md">
             <h2 class="font-headline text-headline-sm text-text-primary border-b border-border pb-xs">Import Options</h2>
             <label class="flex flex-col gap-xs">
-              <span class="font-label text-label-md text-text-primary">Target suite</span>
-              <select class="px-sm py-sm bg-surface-secondary text-text-primary font-body text-body-sm rounded border border-border focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"><option selected>Core Regression</option><option>Checkout Flow</option></select>
+              <span class="font-label text-label-md text-text-primary">Target project</span>
+              <select class="px-sm py-sm bg-surface-secondary text-text-primary font-body text-body-sm rounded border border-border focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"><option selected>Commerce API</option><option>Checkout Flow</option></select>
             </label>
             <label class="flex flex-col gap-xs">
               <span class="font-label text-label-md text-text-primary">Conflict policy</span>
               <select class="px-sm py-sm bg-surface-secondary text-text-primary font-body text-body-sm rounded border border-border focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"><option selected>Skip duplicates</option><option>Overwrite existing</option></select>
             </label>
-            <label class="flex items-center gap-sm pt-xs">
-              <input type="checkbox" checked class="rounded-sm bg-surface-elevated border-border-strong">
-              <span class="font-label text-label-md text-text-primary">Sanitize auth headers</span>
-            </label>
+            <p class="rg-note">Credentials are redacted. Use environment secret references for authentication.</p>
           </section>
         </div>
 
         <section class="border border-border rounded-md bg-surface overflow-hidden">
           <div class="px-md py-sm bg-surface-secondary border-b border-border flex items-center justify-between">
             <h2 class="font-headline text-headline-sm text-text-primary">Parsed Endpoint Preview</h2>
-            <span class="font-mono text-mono-sm text-text-muted">4 ready · 1 skipped</span>
+            <span class="font-mono text-mono-sm text-text-muted">3 ready · 1 skipped</span>
           </div>
           <table class="w-full text-left border-collapse">
             <thead>
@@ -229,27 +243,28 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <td class="px-md py-sm text-right"><span class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-warning-surface text-on-warning-surface font-mono text-mono-sm">DUPLICATE · SKIP</span></td>
               </tr>
               <tr class="hover:bg-surface-hover">
-                <td class="px-md py-sm font-mono text-mono-sm text-text-primary">POST</td>
-                <td class="px-md py-sm font-mono text-mono-sm text-text-primary">/api/cart/items</td>
-                <td class="px-md py-sm font-mono text-mono-sm text-text-secondary">status=201, schema:cart.v2</td>
+                <td class="px-md py-sm font-mono text-mono-sm text-text-primary">GET</td>
+                <td class="px-md py-sm font-mono text-mono-sm text-text-primary">/api/cart</td>
+                <td class="px-md py-sm font-mono text-mono-sm text-text-secondary">status=200</td>
                 <td class="px-md py-sm text-right"><span class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-success-surface text-on-success-surface font-mono text-mono-sm">VALID · NEW</span></td>
               </tr>
               <tr class="hover:bg-surface-hover">
                 <td class="px-md py-sm font-mono text-mono-sm text-text-primary">GET</td>
                 <td class="px-md py-sm font-mono text-mono-sm text-text-primary">/api/products?limit=20</td>
-                <td class="px-md py-sm font-mono text-mono-sm text-text-secondary">status=200, latency&lt;200ms</td>
+                <td class="px-md py-sm font-mono text-mono-sm text-text-secondary">status=200</td>
                 <td class="px-md py-sm text-right"><span class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-success-surface text-on-success-surface font-mono text-mono-sm">VALID · NEW</span></td>
               </tr>
               <tr class="hover:bg-surface-hover">
-                <td class="px-md py-sm font-mono text-mono-sm text-text-primary">DELETE</td>
-                <td class="px-md py-sm font-mono text-mono-sm text-text-primary">/api/sessions/current</td>
-                <td class="px-md py-sm font-mono text-mono-sm text-text-secondary">status=204</td>
+                <td class="px-md py-sm font-mono text-mono-sm text-text-primary">GET</td>
+                <td class="px-md py-sm font-mono text-mono-sm text-text-primary">/health</td>
+                <td class="px-md py-sm font-mono text-mono-sm text-text-secondary">status=200</td>
                 <td class="px-md py-sm text-right"><span class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-success-surface text-on-success-surface font-mono text-mono-sm">VALID · NEW</span></td>
               </tr>
             </tbody>
           </table>
         </section>
-      </main>
+      <p class="rg-note">Review the validated rows before importing. Existing fixtures are skipped. Importing creates fixture revisions without executing requests.</p>
+</main>
     </div>
   </div>
 

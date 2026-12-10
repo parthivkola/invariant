@@ -108,18 +108,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+<link rel="stylesheet" href="../replayguard.css">
+<script defer src="../replayguard.js"></script>
 </head>
-<body class="bg-background text-on-background font-body antialiased">
+<body data-screen="16" data-layout="mobile" class="bg-background text-on-background font-body antialiased">
   <div class="min-h-[884px] flex flex-col bg-background text-on-background pb-20" data-stitch-vh="min-h-[884px]===min-h-screen">
     <header class="sticky top-0 z-20 h-14 px-md bg-nav border-b border-border flex items-center justify-between gap-sm">
       <h1 class="font-headline text-headline-sm text-text-primary">Approve v1.4</h1>
-      <a href="../baselines-mobile/BaselinesMobile.html" class="px-md py-xs min-h-10 inline-flex items-center bg-primary text-on-primary rounded border border-primary font-label text-label-md">Confirm</a>
+      <a href="../06_baselines_mobile_390_844/code.html" class="px-md py-xs min-h-10 inline-flex items-center bg-primary text-on-primary rounded border border-primary font-label text-label-md">Confirm</a>
     </header>
 
     <main class="flex-1 p-md flex flex-col gap-md">
       <section class="border border-border rounded-md bg-surface p-md flex flex-col gap-xs">
-        <span class="font-label text-label-sm text-text-muted">PROMOTION</span>
-        <span class="font-mono text-mono-sm text-text-primary">v1.3 (b761d2e) → v1.4 (a81c92f)</span>
+        <span class="font-label text-label-sm text-text-muted">REVISION APPROVAL</span>
+        <span class="font-mono text-mono-sm text-text-primary">v1.3 (b761d2e) → v1.4 (c04f11a)</span>
       </section>
 
       <section class="border border-border rounded-md bg-surface divide-y divide-border">
@@ -128,18 +130,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </section>
 
       <section class="border border-border rounded-md bg-surface p-md flex flex-col gap-sm">
-        <label class="flex flex-col gap-xs"><span class="font-label text-label-md text-text-primary">Approval note</span><input type="text" value="Intentional /email removal in v1.4" class="w-full min-h-11 px-sm py-sm bg-surface-secondary text-text-primary font-body text-body-sm rounded border border-border"></label>
-        <label class="flex items-center gap-sm"><input type="checkbox" checked class="rounded-sm bg-surface-elevated border-border-strong"><span class="font-body text-body-sm text-text-primary">Confirm intentional changes</span></label>
+        <label class="flex flex-col gap-xs"><span class="font-label text-label-md text-text-primary">Approval note</span><input type="text" placeholder="Optional reason for the change" class="w-full min-h-11 px-sm py-sm bg-surface-secondary text-text-primary font-body text-body-sm rounded border border-border"></label>
+        <label class="flex items-center gap-sm"><input type="checkbox" class="rounded-sm bg-surface-elevated border-border-strong"><span class="font-body text-body-sm text-text-primary">Confirm intentional changes</span></label>
       </section>
-    </main>
+    <p class="rg-note">The workflow must explicitly select v1.4 to use it in CI. Previous approved revisions remain available.</p>
+</main>
 
     <nav aria-label="Primary navigation" class="fixed bottom-0 left-0 right-0 z-30 h-16 bg-nav border-t border-border grid grid-cols-6">
-      <a href="../overview-mobile/OverviewMobile.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">dashboard</span><span class="font-label text-label-sm">Overview</span></a>
-      <a href="../projects-mobile/ProjectsMobile.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">folder</span><span class="font-label text-label-sm">Projects</span></a>
-      <a href="../test-cases-mobile/TestCasesMobile.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">checklist</span><span class="font-label text-label-sm">Cases</span></a>
-      <a href="../baselines-mobile/BaselinesMobile.html" aria-current="page" class="flex flex-col items-center justify-center gap-xs text-text-primary bg-surface-selected"><span class="material-symbols-outlined text-[20px]">verified</span><span class="font-label text-label-sm">Baselines</span></a>
-      <a href="../runs-mobile/RunsMobile.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">play_circle</span><span class="font-label text-label-sm">Runs</span></a>
-      <a href="../settings-mobile/SettingsMobile.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">settings</span><span class="font-label text-label-sm">Settings</span></a>
+      <a href="../01_overview_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">dashboard</span><span class="font-label text-label-sm">Overview</span></a>
+      <a href="../02_projects_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">folder</span><span class="font-label text-label-sm">Projects</span></a>
+      <a href="../04_test_cases_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">checklist</span><span class="font-label text-label-sm">Cases</span></a>
+      <a href="../06_baselines_mobile_390_844/code.html" aria-current="page" class="flex flex-col items-center justify-center gap-xs text-text-primary bg-surface-selected"><span class="material-symbols-outlined text-[20px]">verified</span><span class="font-label text-label-sm">Baselines</span></a>
+      <a href="../08_run_history_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">play_circle</span><span class="font-label text-label-sm">Runs</span></a>
+      <a href="../12_settings_ci_cd_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">settings</span><span class="font-label text-label-sm">Settings</span></a>
     </nav>
   </div>
 

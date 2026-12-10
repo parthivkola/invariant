@@ -108,13 +108,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+<link rel="stylesheet" href="../replayguard.css">
+<script defer src="../replayguard.js"></script>
 </head>
-<body class="bg-background text-on-background font-body antialiased">
+<body data-screen="05" data-layout="mobile" class="bg-background text-on-background font-body antialiased">
   <div class="min-h-[884px] flex flex-col bg-background text-on-background pb-20" data-stitch-vh="min-h-[884px]===min-h-screen">
 
     <header class="sticky top-0 z-20 h-14 px-md bg-nav border-b border-border flex items-center justify-between gap-sm">
       <div class="flex items-center gap-xs">
-        <a href="../test-cases-mobile/TestCasesMobile.html" aria-label="Back to Test Cases" class="w-10 h-10 flex items-center justify-center rounded border border-border bg-surface-secondary text-text-primary">
+        <a href="../04_test_cases_mobile_390_844/code.html" aria-label="Back to Test Cases" class="w-10 h-10 flex items-center justify-center rounded border border-border bg-surface-secondary text-text-primary">
           <span class="material-symbols-outlined text-[18px]">arrow_back</span>
         </a>
         <h1 class="font-headline text-headline-sm text-text-primary">Request Editor</h1>
@@ -132,7 +134,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <select aria-label="Method" class="w-24 min-h-11 px-sm py-sm bg-surface-secondary text-text-primary font-mono text-mono-sm rounded border border-border"><option selected>GET</option></select>
           <input type="text" aria-label="Path" value="/api/users/42" class="flex-1 min-h-11 px-sm py-sm bg-surface-secondary text-text-primary font-mono text-mono-sm rounded border border-border">
         </div>
-        <span class="font-mono text-mono-sm text-text-muted">Auth: ref:COMMERCE_API_TEST_TOKEN (masked)</span>
+        <span class="font-mono text-mono-sm text-text-muted">Auth comes from the selected environment’s secret reference</span>
       </section>
 
       <section class="border border-border rounded-md bg-surface overflow-hidden">
@@ -151,17 +153,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <section class="border border-border rounded-md bg-surface p-md flex flex-col gap-sm">
         <h2 class="font-headline text-headline-sm text-text-primary">Comparison Policy</h2>
         <label class="flex flex-col gap-xs"><span class="font-label text-label-md text-text-primary">Ignored paths</span><input type="text" value="/updatedAt, /requestId" class="w-full min-h-11 px-sm py-sm bg-surface-secondary text-text-primary font-mono text-mono-sm rounded border border-border"></label>
-        <label class="flex flex-col gap-xs"><span class="font-label text-label-md text-text-primary">Latency gate</span><select class="w-full min-h-11 px-sm py-sm bg-surface-secondary text-text-primary font-mono text-mono-sm rounded border border-border"><option selected>Advisory (+30% &amp; +50ms)</option><option>Blocking</option></select></label>
+
       </section>
-    </main>
+    <section class="rg-panel"><h2>Request data</h2><div class="rg-fields"><label class="rg-field">Query parameters (JSON)<textarea rows="2" spellcheck="false"></textarea></label><label class="rg-field">Request headers (JSON)<textarea rows="2" spellcheck="false"></textarea></label><label class="rg-field">Request body (JSON)<textarea rows="2" spellcheck="false"></textarea></label></div></section>
+<section class="rg-panel"><h2>Comparison overrides</h2><div class="rg-fields"><label class="rg-field">Array rules by JSON Pointer (JSON)<textarea rows="2" spellcheck="false" placeholder="{}"></textarea></label><label class="rg-field">Meaningful value changes<select><option>Warning</option><option>Breaking</option></select></label></div></section>
+<p class="rg-note">Strict array order is the default. Latency gating is configured in the project.</p>
+</main>
 
     <nav aria-label="Primary navigation" class="fixed bottom-0 left-0 right-0 z-30 h-16 bg-nav border-t border-border grid grid-cols-6">
-      <a href="../overview-mobile/OverviewMobile.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">dashboard</span><span class="font-label text-label-sm">Overview</span></a>
-      <a href="../projects-mobile/ProjectsMobile.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">folder</span><span class="font-label text-label-sm">Projects</span></a>
-      <a href="../test-cases-mobile/TestCasesMobile.html" aria-current="page" class="flex flex-col items-center justify-center gap-xs text-text-primary bg-surface-selected"><span class="material-symbols-outlined text-[20px]">checklist</span><span class="font-label text-label-sm">Cases</span></a>
-      <a href="#" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">verified</span><span class="font-label text-label-sm">Baselines</span></a>
-      <a href="../regression-analysis-mobile/RegressionAnalysisMobile.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">play_circle</span><span class="font-label text-label-sm">Runs</span></a>
-      <a href="#" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">settings</span><span class="font-label text-label-sm">Settings</span></a>
+      <a href="../01_overview_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">dashboard</span><span class="font-label text-label-sm">Overview</span></a>
+      <a href="../02_projects_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">folder</span><span class="font-label text-label-sm">Projects</span></a>
+      <a href="../04_test_cases_mobile_390_844/code.html" aria-current="page" class="flex flex-col items-center justify-center gap-xs text-text-primary bg-surface-selected"><span class="material-symbols-outlined text-[20px]">checklist</span><span class="font-label text-label-sm">Cases</span></a>
+      <a href="../06_baselines_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">verified</span><span class="font-label text-label-sm">Baselines</span></a>
+      <a href="../08_run_history_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">play_circle</span><span class="font-label text-label-sm">Runs</span></a>
+      <a href="../12_settings_ci_cd_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">settings</span><span class="font-label text-label-sm">Settings</span></a>
     </nav>
   </div>
 

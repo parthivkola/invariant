@@ -1,0 +1,281 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Regression Analysis (Mobile) — ReplayGuard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#101010',
+        'on-background': '#F2F2F2',
+        'nav': '#141414',
+        'on-nav': '#F2F2F2',
+        'surface': '#171717',
+        'on-surface': '#F2F2F2',
+        'surface-secondary': '#1C1C1C',
+        'on-surface-secondary': '#F2F2F2',
+        'surface-elevated': '#222222',
+        'on-surface-elevated': '#F2F2F2',
+        'surface-hover': '#292929',
+        'on-surface-hover': '#F2F2F2',
+        'surface-selected': '#303030',
+        'on-surface-selected': '#F2F2F2',
+        'primary': '#EDEDED',
+        'on-primary': '#111111',
+        'secondary': '#222222',
+        'on-secondary': '#F2F2F2',
+        'border': '#303030',
+        'border-strong': '#454545',
+        'text-primary': '#F2F2F2',
+        'text-secondary': '#B0B0B0',
+        'text-muted': '#919191',
+        'success': '#4ADE80',
+        'on-success': '#0B2414',
+        'success-surface': '#12261A',
+        'on-success-surface': '#4ADE80',
+        'error': '#F87171',
+        'on-error': '#2A0D0D',
+        'error-surface': '#291414',
+        'on-error-surface': '#F87171',
+        'warning': '#FACC15',
+        'on-warning': '#261E04',
+        'warning-surface': '#26200D',
+        'on-warning-surface': '#FACC15',
+        'neutral-status': '#919191',
+        'neutral-status-surface': '#1C1C1C',
+        'on-neutral-status-surface': '#B0B0B0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'metric': ['"JetBrains Mono"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'metric-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'metric-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[884px] flex flex-col bg-background text-on-background pb-20" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Compact Mobile Header -->
+    <header class="sticky top-0 z-20 h-14 px-md bg-nav border-b border-border flex items-center justify-between gap-sm">
+      <div class="flex items-center gap-xs min-w-0">
+        <a href="../overview-mobile/OverviewMobile.html" aria-label="Back to Overview" class="w-9 h-9 flex items-center justify-center rounded border border-border bg-surface-secondary text-text-primary shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex flex-col min-w-0">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary truncate">GET /api/users/42</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted">RG-1042 · a81c92f</span>
+        </div>
+      </div>
+      <span class="px-sm py-xs rounded bg-error-surface text-on-error-surface border border-border font-mono text-mono-sm shrink-0">BREAKING</span>
+    </header>
+
+    <!-- Single-Column Content -->
+    <main class="flex-1 p-md flex flex-col gap-md">
+
+      <!-- Metadata Summary -->
+      <section class="border border-border rounded-md bg-surface p-md flex flex-col gap-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-mono-sm text-on-error-surface">SCHEMA_REQUIRED_REMOVED</span>
+          <span class="font-mono text-mono-sm text-text-secondary">200 vs 200</span>
+        </div>
+        <div class="grid grid-cols-2 gap-sm pt-xs border-t border-border font-mono text-mono-sm">
+          <div>
+            <span class="text-text-muted block font-label text-label-sm">Pointer</span>
+            <span class="text-text-primary">/email</span>
+          </div>
+          <div>
+            <span class="text-text-muted block font-label text-label-sm">Expected / Actual</span>
+            <span class="text-on-error-surface">string / missing</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Unified / Baseline / Candidate Tabs (Mobile Default: Unified Diff) -->
+      <section class="flex flex-col gap-sm">
+        <div role="tablist" aria-label="JSON diff view" class="grid grid-cols-3 bg-surface border border-border rounded p-xs">
+          <button role="tab" id="m-tab-unified" aria-selected="true" onclick="setMobileDiff(&#39;unified&#39;)" class="min-h-10 rounded-sm bg-surface-selected text-text-primary font-label text-label-md">Unified</button>
+          <button role="tab" id="m-tab-baseline" aria-selected="false" onclick="setMobileDiff(&#39;baseline&#39;)" class="min-h-10 rounded-sm text-text-muted font-label text-label-md">Baseline</button>
+          <button role="tab" id="m-tab-candidate" aria-selected="false" onclick="setMobileDiff(&#39;candidate&#39;)" class="min-h-10 rounded-sm text-text-muted font-label text-label-md">Candidate</button>
+        </div>
+
+        <!-- Unified Diff Code Viewer -->
+        <div id="m-panel-unified" class="border border-border rounded-md bg-surface overflow-x-auto">
+          <div class="px-md py-xs bg-surface-secondary border-b border-border flex items-center justify-between font-mono text-mono-sm">
+            <span class="text-text-secondary">Unified JSON Diff</span>
+            <span class="text-on-error-surface">-1 field</span>
+          </div>
+          <div class="font-mono text-mono-sm leading-6 py-sm min-w-[300px]">
+            <div class="flex px-sm"><span class="w-6 shrink-0 text-text-muted tabular-nums">1</span><span>  {</span></div>
+            <div class="flex px-sm"><span class="w-6 shrink-0 text-text-muted tabular-nums">2</span><span>    &#34;id&#34;: 42,</span></div>
+            <div class="flex px-sm"><span class="w-6 shrink-0 text-text-muted tabular-nums">3</span><span>    &#34;name&#34;: &#34;Alex&#34;,</span></div>
+            <div class="flex px-sm bg-error-surface border-l-2 border-error"><span class="w-6 shrink-0 text-on-error-surface tabular-nums">4</span><span class="text-on-error-surface">-   &#34;email&#34;: &#34;alex@example.test&#34;,</span></div>
+            <div class="flex px-sm"><span class="w-6 shrink-0 text-text-muted tabular-nums">4</span><span>    &#34;role&#34;: &#34;member&#34;</span></div>
+            <div class="flex px-sm"><span class="w-6 shrink-0 text-text-muted tabular-nums">5</span><span>  }</span></div>
+          </div>
+        </div>
+
+        <!-- Baseline Only -->
+        <div id="m-panel-baseline" hidden class="border border-border rounded-md bg-surface overflow-x-auto">
+          <div class="px-md py-xs bg-surface-secondary border-b border-border font-mono text-mono-sm text-text-secondary">Baseline v1.3 (b761d2e)</div>
+          <div class="font-mono text-mono-sm leading-6 py-sm">
+            <div class="flex px-sm"><span class="w-6 shrink-0 text-text-muted">1</span><span>{</span></div>
+            <div class="flex px-sm"><span class="w-6 shrink-0 text-text-muted">2</span><span class="pl-sm">&#34;id&#34;: 42,</span></div>
+            <div class="flex px-sm"><span class="w-6 shrink-0 text-text-muted">3</span><span class="pl-sm">&#34;name&#34;: &#34;Alex&#34;,</span></div>
+            <div class="flex px-sm"><span class="w-6 shrink-0 text-text-muted">4</span><span class="pl-sm">&#34;email&#34;: &#34;alex@example.test&#34;,</span></div>
+            <div class="flex px-sm"><span class="w-6 shrink-0 text-text-muted">5</span><span class="pl-sm">&#34;role&#34;: &#34;member&#34;</span></div>
+            <div class="flex px-sm"><span class="w-6 shrink-0 text-text-muted">6</span><span>}</span></div>
+          </div>
+        </div>
+
+        <!-- Candidate Only -->
+        <div id="m-panel-candidate" hidden class="border border-border rounded-md bg-surface overflow-x-auto">
+          <div class="px-md py-xs bg-surface-secondary border-b border-border font-mono text-mono-sm text-text-secondary">Candidate (a81c92f)</div>
+          <div class="font-mono text-mono-sm leading-6 py-sm">
+            <div class="flex px-sm"><span class="w-6 shrink-0 text-text-muted">1</span><span>{</span></div>
+            <div class="flex px-sm"><span class="w-6 shrink-0 text-text-muted">2</span><span class="pl-sm">&#34;id&#34;: 42,</span></div>
+            <div class="flex px-sm"><span class="w-6 shrink-0 text-text-muted">3</span><span class="pl-sm">&#34;name&#34;: &#34;Alex&#34;,</span></div>
+            <div class="flex px-sm"><span class="w-6 shrink-0 text-text-muted">4</span><span class="pl-sm">&#34;role&#34;: &#34;member&#34;</span></div>
+            <div class="flex px-sm"><span class="w-6 shrink-0 text-text-muted">5</span><span>}</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI Diagnosis Below Comparison -->
+      <section aria-label="AI diagnosis" class="border border-border rounded-md bg-surface p-md flex flex-col gap-sm">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-text-primary">Diagnosis Inspector</h2>
+          <span class="font-mono text-mono-sm text-text-muted">ADVISORY</span>
+        </div>
+
+        <div class="flex flex-col gap-xs border border-border rounded bg-surface-secondary p-sm font-body text-body-sm text-text-secondary">
+          <span class="font-label text-label-sm text-text-primary uppercase">Confirmed Observations</span>
+          <div><span class="font-mono text-text-primary">E-01:</span> Missing <span class="font-mono">/email</span> detected.</div>
+          <div><span class="font-mono text-text-primary">E-02:</span> App log shows reduced response fields.</div>
+          <div><span class="font-mono text-text-primary">E-03:</span> Commit diff shows email removal.</div>
+        </div>
+
+        <div class="flex flex-col gap-xs border border-border rounded bg-surface-secondary p-sm font-body text-body-sm text-text-secondary">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-sm text-text-primary uppercase">AI Hypothesis</span>
+            <span class="font-mono text-mono-sm text-text-muted">0.91</span>
+          </div>
+          <p>Candidate <span class="font-mono text-text-primary">UserDto</span> mapping no longer exposes the <span class="font-mono text-text-primary">email</span> field.</p>
+          <span class="text-text-muted">Next: Inspect DTO mapping configuration.</span>
+        </div>
+
+        <button type="button" class="w-full min-h-[44px] bg-secondary text-on-secondary rounded border border-border font-label text-label-md">
+          Retry diagnosis
+        </button>
+      </section>
+
+    </main>
+
+    <!-- Fixed Bottom Navigation -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-0 right-0 z-30 h-16 bg-nav border-t border-border grid grid-cols-6">
+      <a href="../overview-mobile/OverviewMobile.html" class="flex flex-col items-center justify-center gap-xs text-text-muted hover:text-text-primary">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Overview</span>
+      </a>
+      <a href="#" class="flex flex-col items-center justify-center gap-xs text-text-muted hover:text-text-primary">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">folder</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Projects</span>
+      </a>
+      <a href="#" class="flex flex-col items-center justify-center gap-xs text-text-muted hover:text-text-primary">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">checklist</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Cases</span>
+      </a>
+      <a href="#" class="flex flex-col items-center justify-center gap-xs text-text-muted hover:text-text-primary">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">verified</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Baselines</span>
+      </a>
+      <a href="#" aria-current="page" class="flex flex-col items-center justify-center gap-xs text-text-primary bg-surface-selected">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">play_circle</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Runs</span>
+      </a>
+      <a href="#" class="flex flex-col items-center justify-center gap-xs text-text-muted hover:text-text-primary">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Settings</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    function setMobileDiff(mode) {
+      ['unified', 'baseline', 'candidate'].forEach((m) => {
+        const tab = document.getElementById('m-tab-' + m);
+        const panel = document.getElementById('m-panel-' + m);
+        if (m === mode) {
+          tab.setAttribute('aria-selected', 'true');
+          tab.classList.add('bg-surface-selected', 'text-text-primary');
+          tab.classList.remove('text-text-muted');
+          panel.removeAttribute('hidden');
+        } else {
+          tab.setAttribute('aria-selected', 'false');
+          tab.classList.remove('bg-surface-selected', 'text-text-primary');
+          tab.classList.add('text-text-muted');
+          panel.setAttribute('hidden', '');
+        }
+      });
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,365 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Projects — ReplayGuard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#101010',
+        'on-background': '#F2F2F2',
+        'nav': '#141414',
+        'on-nav': '#F2F2F2',
+        'surface': '#171717',
+        'on-surface': '#F2F2F2',
+        'surface-secondary': '#1C1C1C',
+        'on-surface-secondary': '#F2F2F2',
+        'surface-elevated': '#222222',
+        'on-surface-elevated': '#F2F2F2',
+        'surface-hover': '#292929',
+        'on-surface-hover': '#F2F2F2',
+        'surface-selected': '#303030',
+        'on-surface-selected': '#F2F2F2',
+        'primary': '#EDEDED',
+        'on-primary': '#111111',
+        'secondary': '#222222',
+        'on-secondary': '#F2F2F2',
+        'border': '#303030',
+        'border-strong': '#454545',
+        'text-primary': '#F2F2F2',
+        'text-secondary': '#B0B0B0',
+        'text-muted': '#919191',
+        'success': '#4ADE80',
+        'on-success': '#0B2414',
+        'success-surface': '#12261A',
+        'on-success-surface': '#4ADE80',
+        'error': '#F87171',
+        'on-error': '#2A0D0D',
+        'error-surface': '#291414',
+        'on-error-surface': '#F87171',
+        'warning': '#FACC15',
+        'on-warning': '#261E04',
+        'warning-surface': '#26200D',
+        'on-warning-surface': '#FACC15',
+        'neutral-status': '#919191',
+        'neutral-status-surface': '#1C1C1C',
+        'on-neutral-status-surface': '#B0B0B0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'metric': ['"JetBrains Mono"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'metric-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'metric-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex bg-background text-on-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Desktop Sidebar (240px) -->
+    <aside class="w-60 shrink-0 min-h-[1024px] bg-nav border-r border-border flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <div class="h-[52px] px-md flex items-center justify-between border-b border-border">
+          <div class="flex items-center gap-sm">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" class="shrink-0">
+              <rect x="1.5" y="1.5" width="17" height="17" rx="3" stroke="#F2F2F2" stroke-width="1.5"></rect>
+              <path d="M6.5 7.5H12.5M12.5 7.5L10.25 5.25M12.5 7.5L10.25 9.75" stroke="#F2F2F2" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M13.5 12.5H7.5M7.5 12.5L9.75 10.25M7.5 12.5L9.75 14.75" stroke="#919191" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-text-primary tracking-tight">ReplayGuard</span>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted">v2.4</span>
+        </div>
+
+        <div class="p-sm border-b border-border">
+          <button type="button" class="w-full px-sm py-sm bg-surface-secondary hover:bg-surface-hover border border-border rounded flex items-center justify-between">
+            <div class="flex items-center gap-sm min-w-0">
+              <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+              <div class="flex flex-col items-start min-w-0">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary truncate">Commerce API</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted truncate">baseline v1.3</span>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[16px] text-text-muted shrink-0" aria-hidden="true">unfold_more</span>
+          </button>
+        </div>
+
+        <nav aria-label="Primary navigation" class="p-sm flex flex-col gap-xs">
+          <a href="../overview-desktop/OverviewDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Overview</span>
+          </a>
+          <a href="#" aria-current="page" class="flex items-center gap-sm px-sm py-sm rounded bg-surface-selected text-text-primary border border-border">
+            <span class="material-symbols-outlined text-[18px] text-text-primary" aria-hidden="true">folder</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Projects</span>
+          </a>
+          <a href="../test-cases-desktop/TestCasesDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">checklist</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Test Cases</span>
+          </a>
+          <a href="#" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Baselines</span>
+          </a>
+          <a href="../regression-analysis-desktop/RegressionAnalysisDesktop.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_circle</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Runs</span>
+          </a>
+          <a href="#" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-md border-t border-border flex flex-col gap-xs">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-xs">
+            <span class="material-symbols-outlined text-[14px] text-text-muted" aria-hidden="true">terminal</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">Local workspace</span>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted">PG · Kafka</span>
+        </div>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Demo dataset · ReplayGuard v2.4.0</span>
+      </div>
+    </aside>
+
+    <!-- Main Content Shell -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Header -->
+      <header class="h-[52px] px-lg border-b border-border bg-background flex items-center justify-between gap-md shrink-0">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-text-muted">Workspace</span>
+          <span class="text-text-muted">/</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Projects</span>
+        </nav>
+
+        <a href="../project-config-desktop/ProjectConfigDesktop.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-xs px-md py-sm bg-primary text-on-primary rounded border border-primary hover:bg-text-secondary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Create project</span>
+        </a>
+      </header>
+
+      <!-- Main Workspace -->
+      <main class="flex-1 p-lg flex flex-col gap-lg max-w-[1280px] w-full">
+
+        <section class="flex items-center justify-between gap-md">
+          <div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-text-primary">API Projects</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary mt-xs">
+              Configure approved baseline and candidate target environments, concurrency limits, and mutation safety rules (demonstration data).
+            </p>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted tabular-nums">3 registered projects</span>
+        </section>
+
+        <!-- Search and Verdict Filter Bar -->
+        <section class="flex items-center justify-between gap-md">
+          <div class="relative flex items-center w-80">
+            <span class="material-symbols-outlined text-[16px] text-text-muted absolute left-sm pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" id="project-search" oninput="filterProjects()" placeholder="Search projects or environment URL..." class="w-full pl-xl pr-sm py-sm bg-surface-secondary text-text-primary placeholder-text-muted font-body text-body-sm rounded border border-border focus:border-border-strong focus:ring-1 focus:ring-border-strong focus:outline-none">
+          </div>
+          <div class="flex items-center gap-sm">
+            <label for="verdict-filter" class="font-label text-label-md text-text-secondary">Latest verdict:</label>
+            <select id="verdict-filter" onchange="filterProjects()" class="px-sm py-sm bg-surface-secondary text-text-primary font-mono text-mono-sm rounded border border-border focus:border-border-strong focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+              <option value="ALL">All verdicts</option>
+              <option value="PASS">PASS</option>
+              <option value="FAIL">FAIL</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- Environment Summary Strip for Active Project -->
+        <section class="border border-border rounded-md bg-surface p-md flex items-center justify-between gap-lg">
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted uppercase">Active Project Environments · Commerce API</span>
+            <div class="flex items-center gap-lg flex-wrap font-mono text-mono-sm">
+              <div class="flex items-center gap-sm">
+                <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+                <span class="text-text-secondary">Baseline:</span>
+                <span class="text-text-primary">http://baseline:8080</span>
+              </div>
+              <div class="flex items-center gap-sm">
+                <span class="w-2 h-2 rounded-full bg-warning" aria-hidden="true"></span>
+                <span class="text-text-secondary">Candidate:</span>
+                <span class="text-text-primary">http://candidate:8080</span>
+              </div>
+            </div>
+          </div>
+          <a href="../project-config-desktop/ProjectConfigDesktop.html" class="inline-flex items-center gap-xs px-md py-sm bg-secondary text-on-secondary rounded border border-border hover:bg-surface-hover font-label text-label-md">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">tune</span>
+            <span>Project settings</span>
+          </a>
+        </section>
+
+        <!-- Projects Table -->
+        <section class="w-full overflow-x-auto border border-border rounded-md bg-surface">
+          <table class="w-full text-left border-collapse" id="projects-table">
+            <thead class="bg-surface-secondary border-b border-border">
+              <tr>
+                <th scope="col" class="px-md py-sm font-label text-label-md text-text-secondary">Project</th>
+                <th scope="col" class="px-md py-sm font-label text-label-md text-text-secondary">Test cases</th>
+                <th scope="col" class="px-md py-sm font-label text-label-md text-text-secondary">Active baseline</th>
+                <th scope="col" class="px-md py-sm font-label text-label-md text-text-secondary">Registered environments</th>
+                <th scope="col" class="px-md py-sm font-label text-label-md text-text-secondary">Latest verdict</th>
+                <th scope="col" class="px-md py-sm font-label text-label-md text-text-secondary text-right">Last updated</th>
+                <th scope="col" class="px-md py-sm font-label text-label-md text-text-secondary text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border">
+              <tr data-name="commerce api http://baseline:8080 http://candidate:8080" data-verdict="FAIL" class="hover:bg-surface-hover transition-colors duration-state-change">
+                <td class="px-md py-md">
+                  <div class="flex flex-col gap-xs">
+                    <a href="../overview-desktop/OverviewDesktop.html" class="font-headline text-headline-sm text-text-primary hover:underline">Commerce API</a>
+                    <span class="font-body text-body-sm text-text-muted">Core storefront &amp; checkout REST endpoints</span>
+                  </div>
+                </td>
+                <td class="px-md py-md font-mono text-mono-sm text-text-primary tabular-nums">20</td>
+                <td class="px-md py-md font-mono text-mono-sm text-text-secondary">v1.3 · b761d2e</td>
+                <td class="px-md py-md font-mono text-mono-sm text-text-secondary">
+                  <div>baseline: http://baseline:8080</div>
+                  <div class="text-text-muted">candidate: http://candidate:8080</div>
+                </td>
+                <td class="px-md py-md">
+                  <span class="inline-flex items-center gap-xs px-sm py-xs rounded bg-error-surface text-on-error-surface border border-border font-mono text-mono-sm">
+                    <span class="material-symbols-outlined text-[13px]" aria-hidden="true">error</span>
+                    <span>FAIL</span>
+                  </span>
+                </td>
+                <td class="px-md py-md text-right font-mono text-mono-sm text-text-muted tabular-nums">12m ago</td>
+                <td class="px-md py-md text-right">
+                  <a href="../project-config-desktop/ProjectConfigDesktop.html" aria-label="Configure Commerce API" class="inline-flex items-center justify-center px-sm py-xs bg-surface-secondary border border-border rounded text-text-secondary hover:text-text-primary hover:bg-surface-hover font-label text-label-md">Settings</a>
+                </td>
+              </tr>
+
+              <tr data-name="payments gateway http://pay-base:8080 http://pay-cand:8080" data-verdict="PASS" class="hover:bg-surface-hover transition-colors duration-state-change">
+                <td class="px-md py-md">
+                  <div class="flex flex-col gap-xs">
+                    <span class="font-headline text-headline-sm text-text-primary">Payments Gateway</span>
+                    <span class="font-body text-body-sm text-text-muted">Idempotent ledger &amp; settlement webhooks</span>
+                  </div>
+                </td>
+                <td class="px-md py-md font-mono text-mono-sm text-text-primary tabular-nums">14</td>
+                <td class="px-md py-md font-mono text-mono-sm text-text-secondary">v2.1 · 4c18e9a</td>
+                <td class="px-md py-md font-mono text-mono-sm text-text-secondary">
+                  <div>baseline: http://pay-base:8080</div>
+                  <div class="text-text-muted">candidate: http://pay-cand:8080</div>
+                </td>
+                <td class="px-md py-md">
+                  <span class="inline-flex items-center gap-xs px-sm py-xs rounded bg-success-surface text-on-success-surface border border-border font-mono text-mono-sm">
+                    <span class="material-symbols-outlined text-[13px]" aria-hidden="true">check_circle</span>
+                    <span>PASS</span>
+                  </span>
+                </td>
+                <td class="px-md py-md text-right font-mono text-mono-sm text-text-muted tabular-nums">3h ago</td>
+                <td class="px-md py-md text-right">
+                  <a href="../project-config-desktop/ProjectConfigDesktop.html" aria-label="Configure Payments Gateway" class="inline-flex items-center justify-center px-sm py-xs bg-surface-secondary border border-border rounded text-text-secondary hover:text-text-primary hover:bg-surface-hover font-label text-label-md">Settings</a>
+                </td>
+              </tr>
+
+              <tr data-name="inventory service http://inv-base:8080 http://inv-cand:8080" data-verdict="PASS" class="hover:bg-surface-hover transition-colors duration-state-change">
+                <td class="px-md py-md">
+                  <div class="flex flex-col gap-xs">
+                    <span class="font-headline text-headline-sm text-text-primary">Inventory Service</span>
+                    <span class="font-body text-body-sm text-text-muted">Warehouse stock reservation &amp; SKU lookup</span>
+                  </div>
+                </td>
+                <td class="px-md py-md font-mono text-mono-sm text-text-primary tabular-nums">9</td>
+                <td class="px-md py-md font-mono text-mono-sm text-text-secondary">v1.0 · 91a2b0f</td>
+                <td class="px-md py-md font-mono text-mono-sm text-text-secondary">
+                  <div>baseline: http://inv-base:8080</div>
+                  <div class="text-text-muted">candidate: http://inv-cand:8080</div>
+                </td>
+                <td class="px-md py-md">
+                  <span class="inline-flex items-center gap-xs px-sm py-xs rounded bg-success-surface text-on-success-surface border border-border font-mono text-mono-sm">
+                    <span class="material-symbols-outlined text-[13px]" aria-hidden="true">check_circle</span>
+                    <span>PASS</span>
+                  </span>
+                </td>
+                <td class="px-md py-md text-right font-mono text-mono-sm text-text-muted tabular-nums">2d ago</td>
+                <td class="px-md py-md text-right">
+                  <a href="../project-config-desktop/ProjectConfigDesktop.html" aria-label="Configure Inventory Service" class="inline-flex items-center justify-center px-sm py-xs bg-surface-secondary border border-border rounded text-text-secondary hover:text-text-primary hover:bg-surface-hover font-label text-label-md">Settings</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function filterProjects() {
+      const q = document.getElementById('project-search').value.toLowerCase();
+      const v = document.getElementById('verdict-filter').value;
+      const rows = document.querySelectorAll('#projects-table tbody tr');
+      rows.forEach((r) => {
+        const name = r.getAttribute('data-name') || '';
+        const verdict = r.getAttribute('data-verdict') || '';
+        const matchQ = name.includes(q);
+        const matchV = v === 'ALL' || verdict === v;
+        r.style.display = matchQ && matchV ? '' : 'none';
+      });
+    }
+  </script>
+
+
+</body></html>

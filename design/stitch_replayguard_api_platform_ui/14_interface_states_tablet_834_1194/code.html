@@ -1,0 +1,186 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Application Interface States (Tablet) — ReplayGuard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#101010',
+        'on-background': '#F2F2F2',
+        'nav': '#141414',
+        'on-nav': '#F2F2F2',
+        'surface': '#171717',
+        'on-surface': '#F2F2F2',
+        'surface-secondary': '#1C1C1C',
+        'on-surface-secondary': '#F2F2F2',
+        'surface-elevated': '#222222',
+        'on-surface-elevated': '#F2F2F2',
+        'surface-hover': '#292929',
+        'on-surface-hover': '#F2F2F2',
+        'surface-selected': '#303030',
+        'on-surface-selected': '#F2F2F2',
+        'primary': '#EDEDED',
+        'on-primary': '#111111',
+        'secondary': '#222222',
+        'on-secondary': '#F2F2F2',
+        'border': '#303030',
+        'border-strong': '#454545',
+        'text-primary': '#F2F2F2',
+        'text-secondary': '#B0B0B0',
+        'text-muted': '#919191',
+        'success': '#4ADE80',
+        'on-success': '#0B2414',
+        'success-surface': '#12261A',
+        'on-success-surface': '#4ADE80',
+        'error': '#F87171',
+        'on-error': '#2A0D0D',
+        'error-surface': '#291414',
+        'on-error-surface': '#F87171',
+        'warning': '#FACC15',
+        'on-warning': '#261E04',
+        'warning-surface': '#26200D',
+        'on-warning-surface': '#FACC15',
+        'neutral-status': '#919191',
+        'neutral-status-surface': '#1C1C1C',
+        'on-neutral-status-surface': '#B0B0B0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'metric': ['"JetBrains Mono"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'metric-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'metric-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex bg-background text-on-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="w-16 shrink-0 min-h-[1024px] bg-nav border-r border-border flex flex-col items-center justify-between py-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col items-center gap-md w-full">
+        <div class="w-10 h-10 flex items-center justify-center border-b border-border pb-sm">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-label="ReplayGuard">
+            <rect x="1.5" y="1.5" width="17" height="17" rx="3" stroke="#F2F2F2" stroke-width="1.5"></rect>
+            <path d="M6.5 7.5H12.5M12.5 7.5L10.25 5.25M12.5 7.5L10.25 9.75" stroke="#F2F2F2" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M13.5 12.5H7.5M7.5 12.5L9.75 10.25M7.5 12.5L9.75 14.75" stroke="#919191" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </div>
+        <nav aria-label="Primary navigation" class="flex flex-col items-center gap-sm w-full px-xs">
+          <a href="../overview-tablet/OverviewTablet.html" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">dashboard</span></a>
+          <a href="../projects-tablet/ProjectsTablet.html" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">folder</span></a>
+          <a href="../test-cases-tablet/TestCasesTablet.html" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">checklist</span></a>
+          <a href="../baselines-tablet/BaselinesTablet.html" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">verified</span></a>
+          <a href="../runs-tablet/RunsTablet.html" class="w-11 h-11 flex items-center justify-center rounded text-text-secondary hover:bg-surface-hover"><span class="material-symbols-outlined text-[20px]">play_circle</span></a>
+          <a href="../settings-tablet/SettingsTablet.html" class="w-11 h-11 flex items-center justify-center rounded bg-surface-selected text-text-primary border border-border"><span class="material-symbols-outlined text-[20px]">settings</span></a>
+        </nav>
+      </div>
+      <span class="font-mono text-mono-sm text-text-muted">v2.4</span>
+    </aside>
+
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="h-[52px] px-md border-b border-border bg-background flex items-center justify-between gap-sm">
+        <span class="font-label text-label-md text-text-primary">Interface States</span>
+        <a href="../overview-tablet/OverviewTablet.html" class="px-md py-xs bg-secondary text-on-secondary rounded border border-border font-label text-label-md">Overview</a>
+      </header>
+
+      <main class="flex-1 p-md flex flex-col gap-md">
+        <section class="border border-border rounded-md bg-surface p-md flex flex-col gap-sm">
+          <div class="flex items-center justify-between"><span class="font-label text-label-md text-text-primary">Loading / Skeleton</span><span class="font-mono text-mono-sm text-text-muted">FETCHING</span></div>
+          <div class="h-3 w-full rounded bg-surface-elevated"></div>
+          <div class="h-3 w-3/4 rounded bg-surface-elevated"></div>
+        </section>
+
+        <section class="border border-border rounded-md bg-surface p-md flex flex-col gap-sm">
+          <div class="flex items-center justify-between"><span class="font-label text-label-md text-text-primary">Empty Test Suite</span><span class="font-mono text-mono-sm text-text-muted">0 CASES</span></div>
+          <p class="font-body text-body-sm text-text-secondary">No test cases yet. Create one manually or import a JSON fixture.</p>
+          <div class="flex items-center gap-sm">
+            <a href="../request-editor-tablet/RequestEditorTablet.html" class="px-md py-xs bg-primary text-on-primary rounded border border-primary font-label text-label-md">New case</a>
+            <a href="../json-import-tablet/JsonImportTablet.html" class="px-md py-xs bg-secondary text-on-secondary rounded border border-border font-label text-label-md">Import JSON</a>
+          </div>
+        </section>
+
+        <section class="border border-border rounded-md bg-surface p-md flex flex-col gap-sm">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-md text-text-primary">Target Unreachable</span>
+            <span class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-error-surface text-on-error-surface font-mono text-mono-sm">ECONNREFUSED</span>
+          </div>
+          <span class="font-mono text-mono-sm text-on-error-surface">dial tcp candidate:8080: connection refused</span>
+          <button type="button" class="self-start px-md py-xs bg-primary text-on-primary rounded border border-primary font-label text-label-md">Retry probe</button>
+        </section>
+
+        <section class="border border-border rounded-md bg-surface p-md flex flex-col gap-sm">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-md text-text-primary">Worker Offline / Queue Paused</span>
+            <span class="inline-flex items-center gap-xs px-sm py-xs rounded-sm bg-warning-surface text-on-warning-surface font-mono text-mono-sm">0 WORKERS</span>
+          </div>
+          <span class="font-mono text-mono-sm text-text-secondary">Topic: replayguard.tasks · Lag: 14 messages</span>
+        </section>
+
+        <section class="border border-border rounded-md bg-surface p-md flex items-center justify-between gap-md">
+          <div class="flex flex-col gap-xs">
+            <span class="font-label text-label-md text-text-primary">Filter Zero-Match</span>
+            <span class="font-mono text-mono-sm text-text-muted">status=FAILED env=production</span>
+          </div>
+          <button type="button" class="px-md py-xs bg-secondary text-on-secondary rounded border border-border font-label text-label-md">Clear filters</button>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

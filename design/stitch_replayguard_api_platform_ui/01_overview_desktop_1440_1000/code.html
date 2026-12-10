@@ -1,0 +1,528 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Overview — ReplayGuard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#101010',
+        'on-background': '#F2F2F2',
+        'nav': '#141414',
+        'on-nav': '#F2F2F2',
+        'surface': '#171717',
+        'on-surface': '#F2F2F2',
+        'surface-secondary': '#1C1C1C',
+        'on-surface-secondary': '#F2F2F2',
+        'surface-elevated': '#222222',
+        'on-surface-elevated': '#F2F2F2',
+        'surface-hover': '#292929',
+        'on-surface-hover': '#F2F2F2',
+        'surface-selected': '#303030',
+        'on-surface-selected': '#F2F2F2',
+        'primary': '#EDEDED',
+        'on-primary': '#111111',
+        'secondary': '#222222',
+        'on-secondary': '#F2F2F2',
+        'border': '#303030',
+        'border-strong': '#454545',
+        'text-primary': '#F2F2F2',
+        'text-secondary': '#B0B0B0',
+        'text-muted': '#919191',
+        'success': '#4ADE80',
+        'on-success': '#0B2414',
+        'success-surface': '#12261A',
+        'on-success-surface': '#4ADE80',
+        'error': '#F87171',
+        'on-error': '#2A0D0D',
+        'error-surface': '#291414',
+        'on-error-surface': '#F87171',
+        'warning': '#FACC15',
+        'on-warning': '#261E04',
+        'warning-surface': '#26200D',
+        'on-warning-surface': '#FACC15',
+        'neutral-status': '#919191',
+        'neutral-status-surface': '#1C1C1C',
+        'on-neutral-status-surface': '#B0B0B0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'metric': ['"JetBrains Mono"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'metric-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'metric-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex bg-background text-on-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Desktop Sidebar (240px) -->
+    <aside class="w-60 shrink-0 min-h-[1024px] bg-nav border-r border-border flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <!-- Brand Mark -->
+        <div class="h-[52px] px-md flex items-center justify-between border-b border-border">
+          <div class="flex items-center gap-sm">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" class="shrink-0">
+              <rect x="1.5" y="1.5" width="17" height="17" rx="3" stroke="#F2F2F2" stroke-width="1.5"></rect>
+              <path d="M6.5 7.5H12.5M12.5 7.5L10.25 5.25M12.5 7.5L10.25 9.75" stroke="#F2F2F2" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M13.5 12.5H7.5M7.5 12.5L9.75 10.25M7.5 12.5L9.75 14.75" stroke="#919191" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-text-primary tracking-tight">ReplayGuard</span>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted">v2.4</span>
+        </div>
+
+        <!-- Project / Workspace Switcher -->
+        <div class="p-sm border-b border-border">
+          <button type="button" id="project-switcher-btn" aria-haspopup="listbox" aria-expanded="false" class="w-full px-sm py-sm bg-surface-secondary hover:bg-surface-hover border border-border rounded flex items-center justify-between transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-strong">
+            <div class="flex items-center gap-sm min-w-0">
+              <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+              <div class="flex flex-col items-start min-w-0">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary truncate">Commerce API</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted truncate">baseline v1.3</span>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[16px] text-text-muted shrink-0" aria-hidden="true">unfold_more</span>
+          </button>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Primary navigation" class="p-sm flex flex-col gap-xs">
+          <a href="#" aria-current="page" class="flex items-center gap-sm px-sm py-sm rounded bg-surface-selected text-text-primary border border-border">
+            <span class="material-symbols-outlined text-[18px] text-text-primary" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Overview</span>
+          </a>
+          <a href="#" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">folder</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Projects</span>
+          </a>
+          <a href="#" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">checklist</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Test Cases</span>
+          </a>
+          <a href="#" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Baselines</span>
+          </a>
+          <a href="#" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_circle</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Runs</span>
+          </a>
+          <a href="#" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Bottom Workspace & Version Footer -->
+      <div class="p-md border-t border-border flex flex-col gap-xs">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-xs">
+            <span class="material-symbols-outlined text-[14px] text-text-muted" aria-hidden="true">terminal</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">Local workspace</span>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted">PG · Kafka</span>
+        </div>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Demo dataset · ReplayGuard v2.4.0</span>
+      </div>
+    </aside>
+
+    <!-- Main Content Shell -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Compact Top Header (52px) -->
+      <header class="h-[52px] px-lg border-b border-border bg-background flex items-center justify-between gap-md shrink-0">
+        <div class="flex items-center gap-sm min-w-0">
+          <nav aria-label="Breadcrumb" class="flex items-center gap-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-text-muted">Commerce API</span>
+            <span class="text-text-muted">/</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Overview</span>
+          </nav>
+          <span class="text-border-strong">|</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted">baseline: v1.3 (b761d2e)</span>
+        </div>
+
+        <div class="flex items-center gap-sm">
+          <!-- 7d / 30d Filter -->
+          <div role="group" aria-label="Time window" class="inline-flex items-center bg-surface border border-border rounded p-xs">
+            <button type="button" id="filter-7d" onclick="setWindow(&#39;7d&#39;)" class="px-sm py-xs rounded-sm bg-surface-selected text-text-primary font-mono text-mono-sm transition-colors duration-state-change">
+              <span data-design-text-token="mono-sm">7d</span>
+            </button>
+            <button type="button" id="filter-30d" onclick="setWindow(&#39;30d&#39;)" class="px-sm py-xs rounded-sm text-text-muted hover:text-text-primary font-mono text-mono-sm transition-colors duration-state-change">
+              <span data-design-text-token="mono-sm">30d</span>
+            </button>
+          </div>
+
+          <!-- Primary Action: New replay -->
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-xs px-md py-sm bg-primary text-on-primary rounded border border-primary hover:bg-text-secondary hover:border-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">play_arrow</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">New replay</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main class="flex-1 p-lg flex flex-col gap-lg max-w-[1280px] w-full">
+
+        <!-- Page Heading + Release Gate Banner -->
+        <section class="flex flex-col gap-md">
+          <div class="flex items-baseline justify-between gap-md">
+            <div>
+              <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-text-primary">API Reliability &amp; Release Readiness</h1>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary mt-xs">
+                Deterministic contract verification against <span class="font-mono text-mono-sm text-text-primary">http://baseline:8080</span> and <span class="font-mono text-mono-sm text-text-primary">http://candidate:8080</span> (demonstration data).
+              </p>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted tabular-nums">Last sync: 12m ago</span>
+          </div>
+
+          <!-- Latest Release Gate & Primary Regression Strip -->
+          <div class="border border-border bg-surface rounded-md p-md flex items-center justify-between gap-lg">
+            <div class="flex items-center gap-md min-w-0">
+              <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded bg-error-surface text-on-error-surface border border-border shrink-0">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">error</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">RELEASE GATE: FAIL</span>
+              </span>
+              <div class="flex flex-col gap-xs min-w-0">
+                <div class="flex items-center gap-sm flex-wrap">
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-text-primary">RG-1042</span>
+                  <span class="text-text-muted">·</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-secondary">commit a81c92f</span>
+                  <span class="text-text-muted">·</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-error-surface">BREAKING: SCHEMA_REQUIRED_REMOVED at /email</span>
+                </div>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted truncate">
+                  Primary regression on <span class="font-mono text-text-secondary">GET /api/users/42</span> — expected <span class="font-mono text-text-secondary">string</span>, actual <span class="font-mono text-text-secondary">missing</span>.
+                </span>
+              </div>
+            </div>
+            <a href="../regression-analysis-desktop/RegressionAnalysisDesktop.html" class="inline-flex items-center gap-xs px-md py-sm bg-secondary text-on-secondary rounded border border-border hover:bg-surface-hover hover:border-border-strong shrink-0 transition-colors duration-state-change">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Inspect regression</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- Flat Metric Strip (4 equal columns separated by 1px borders) -->
+        <section aria-label="Execution metrics" class="grid grid-cols-4 border border-border rounded-md bg-surface divide-x divide-border">
+          <div class="p-md flex flex-col gap-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">Total executions</span>
+            <span id="metric-total" data-design-text-token="metric-lg" class="font-metric text-metric-lg text-text-primary tabular-nums">24</span>
+            <span id="metric-total-sub" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted tabular-nums">20 pass · 3 fail · 1 err</span>
+          </div>
+          <div class="p-md flex flex-col gap-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">Pass rate</span>
+            <span id="metric-pass-rate" data-design-text-token="metric-lg" class="font-metric text-metric-lg text-text-primary tabular-nums">83.3%</span>
+            <span id="metric-pass-sub" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted tabular-nums">Last 7 days window</span>
+          </div>
+          <div class="p-md flex flex-col gap-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">Blocking regressions</span>
+            <span id="metric-blocking" data-design-text-token="metric-lg" class="font-metric text-metric-lg text-on-error-surface tabular-nums">1</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted tabular-nums">1 warning (latency)</span>
+          </div>
+          <div class="p-md flex flex-col gap-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">Median API latency</span>
+            <span id="metric-latency" data-design-text-token="metric-lg" class="font-metric text-metric-lg text-text-primary tabular-nums">124 ms</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-warning-surface tabular-nums">+4.2% vs baseline v1.3</span>
+          </div>
+        </section>
+
+        <!-- Latency Trend & Outcome Distribution Split -->
+        <section class="grid grid-cols-12 gap-md">
+          <!-- Minimal Latency Trend Chart (7 cols) -->
+          <div class="col-span-7 border border-border rounded-md bg-surface p-md flex flex-col gap-md">
+            <div class="flex items-center justify-between">
+              <div class="flex flex-col gap-xs">
+                <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-text-primary">Median response latency trend</h2>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Candidate vs approved baseline (119 ms) across replay runs</span>
+              </div>
+              <div class="flex items-center gap-md">
+                <span class="inline-flex items-center gap-xs font-mono text-mono-sm text-text-secondary">
+                  <span class="w-3 h-1 bg-primary inline-block"></span> Candidate
+                </span>
+                <span class="inline-flex items-center gap-xs font-mono text-mono-sm text-text-muted">
+                  <span class="w-3 h-[1px] border-t border-dashed border-text-muted inline-block"></span> Baseline
+                </span>
+              </div>
+            </div>
+
+            <div class="w-full h-36 bg-surface-secondary border border-border rounded p-sm flex flex-col justify-between">
+              <svg viewBox="0 0 560 100" class="w-full h-full overflow-visible" role="img" aria-label="Median API response latency trend chart">
+                <!-- Baseline dashed line at y=60 -->
+                <line x1="0" y1="60" x2="560" y2="60" stroke="#454545" stroke-width="1" stroke-dasharray="4 4"></line>
+                <!-- Subtle horizontal grid -->
+                <line x1="0" y1="25" x2="560" y2="25" stroke="#222222" stroke-width="1"></line>
+                <line x1="0" y1="90" x2="560" y2="90" stroke="#222222" stroke-width="1"></line>
+                <!-- Candidate latency polyline -->
+                <polyline id="latency-polyline" fill="none" stroke="#EDEDED" stroke-width="1.75" points="10,62 90,58 170,64 250,55 330,61 410,48 490,42 550,36"></polyline>
+                <!-- Highlight latest point -->
+                <circle cx="550" cy="36" r="3.5" fill="#FACC15" stroke="#171717" stroke-width="1.5"></circle>
+              </svg>
+              <div class="flex items-center justify-between font-mono text-mono-sm text-text-muted tabular-nums pt-xs border-t border-border">
+                <span>RG-1035</span>
+                <span>RG-1037</span>
+                <span>RG-1039</span>
+                <span>RG-1041</span>
+                <span class="text-text-primary">RG-1042 (124 ms)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Latest Execution Outcome Distribution (5 cols) -->
+          <div class="col-span-5 border border-border rounded-md bg-surface p-md flex flex-col justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center justify-between">
+                <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-text-primary">Latest run outcome distribution</h2>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary tabular-nums">RG-1042</span>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">20 completed test cases · 0 skipped · 0 infra errors</span>
+            </div>
+
+            <!-- Segmented Horizontal Bar -->
+            <div class="flex flex-col gap-sm">
+              <div class="w-full h-3 bg-surface-secondary rounded-sm overflow-hidden flex border border-border">
+                <div style="width: 90%" class="bg-success h-full" title="18 Passed (90%)"></div>
+                <div style="width: 5%" class="bg-warning h-full" title="1 Warning (5%)"></div>
+                <div style="width: 5%" class="bg-error h-full" title="1 Blocking (5%)"></div>
+              </div>
+
+              <div class="flex flex-col gap-xs pt-xs divide-y divide-border">
+                <div class="flex items-center justify-between py-xs">
+                  <div class="flex items-center gap-sm">
+                    <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Cases without findings</span>
+                  </div>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary tabular-nums">18 (90%)</span>
+                </div>
+                <div class="flex items-center justify-between py-xs">
+                  <div class="flex items-center gap-sm">
+                    <span class="w-2 h-2 rounded-full bg-error" aria-hidden="true"></span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Cases with blocking findings</span>
+                  </div>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-error-surface tabular-nums">1 (5%)</span>
+                </div>
+                <div class="flex items-center justify-between py-xs">
+                  <div class="flex items-center gap-sm">
+                    <span class="w-2 h-2 rounded-full bg-warning" aria-hidden="true"></span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Cases with warnings (latency)</span>
+                  </div>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-warning-surface tabular-nums">1 (5%)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Recent Replay History Table -->
+        <section class="flex flex-col gap-sm">
+          <div class="flex items-center justify-between">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-text-primary">Recent replay history</h2>
+            <a href="#" class="font-label text-label-md text-text-secondary hover:text-text-primary inline-flex items-center gap-xs">
+              <span>View all runs</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto border border-border rounded-md bg-surface">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-surface-secondary border-b border-border">
+                <tr>
+                  <th scope="col" class="px-md py-sm text-text-secondary">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Run ID</span>
+                  </th>
+                  <th scope="col" class="px-md py-sm text-text-secondary">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Commit hash</span>
+                  </th>
+                  <th scope="col" class="px-md py-sm text-text-secondary">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Baseline</span>
+                  </th>
+                  <th scope="col" class="px-md py-sm text-text-secondary">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Verdict</span>
+                  </th>
+                  <th scope="col" class="px-md py-sm text-text-secondary">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Passed cases</span>
+                  </th>
+                  <th scope="col" class="px-md py-sm text-text-secondary text-right">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Duration</span>
+                  </th>
+                  <th scope="col" class="px-md py-sm text-text-secondary text-right">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Start time</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border">
+                <tr onclick="window.location.href=&#39;../regression-analysis-desktop/RegressionAnalysisDesktop.html&#39;" class="hover:bg-surface-hover cursor-pointer transition-colors duration-state-change">
+                  <td class="px-md py-sm"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary tabular-nums">RG-1042</span></td>
+                  <td class="px-md py-sm"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-secondary">a81c92f</span></td>
+                  <td class="px-md py-sm"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-secondary">v1.3</span></td>
+                  <td class="px-md py-sm">
+                    <span class="inline-flex items-center gap-xs px-sm py-xs rounded bg-error-surface text-on-error-surface border border-border">
+                      <span class="material-symbols-outlined text-[13px]" aria-hidden="true">error</span>
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">FAIL</span>
+                    </span>
+                  </td>
+                  <td class="px-md py-sm"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary tabular-nums">18 / 20</span></td>
+                  <td class="px-md py-sm text-right"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-secondary tabular-nums">14.2s</span></td>
+                  <td class="px-md py-sm text-right"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted tabular-nums">12m ago</span></td>
+                </tr>
+                <tr class="hover:bg-surface-hover cursor-pointer transition-colors duration-state-change">
+                  <td class="px-md py-sm"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary tabular-nums">RG-1041</span></td>
+                  <td class="px-md py-sm"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-secondary">9f30b1c</span></td>
+                  <td class="px-md py-sm"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-secondary">v1.3</span></td>
+                  <td class="px-md py-sm">
+                    <span class="inline-flex items-center gap-xs px-sm py-xs rounded bg-success-surface text-on-success-surface border border-border">
+                      <span class="material-symbols-outlined text-[13px]" aria-hidden="true">check_circle</span>
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">PASS</span>
+                    </span>
+                  </td>
+                  <td class="px-md py-sm"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary tabular-nums">20 / 20</span></td>
+                  <td class="px-md py-sm text-right"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-secondary tabular-nums">11.8s</span></td>
+                  <td class="px-md py-sm text-right"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted tabular-nums">2h ago</span></td>
+                </tr>
+                <tr class="hover:bg-surface-hover cursor-pointer transition-colors duration-state-change">
+                  <td class="px-md py-sm"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary tabular-nums">RG-1040</span></td>
+                  <td class="px-md py-sm"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-secondary">8e21a4d</span></td>
+                  <td class="px-md py-sm"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-secondary">v1.3</span></td>
+                  <td class="px-md py-sm">
+                    <span class="inline-flex items-center gap-xs px-sm py-xs rounded bg-success-surface text-on-success-surface border border-border">
+                      <span class="material-symbols-outlined text-[13px]" aria-hidden="true">check_circle</span>
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">PASS</span>
+                    </span>
+                  </td>
+                  <td class="px-md py-sm"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary tabular-nums">20 / 20</span></td>
+                  <td class="px-md py-sm text-right"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-secondary tabular-nums">12.1s</span></td>
+                  <td class="px-md py-sm text-right"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted tabular-nums">6h ago</span></td>
+                </tr>
+                <tr class="hover:bg-surface-hover cursor-pointer transition-colors duration-state-change">
+                  <td class="px-md py-sm"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary tabular-nums">RG-1039</span></td>
+                  <td class="px-md py-sm"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-secondary">7c19f0b</span></td>
+                  <td class="px-md py-sm"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-secondary">v1.3</span></td>
+                  <td class="px-md py-sm">
+                    <span class="inline-flex items-center gap-xs px-sm py-xs rounded bg-warning-surface text-on-warning-surface border border-border">
+                      <span class="material-symbols-outlined text-[13px]" aria-hidden="true">warning</span>
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">ERROR</span>
+                    </span>
+                  </td>
+                  <td class="px-md py-sm"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary tabular-nums">14 / 20</span></td>
+                  <td class="px-md py-sm text-right"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-secondary tabular-nums">8.4s</span></td>
+                  <td class="px-md py-sm text-right"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted tabular-nums">1d ago</span></td>
+                </tr>
+                <tr class="hover:bg-surface-hover cursor-pointer transition-colors duration-state-change">
+                  <td class="px-md py-sm"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary tabular-nums">RG-1038</span></td>
+                  <td class="px-md py-sm"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-secondary">b761d2e</span></td>
+                  <td class="px-md py-sm"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-secondary">v1.3</span></td>
+                  <td class="px-md py-sm">
+                    <span class="inline-flex items-center gap-xs px-sm py-xs rounded bg-success-surface text-on-success-surface border border-border">
+                      <span class="material-symbols-outlined text-[13px]" aria-hidden="true">check_circle</span>
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">PASS</span>
+                    </span>
+                  </td>
+                  <td class="px-md py-sm"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary tabular-nums">20 / 20</span></td>
+                  <td class="px-md py-sm text-right"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-secondary tabular-nums">11.5s</span></td>
+                  <td class="px-md py-sm text-right"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted tabular-nums">2d ago</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function setWindow(win) {
+      const btn7 = document.getElementById('filter-7d');
+      const btn30 = document.getElementById('filter-30d');
+      const total = document.getElementById('metric-total');
+      const totalSub = document.getElementById('metric-total-sub');
+      const passRate = document.getElementById('metric-pass-rate');
+      const passSub = document.getElementById('metric-pass-sub');
+      const latency = document.getElementById('metric-latency');
+      const polyline = document.getElementById('latency-polyline');
+
+      if (win === '30d') {
+        btn30.classList.add('bg-surface-selected', 'text-text-primary');
+        btn30.classList.remove('text-text-muted');
+        btn7.classList.remove('bg-surface-selected', 'text-text-primary');
+        btn7.classList.add('text-text-muted');
+        total.textContent = '96';
+        totalSub.textContent = '84 pass · 9 fail · 3 err';
+        passRate.textContent = '87.5%';
+        passSub.textContent = 'Last 30 days window';
+        latency.textContent = '121 ms';
+        polyline.setAttribute('points', '10,65 90,63 170,60 250,58 330,62 410,54 490,46 550,36');
+      } else {
+        btn7.classList.add('bg-surface-selected', 'text-text-primary');
+        btn7.classList.remove('text-text-muted');
+        btn30.classList.remove('bg-surface-selected', 'text-text-primary');
+        btn30.classList.add('text-text-muted');
+        total.textContent = '24';
+        totalSub.textContent = '20 pass · 3 fail · 1 err';
+        passRate.textContent = '83.3%';
+        passSub.textContent = 'Last 7 days window';
+        latency.textContent = '124 ms';
+        polyline.setAttribute('points', '10,62 90,58 170,64 250,55 330,61 410,48 490,42 550,36');
+      }
+    }
+  </script>
+
+
+</body></html>

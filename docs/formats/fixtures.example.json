@@ -1,0 +1,59 @@
+{
+  "fixtures": [
+    {
+      "name": "Read catalog availability",
+      "request": {
+        "path": "/catalog/items",
+        "query": [
+          {"name": "include", "value": "availability"},
+          {"name": "include", "value": "prices"}
+        ],
+        "headers": {
+          "accept": "application/json",
+          "authorization": {"secretRef": "CATALOG_READ_AUTH"}
+        }
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "required": ["active", "items"],
+        "properties": {
+          "active": {"type": "boolean"},
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["sku", "price"],
+              "properties": {
+                "sku": {"type": "string"},
+                "price": {"type": "number"}
+              }
+            }
+          },
+          "tags": {"type": "array", "items": {"type": "string"}}
+        }
+      },
+      "policy": {
+        "comparedHeaders": ["cache-control"],
+        "ignoredPaths": ["/request~1meta~0id", "/session/token"],
+        "numericTolerance": 0.05,
+        "arrayPolicies": [
+          {"pointer": "/items", "order": "KEYED", "keyPointer": "/sku"},
+          {"pointer": "/tags", "order": "UNORDERED"}
+        ],
+        "valueSeverity": "WARNING"
+      }
+    },
+    {
+      "name": "Health response headers",
+      "request": {
+        "method": "HEAD",
+        "path": "/health"
+      },
+      "mandatory": false,
+      "policy": {
+        "comparedHeaders": ["cache-control"]
+      }
+    }
+  ]
+}

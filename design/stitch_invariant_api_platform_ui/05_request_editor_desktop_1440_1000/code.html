@@ -1,0 +1,325 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API Request Editor — Invariant</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#101010',
+        'on-background': '#F2F2F2',
+        'nav': '#141414',
+        'on-nav': '#F2F2F2',
+        'surface': '#171717',
+        'on-surface': '#F2F2F2',
+        'surface-secondary': '#1C1C1C',
+        'on-surface-secondary': '#F2F2F2',
+        'surface-elevated': '#222222',
+        'on-surface-elevated': '#F2F2F2',
+        'surface-hover': '#292929',
+        'on-surface-hover': '#F2F2F2',
+        'surface-selected': '#303030',
+        'on-surface-selected': '#F2F2F2',
+        'primary': '#EDEDED',
+        'on-primary': '#111111',
+        'secondary': '#222222',
+        'on-secondary': '#F2F2F2',
+        'border': '#303030',
+        'border-strong': '#454545',
+        'text-primary': '#F2F2F2',
+        'text-secondary': '#B0B0B0',
+        'text-muted': '#919191',
+        'success': '#4ADE80',
+        'on-success': '#0B2414',
+        'success-surface': '#12261A',
+        'on-success-surface': '#4ADE80',
+        'error': '#F87171',
+        'on-error': '#2A0D0D',
+        'error-surface': '#291414',
+        'on-error-surface': '#F87171',
+        'warning': '#FACC15',
+        'on-warning': '#261E04',
+        'warning-surface': '#26200D',
+        'on-warning-surface': '#FACC15',
+        'neutral-status': '#919191',
+        'neutral-status-surface': '#1C1C1C',
+        'on-neutral-status-surface': '#B0B0B0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'metric': ['"JetBrains Mono"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'metric-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'metric-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+<link rel="stylesheet" href="../invariant.css">
+<script defer src="../invariant.js"></script>
+</head>
+<body data-screen="05" data-layout="desktop" class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex bg-background text-on-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Desktop Sidebar (240px) -->
+    <aside class="w-60 shrink-0 min-h-[1024px] bg-nav border-r border-border flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <div class="h-[52px] px-md flex items-center justify-between border-b border-border">
+          <div class="flex items-center gap-sm">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" class="shrink-0">
+              <rect x="1.5" y="1.5" width="17" height="17" rx="3" stroke="#F2F2F2" stroke-width="1.5"></rect>
+              <path d="M6.5 7.5H12.5M12.5 7.5L10.25 5.25M12.5 7.5L10.25 9.75" stroke="#F2F2F2" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M13.5 12.5H7.5M7.5 12.5L9.75 10.25M7.5 12.5L9.75 14.75" stroke="#919191" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <span class="font-headline text-headline-sm text-text-primary tracking-tight">Invariant</span>
+          </div>
+          <span class="font-mono text-mono-sm text-text-muted">v2.4</span>
+        </div>
+
+        <nav aria-label="Primary navigation" class="p-sm flex flex-col gap-xs">
+          <a href="../01_overview_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">dashboard</span><span class="font-label text-label-md">Overview</span></a>
+          <a href="../02_projects_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">folder</span><span class="font-label text-label-md">Projects</span></a>
+          <a href="../04_test_cases_desktop_1440_1000/code.html" aria-current="page" class="flex items-center gap-sm px-sm py-sm rounded bg-surface-selected text-text-primary border border-border"><span class="material-symbols-outlined text-[18px]">checklist</span><span class="font-label text-label-md">Test Cases</span></a>
+          <a href="../06_baselines_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">verified</span><span class="font-label text-label-md">Baselines</span></a>
+          <a href="../08_run_history_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">play_circle</span><span class="font-label text-label-md">Runs</span></a>
+          <a href="../12_settings_ci_cd_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary"><span class="material-symbols-outlined text-[18px]">settings</span><span class="font-label text-label-md">Settings</span></a>
+        </nav>
+      </div>
+
+      <div class="p-md border-t border-border flex flex-col gap-xs">
+        <span class="font-label text-label-sm text-text-secondary">Commerce API · Workspace</span>
+        <span class="font-label text-label-sm text-text-muted">Demo dataset · v2.4.0</span>
+      </div>
+    </aside>
+
+    <!-- Main IDE Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="h-[52px] px-lg border-b border-border bg-background flex items-center justify-between gap-md shrink-0">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-xs">
+          <a href="../04_test_cases_desktop_1440_1000/code.html" class="font-label text-label-md text-text-muted hover:text-text-primary">Test Cases</a>
+          <span class="text-text-muted">/</span>
+          <span class="font-mono text-mono-sm text-text-primary">Get User Profile (rev 4 → rev 5)</span>
+        </nav>
+
+        <div class="flex items-center gap-sm">
+          <span class="px-sm py-xs rounded bg-success-surface text-on-success-surface border border-border font-mono text-mono-sm">VALID</span>
+          <button type="button" class="px-md py-sm bg-primary text-on-primary rounded border border-primary hover:bg-text-secondary font-label text-label-md">Save fixture revision</button>
+        </div>
+      </header>
+
+      <!-- Request Bar -->
+      <div class="px-lg py-md border-b border-border bg-surface flex items-center gap-sm">
+        <input type="text" aria-label="Test case name" value="Get User Profile" class="w-56 px-sm py-sm bg-surface-secondary text-text-primary font-body text-body-sm rounded border border-border">
+        <select aria-label="HTTP method" class="w-28 px-sm py-sm bg-surface-secondary text-text-primary font-mono text-mono-sm rounded border border-border">
+          <option selected>GET</option>
+          <option>POST</option>
+          <option>PUT</option>
+          <option>PATCH</option><option>DELETE</option>
+        </select>
+        <input type="text" aria-label="Relative request path" value="/api/users/42" class="flex-1 px-sm py-sm bg-surface-secondary text-text-primary font-mono text-mono-sm rounded border border-border">
+        <div class="px-sm py-sm bg-surface-secondary border border-border rounded font-mono text-mono-sm text-text-secondary">
+          Auth comes from the selected environment’s secret reference
+        </div>
+      </div>
+
+      <!-- IDE Split: Left 8 Cols Editor / Right 4 Cols Comparison-Policy Inspector -->
+      <main class="flex-1 p-lg grid grid-cols-12 gap-lg items-start">
+
+        <!-- Left 8 Cols: Request & Schema Tabs -->
+        <section class="col-span-8 flex flex-col gap-md min-w-0">
+          <div role="tablist" aria-label="Request definition" class="flex items-center gap-lg border-b border-border">
+            <button role="tab" id="req-tab-schema" aria-selected="true" onclick="switchReqTab(&#39;schema&#39;)" class="pb-sm border-b-2 border-primary text-text-primary font-label text-label-md">Schema</button>
+            <button role="tab" id="req-tab-headers" aria-selected="false" onclick="switchReqTab(&#39;headers&#39;)" class="pb-sm border-b-2 border-transparent text-text-muted hover:text-text-secondary font-label text-label-md">Headers</button>
+            <button role="tab" id="req-tab-query" aria-selected="false" onclick="switchReqTab(&#39;query&#39;)" class="pb-sm border-b-2 border-transparent text-text-muted hover:text-text-secondary font-label text-label-md">Query</button>
+            <button role="tab" id="req-tab-body" aria-selected="false" onclick="switchReqTab(&#39;body&#39;)" class="pb-sm border-b-2 border-transparent text-text-muted hover:text-text-secondary font-label text-label-md">Body</button>
+          </div>
+
+          <!-- Schema JSON Editor -->
+          <div id="req-panel-schema" class="border border-border rounded-md bg-surface overflow-hidden">
+            <div class="px-md py-sm bg-surface-secondary border-b border-border flex items-center justify-between">
+              <span class="font-label text-label-md text-text-primary">Optional expected JSON schema</span>
+              <span class="font-mono text-mono-sm text-on-success-surface">JSON valid · 0 syntax errors</span>
+            </div>
+            <div class="font-mono text-mono-sm leading-6 py-sm overflow-x-auto">
+              <div class="flex px-sm"><span class="w-8 shrink-0 text-text-muted select-none tabular-nums">1</span><span>{</span></div>
+              <div class="flex px-sm"><span class="w-8 shrink-0 text-text-muted select-none tabular-nums">2</span><span class="pl-md">&#34;type&#34;: &#34;object&#34;,</span></div>
+              <div class="flex px-sm"><span class="w-8 shrink-0 text-text-muted select-none tabular-nums">3</span><span class="pl-md">&#34;required&#34;: [&#34;id&#34;, &#34;name&#34;, &#34;email&#34;, &#34;role&#34;],</span></div>
+              <div class="flex px-sm"><span class="w-8 shrink-0 text-text-muted select-none tabular-nums">4</span><span class="pl-md">&#34;properties&#34;: {</span></div>
+              <div class="flex px-sm"><span class="w-8 shrink-0 text-text-muted select-none tabular-nums">5</span><span class="pl-lg">&#34;id&#34;: { &#34;type&#34;: &#34;integer&#34; },</span></div>
+              <div class="flex px-sm"><span class="w-8 shrink-0 text-text-muted select-none tabular-nums">6</span><span class="pl-lg">&#34;name&#34;: { &#34;type&#34;: &#34;string&#34; },</span></div>
+              <div class="flex px-sm"><span class="w-8 shrink-0 text-text-muted select-none tabular-nums">7</span><span class="pl-lg">&#34;email&#34;: { &#34;type&#34;: &#34;string&#34;, &#34;format&#34;: &#34;email&#34; },</span></div>
+              <div class="flex px-sm"><span class="w-8 shrink-0 text-text-muted select-none tabular-nums">8</span><span class="pl-lg">&#34;role&#34;: { &#34;type&#34;: &#34;string&#34; }</span></div>
+              <div class="flex px-sm"><span class="w-8 shrink-0 text-text-muted select-none tabular-nums">9</span><span class="pl-md">}</span></div>
+              <div class="flex px-sm"><span class="w-8 shrink-0 text-text-muted select-none tabular-nums">10</span><span>}</span></div>
+            </div>
+          </div>
+
+          <!-- Headers Panel -->
+          <div id="req-panel-headers" hidden class="border border-border rounded-md bg-surface p-md flex flex-col gap-sm">
+            <div class="flex items-center justify-between font-mono text-mono-sm">
+              <span class="text-text-primary">Authorization: Bearer ${ref:COMMERCE_API_TEST_TOKEN}</span>
+              <span class="text-text-muted">masked</span>
+            </div>
+            <div class="font-mono text-mono-sm text-text-secondary">Accept: application/json</div>
+          </div>
+
+          <!-- Query Panel -->
+          <div id="req-panel-query" hidden class="border border-border rounded-md bg-surface p-md font-mono text-mono-sm text-text-muted">
+            No query parameters configured for GET /api/users/42.
+          </div>
+
+          <!-- Body Panel -->
+          <div id="req-panel-body" hidden class="border border-border rounded-md bg-surface p-md font-mono text-mono-sm text-text-muted">
+            GET requests are read-only and do not send a request body.
+          </div>
+        </section>
+
+        <!-- Right 4 Cols: Comparison-Policy Inspector -->
+        <aside aria-label="Comparison policy inspector" class="col-span-4 border border-border rounded-md bg-surface flex flex-col">
+          <div class="px-md py-sm bg-surface-secondary border-b border-border flex items-center justify-between">
+            <h2 class="font-headline text-headline-sm text-text-primary">Comparison Policy</h2>
+            <span class="font-mono text-mono-sm text-text-muted">DETERMINISTIC</span>
+          </div>
+          <div class="p-md flex flex-col gap-md">
+            <label class="flex flex-col gap-xs">
+              <span class="font-label text-label-md text-text-primary">Ignored JSON paths</span>
+              <input type="text" value="/updatedAt, /requestId" class="px-sm py-xs bg-surface-secondary text-text-primary font-mono text-mono-sm rounded border border-border">
+            </label>
+            <div class="grid grid-cols-2 gap-sm">
+              <label class="flex flex-col gap-xs">
+                <span class="font-label text-label-md text-text-primary">Numeric tolerance</span>
+                <input type="text" value="0.01" class="px-sm py-xs bg-surface-secondary text-text-primary font-mono text-mono-sm rounded border border-border">
+              </label>
+              <label class="flex flex-col gap-xs">
+                <span class="font-label text-label-md text-text-primary">Array ordering</span>
+                <select class="px-sm py-xs bg-surface-secondary text-text-primary font-mono text-mono-sm rounded border border-border">
+                  <option selected>Strict order</option>
+                  <option>Ignore order</option>
+                </select>
+              </label>
+            </div>
+            <label class="flex flex-col gap-xs">
+              <span class="font-label text-label-md text-text-primary">Required fields</span>
+              <input type="text" value="/id, /name, /email, /role" class="px-sm py-xs bg-surface-secondary text-text-primary font-mono text-mono-sm rounded border border-border">
+            </label>
+            <div class="grid grid-cols-2 gap-sm">
+              <label class="flex flex-col gap-xs">
+                <span class="font-label text-label-md text-text-primary">Mismatch severity</span>
+                <select class="px-sm py-xs bg-surface-secondary text-text-primary font-mono text-mono-sm rounded border border-border">
+                  <option selected>BREAKING</option>
+                  <option>WARNING</option>
+                </select>
+              </label>
+              <label class="flex flex-col gap-xs">
+                <span class="font-label text-label-md text-text-primary">Status code</span>
+                <select class="px-sm py-xs bg-surface-secondary text-text-primary font-mono text-mono-sm rounded border border-border">
+                  <option selected>Exact match</option>
+                  <option>2xx family</option>
+                </select>
+              </label>
+            </div>
+            <label class="flex flex-col gap-xs">
+              <span class="font-label text-label-md text-text-primary">Selected headers</span>
+              <input type="text" value="content-type, cache-control" class="px-sm py-xs bg-surface-secondary text-text-primary font-mono text-mono-sm rounded border border-border">
+            </label>
+            <div class="grid grid-cols-2 gap-sm pt-sm border-t border-border">
+
+
+            </div>
+          </div>
+        </aside>
+
+      <section class="rg-panel"><h2>Comparison overrides</h2><div class="rg-fields"><label class="rg-field">Array rules by JSON Pointer (JSON)<textarea rows="2" spellcheck="false" placeholder="{}"></textarea></label><label class="rg-field">Meaningful value changes<select><option>Warning</option><option>Breaking</option></select></label></div></section>
+<p class="rg-note">Strict array order is the default. Latency gating is configured in the project.</p>
+<section class="rg-panel" id="fixture-history"><h2>Fixture revision history</h2>
+<dl class="rg-record"><div><dt>Revision 5 · Current</dt><dd>Awaiting capture and approval</dd></div><div><dt>Revision 4 · Pinned</dt><dd>Approved baseline v1.3 · Policy rev 2</dd></div></dl>
+<div class="rg-actions"><a class="rg-link" href="../06_baselines_desktop_1440_1000/code.html">Open baseline capture</a> <button type="button" class="rg-link" data-retire-fixture>Retire fixture</button></div>
+<dialog class="rg-panel rg-dialog" aria-labelledby="retire-title">
+<h2 id="retire-title">Retire Get User Profile?</h2>
+<form method="dialog"><p>Future captures will exclude this fixture. Approved baselines and previous runs retain their pinned revisions.</p>
+<div class="rg-actions"><button class="rg-link" value="cancel" autofocus>Cancel</button><button class="rg-link" value="retire">Preview retirement</button></div></form>
+</dialog><p role="status" data-retirement-result></p>
+</section>
+<section class="rg-panel" id="policy-review"><h2>Review a comparison-policy change</h2>
+<p>Review the affected fixture and JSON Pointer, then preview the finding under the draft policy. Saving creates a new revision. Capture and approve it before using it in CI.</p>
+<p>Required-field failures still block under the pinned policy. Historical findings keep their original policy and verdict.</p>
+</section>
+</main>
+    </div>
+  </div>
+
+  <script>
+    function switchReqTab(name) {
+      ['schema', 'headers', 'query', 'body'].forEach((t) => {
+        const btn = document.getElementById('req-tab-' + t);
+        const panel = document.getElementById('req-panel-' + t);
+        if (t === name) {
+          btn.setAttribute('aria-selected', 'true');
+          btn.classList.add('border-primary', 'text-text-primary');
+          btn.classList.remove('border-transparent', 'text-text-muted');
+          panel.removeAttribute('hidden');
+        } else {
+          btn.setAttribute('aria-selected', 'false');
+          btn.classList.remove('border-primary', 'text-text-primary');
+          btn.classList.add('border-transparent', 'text-text-muted');
+          panel.setAttribute('hidden', '');
+        }
+      });
+    }
+  </script>
+
+
+</body></html>

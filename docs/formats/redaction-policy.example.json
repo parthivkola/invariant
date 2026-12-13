@@ -1,0 +1,4 @@
+{
+  "removeHeaders": ["x-internal-session"],
+  "removeBodyPaths": ["/session/token"]
+}

@@ -1,0 +1,74 @@
+package com.invariant.security;
+
+import com.invariant.api.ApiError;
+import jakarta.servlet.http.HttpServletRequest;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.csrf.CsrfToken;
+import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
+
+import tools.jackson.databind.json.JsonMapper;
+
+@Configuration
+@EnableWebSecurity
+class WorkspaceSecurity {
+    static final String SESSION_ENDPOINT = "/api/v1/local-session";
+
+    @Bean
+    HttpSessionSecurityContextRepository workspaceSessions() {
+        return new HttpSessionSecurityContextRepository();
+    }
+
+    @Bean
+    HttpSessionCsrfTokenRepository workspaceCsrf() {
+        var repository = new HttpSessionCsrfTokenRepository();
+        repository.setHeaderName("X-CSRF-Token");
+        return repository;
+    }
+
+    @Bean
+    SecurityFilterChain workspaceRoutes(HttpSecurity http, HttpSessionSecurityContextRepository sessions,
+                                       HttpSessionCsrfTokenRepository csrfTokens, JsonMapper mapper) throws Exception {
+        return http
+                .requestCache(cache -> cache.disable())
+                .logout(logout -> logout.disable())
+                .securityContext(context -> context.securityContextRepository(sessions))
+                .csrf(csrf -> csrf.csrfTokenRepository(csrfTokens)
+                        .ignoringRequestMatchers(SESSION_ENDPOINT)
+                        .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler() {
+                            @Override
+                            public String resolveCsrfTokenValue(HttpServletRequest request, CsrfToken token) {
+                                return request.getHeader(token.getHeaderName());
+                            }
+                        }))
+                .authorizeHttpRequests(routes -> routes
+                        .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, SESSION_ENDPOINT).permitAll()
+                        .anyRequest().hasRole("WORKSPACE_MEMBER"))
+                .exceptionHandling(errors -> errors
+                        .authenticationEntryPoint((request, response, failure) ->
+                                credentialError(request).write(request, response, mapper))
+                        .accessDeniedHandler((request, response, failure) -> {
+                            var authentication = SecurityContextHolder.getContext().getAuthentication();
+                            ApiError error = authentication == null || authentication instanceof AnonymousAuthenticationToken
+                                    ? credentialError(request) : ApiError.forbidden();
+                            error.write(request, response, mapper);
+                        }))
+                .build();
+    }
+
+    private ApiError credentialError(HttpServletRequest request) {
+        String authorization = request.getHeader("Authorization");
+        return authorization != null && authorization.regionMatches(true, 0, "Bearer ", 0, 7)
+                ? ApiError.forbidden() : ApiError.invalidCredential();
+    }
+}

@@ -1,0 +1,14 @@
+{
+  "fixtures": [
+    {"name": "Service health", "request": {"path": "/health"}},
+    {"name": "Ready check", "request": {"path": "/ready"}},
+    {"name": "Catalog", "request": {"path": "/catalog/items"}},
+    {"name": "Product detail", "request": {"path": "/catalog/items/101"}},
+    {"name": "API version", "request": {"path": "/version"}},
+    {"name": "Catalog headers", "request": {"method": "HEAD", "path": "/catalog/items"}},
+    {"name": " service HEALTH ", "request": {"path": "/health"}},
+    {"name": "Catalog", "request": {"path": "/catalog"}},
+    {"name": "Absolute path", "request": {"path": "https://example.invalid/health"}},
+    {"name": "Invalid policy pointer", "request": {"path": "/status"}, "policy": {"ignoredPaths": ["/bad~2pointer"]}}
+  ]
+}

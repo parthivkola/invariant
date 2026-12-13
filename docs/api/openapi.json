@@ -1,0 +1,3768 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Invariant control plane",
+    "version": "1.0.0-draft",
+    "description": "Draft for implementation review. Read the REST and agent contracts for lifecycle, authorization and recovery semantics."
+  },
+  "servers": [{"url": "/api/v1"}],
+  "paths": {
+    "/projects": {
+      "get": {
+        "operationId": "listProjects",
+        "summary": "List projects",
+        "security": [{"browser": []}],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 25}
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List projects",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ProjectPage"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      },
+      "post": {
+        "operationId": "createProject",
+        "summary": "Create project",
+        "security": [{"browser": [], "csrf": []}],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ProjectWrite"}}}
+        },
+        "responses": {
+          "201": {
+            "description": "Create project",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              },
+              "ETag": {
+                "description": "Current strong version identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ProjectView"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "413": {"$ref": "#/components/responses/Error413"},
+          "415": {"$ref": "#/components/responses/Error415"},
+          "422": {"$ref": "#/components/responses/Error422"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/projects/{projectId}": {
+      "get": {
+        "operationId": "readProject",
+        "summary": "Read project",
+        "security": [{"browser": []}],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read project",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              },
+              "ETag": {
+                "description": "Current strong version identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ProjectView"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      },
+      "patch": {
+        "operationId": "editProject",
+        "summary": "Edit project",
+        "security": [{"browser": [], "csrf": []}],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ProjectPatch"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "Edit project",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              },
+              "ETag": {
+                "description": "Current strong version identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ProjectView"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "412": {"$ref": "#/components/responses/Error412"},
+          "413": {"$ref": "#/components/responses/Error413"},
+          "415": {"$ref": "#/components/responses/Error415"},
+          "422": {"$ref": "#/components/responses/Error422"},
+          "428": {"$ref": "#/components/responses/Error428"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/projects/{projectId}/overview": {
+      "get": {
+        "operationId": "readOverview",
+        "summary": "Read overview",
+        "security": [{"browser": []}],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read overview",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/OverviewView"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/projects/{projectId}/environments": {
+      "get": {
+        "operationId": "listEnvironments",
+        "summary": "List environments",
+        "security": [{"browser": []}],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 25}
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List environments",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/EnvironmentPage"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      },
+      "post": {
+        "operationId": "createEnvironment",
+        "summary": "Create environment",
+        "security": [{"browser": [], "csrf": []}],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/EnvironmentWrite"}}}
+        },
+        "responses": {
+          "201": {
+            "description": "Create environment",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              },
+              "ETag": {
+                "description": "Current strong version identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/EnvironmentView"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "413": {"$ref": "#/components/responses/Error413"},
+          "415": {"$ref": "#/components/responses/Error415"},
+          "422": {"$ref": "#/components/responses/Error422"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/environments/{environmentId}": {
+      "get": {
+        "operationId": "readEnvironment",
+        "summary": "Read environment",
+        "security": [{"browser": []}],
+        "parameters": [
+          {
+            "name": "environmentId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read environment",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              },
+              "ETag": {
+                "description": "Current strong version identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/EnvironmentView"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      },
+      "patch": {
+        "operationId": "editEnvironment",
+        "summary": "Edit environment",
+        "security": [{"browser": [], "csrf": []}],
+        "parameters": [
+          {
+            "name": "environmentId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/EnvironmentPatch"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "Edit environment",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              },
+              "ETag": {
+                "description": "Current strong version identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/EnvironmentView"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "412": {"$ref": "#/components/responses/Error412"},
+          "413": {"$ref": "#/components/responses/Error413"},
+          "415": {"$ref": "#/components/responses/Error415"},
+          "422": {"$ref": "#/components/responses/Error422"},
+          "428": {"$ref": "#/components/responses/Error428"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      },
+      "delete": {
+        "operationId": "retireEnvironment",
+        "summary": "Retire environment",
+        "security": [{"browser": [], "csrf": []}],
+        "parameters": [
+          {
+            "name": "environmentId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Retire environment",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            }
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "412": {"$ref": "#/components/responses/Error412"},
+          "422": {"$ref": "#/components/responses/Error422"},
+          "428": {"$ref": "#/components/responses/Error428"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/projects/{projectId}/agents": {
+      "get": {
+        "operationId": "listProjectAgents",
+        "summary": "List project agents",
+        "security": [{"browser": []}],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 25}
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List project agents",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AgentPage"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/agents/{agentId}": {
+      "get": {
+        "operationId": "readAgent",
+        "summary": "Read agent",
+        "security": [{"browser": []}],
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read agent",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AgentView"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/projects/{projectId}/agent-enrollments": {
+      "post": {
+        "operationId": "issueProjectEnrollment",
+        "summary": "Issue project enrollment",
+        "security": [{"browser": [], "csrf": []}],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ProjectEnrollmentWrite"}}}
+        },
+        "responses": {
+          "201": {
+            "description": "Issue project enrollment",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              },
+              "Cache-Control": {"description": "Credential response cache directive.", "schema": {"const": "no-store"}}
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/EnrollmentIssueView"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "413": {"$ref": "#/components/responses/Error413"},
+          "415": {"$ref": "#/components/responses/Error415"},
+          "422": {"$ref": "#/components/responses/Error422"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/runs/{runId}/agent-enrollments": {
+      "post": {
+        "operationId": "issueRunEnrollment",
+        "summary": "Issue run enrollment",
+        "security": [{"browser": [], "csrf": []}, {"ci": []}],
+        "description": "CI scope agents:bootstrap.",
+        "parameters": [{"name": "runId", "in": "path", "required": true, "schema": {"type": "string", "minLength": 1}}],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/RunEnrollmentWrite"}}}
+        },
+        "responses": {
+          "201": {
+            "description": "Issue run enrollment",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              },
+              "Cache-Control": {"description": "Credential response cache directive.", "schema": {"const": "no-store"}}
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/EnrollmentIssueView"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "413": {"$ref": "#/components/responses/Error413"},
+          "415": {"$ref": "#/components/responses/Error415"},
+          "422": {"$ref": "#/components/responses/Error422"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/agent-enrollments/{enrollmentId}": {
+      "delete": {
+        "operationId": "invalidateProjectEnrollment",
+        "summary": "Invalidate project enrollment",
+        "security": [{"browser": [], "csrf": []}],
+        "parameters": [
+          {
+            "name": "enrollmentId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Invalidate project enrollment",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            }
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "422": {"$ref": "#/components/responses/Error422"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/agents/{agentId}/environments": {
+      "get": {
+        "operationId": "readAgentBindings",
+        "summary": "Read agent bindings",
+        "security": [{"browser": []}],
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read agent bindings",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              },
+              "ETag": {
+                "description": "Current strong version identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AgentBindingView"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      },
+      "put": {
+        "operationId": "replaceAgentBindings",
+        "summary": "Replace agent bindings",
+        "security": [{"browser": [], "csrf": []}],
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AgentBindingWrite"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "Replace agent bindings",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              },
+              "ETag": {
+                "description": "Current strong version identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AgentBindingView"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "412": {"$ref": "#/components/responses/Error412"},
+          "413": {"$ref": "#/components/responses/Error413"},
+          "415": {"$ref": "#/components/responses/Error415"},
+          "422": {"$ref": "#/components/responses/Error422"},
+          "428": {"$ref": "#/components/responses/Error428"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/agents/{agentId}/revoke": {
+      "post": {
+        "operationId": "revokeAgent",
+        "summary": "Revoke agent",
+        "security": [{"browser": [], "csrf": []}, {"ci": []}],
+        "description": "CI scope agents:bootstrap.",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Revoke agent",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            }
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "422": {"$ref": "#/components/responses/Error422"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/projects/{projectId}/ci-tokens": {
+      "get": {
+        "operationId": "listCiTokens",
+        "summary": "List CI tokens",
+        "security": [{"browser": []}],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 25}
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List CI tokens",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CiTokenPage"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      },
+      "post": {
+        "operationId": "issueCiToken",
+        "summary": "Issue CI token",
+        "security": [{"browser": [], "csrf": []}],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CiTokenWrite"}}}
+        },
+        "responses": {
+          "201": {
+            "description": "Issue CI token",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              },
+              "Cache-Control": {"description": "Credential response cache directive.", "schema": {"const": "no-store"}}
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CiTokenIssueView"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "413": {"$ref": "#/components/responses/Error413"},
+          "415": {"$ref": "#/components/responses/Error415"},
+          "422": {"$ref": "#/components/responses/Error422"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/ci-tokens/{tokenId}/revoke": {
+      "post": {
+        "operationId": "revokeCiToken",
+        "summary": "Revoke CI token",
+        "security": [{"browser": [], "csrf": []}],
+        "parameters": [
+          {
+            "name": "tokenId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Revoke CI token",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            }
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "422": {"$ref": "#/components/responses/Error422"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/projects/{projectId}/test-cases": {
+      "get": {
+        "operationId": "listFixtures",
+        "summary": "List fixtures",
+        "security": [{"browser": []}],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 25}
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {"name": "q", "in": "query", "required": false, "schema": {"type": "string", "minLength": 1}},
+          {
+            "name": "method",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "string", "enum": ["GET", "HEAD", "OPTIONS", "POST", "PUT", "PATCH", "DELETE"]}
+          },
+          {
+            "name": "validation",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "string", "enum": ["VALID", "INVALID"]}
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "string", "enum": ["ACTIVE", "RETIRED"]}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List fixtures",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/FixturePage"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      },
+      "post": {
+        "operationId": "createFixture",
+        "summary": "Create fixture",
+        "security": [{"browser": [], "csrf": []}],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {"type": "string", "pattern": "^[A-Za-z0-9._-]{8,128}$"}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/FixtureWrite"}}}
+        },
+        "responses": {
+          "201": {
+            "description": "Create fixture",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              },
+              "ETag": {
+                "description": "Current strong version identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/FixtureView"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "413": {"$ref": "#/components/responses/Error413"},
+          "415": {"$ref": "#/components/responses/Error415"},
+          "422": {"$ref": "#/components/responses/Error422"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/projects/{projectId}/test-cases/validate": {
+      "post": {
+        "operationId": "validateFixture",
+        "summary": "Validate fixture",
+        "security": [{"browser": [], "csrf": []}],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/FixtureWrite"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "Validate fixture",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/FixtureValidationView"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "413": {"$ref": "#/components/responses/Error413"},
+          "415": {"$ref": "#/components/responses/Error415"},
+          "422": {"$ref": "#/components/responses/Error422"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/test-cases/{testCaseId}": {
+      "get": {
+        "operationId": "readFixture",
+        "summary": "Read fixture",
+        "security": [{"browser": []}],
+        "parameters": [
+          {
+            "name": "testCaseId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read fixture",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              },
+              "ETag": {
+                "description": "Current strong version identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/FixtureView"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/test-cases/{testCaseId}/revisions": {
+      "get": {
+        "operationId": "listFixtureRevisions",
+        "summary": "List fixture revisions",
+        "security": [{"browser": []}],
+        "parameters": [
+          {
+            "name": "testCaseId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 25}
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List fixture revisions",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/FixtureRevisionPage"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      },
+      "post": {
+        "operationId": "appendFixtureRevision",
+        "summary": "Append fixture revision",
+        "security": [{"browser": [], "csrf": []}],
+        "parameters": [
+          {
+            "name": "testCaseId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {"type": "string", "pattern": "^[A-Za-z0-9._-]{8,128}$"}
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/FixtureWrite"}}}
+        },
+        "responses": {
+          "201": {
+            "description": "Append fixture revision",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              },
+              "ETag": {
+                "description": "Current strong version identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/FixtureView"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "412": {"$ref": "#/components/responses/Error412"},
+          "413": {"$ref": "#/components/responses/Error413"},
+          "415": {"$ref": "#/components/responses/Error415"},
+          "422": {"$ref": "#/components/responses/Error422"},
+          "428": {"$ref": "#/components/responses/Error428"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/test-cases/{testCaseId}/revisions/{revisionId}": {
+      "get": {
+        "operationId": "readFixtureRevision",
+        "summary": "Read fixture revision",
+        "security": [{"browser": []}],
+        "parameters": [
+          {
+            "name": "testCaseId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "revisionId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read fixture revision",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/FixtureRevisionView"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/test-cases/{testCaseId}/retire": {
+      "post": {
+        "operationId": "retireFixture",
+        "summary": "Retire fixture",
+        "security": [{"browser": [], "csrf": []}],
+        "parameters": [
+          {
+            "name": "testCaseId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Retire fixture",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            }
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "412": {"$ref": "#/components/responses/Error412"},
+          "422": {"$ref": "#/components/responses/Error422"},
+          "428": {"$ref": "#/components/responses/Error428"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/projects/{projectId}/test-cases/imports/preview": {
+      "post": {
+        "operationId": "previewFixtureImport",
+        "summary": "Preview fixture import",
+        "security": [{"browser": [], "csrf": []}],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ImportPreviewWrite"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "Preview fixture import",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ImportPreviewView"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "413": {"$ref": "#/components/responses/Error413"},
+          "415": {"$ref": "#/components/responses/Error415"},
+          "422": {"$ref": "#/components/responses/Error422"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/projects/{projectId}/test-cases/imports/{previewId}/commit": {
+      "post": {
+        "operationId": "commitFixtureImport",
+        "summary": "Commit fixture import",
+        "security": [{"browser": [], "csrf": []}],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "previewId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {"type": "string", "pattern": "^[A-Za-z0-9._-]{8,128}$"}
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Commit fixture import",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ImportCommitView"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "422": {"$ref": "#/components/responses/Error422"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/projects/{projectId}/baselines": {
+      "get": {
+        "operationId": "listBaselines",
+        "summary": "List baselines",
+        "security": [{"browser": []}],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 25}
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List baselines",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/BaselinePage"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      },
+      "post": {
+        "operationId": "scheduleBaselineCapture",
+        "summary": "Schedule baseline capture",
+        "security": [{"browser": [], "csrf": []}],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {"type": "string", "pattern": "^[A-Za-z0-9._-]{8,128}$"}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CaptureWrite"}}}
+        },
+        "responses": {
+          "202": {
+            "description": "Schedule baseline capture",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              },
+              "Location": {
+                "description": "Resource URL; for submission, the run polling URL.",
+                "schema": {"type": "string", "format": "uri-reference"}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CaptureAccepted"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "413": {"$ref": "#/components/responses/Error413"},
+          "415": {"$ref": "#/components/responses/Error415"},
+          "422": {"$ref": "#/components/responses/Error422"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/baselines/{baselineId}": {
+      "get": {
+        "operationId": "readBaseline",
+        "summary": "Read baseline",
+        "security": [{"browser": []}],
+        "parameters": [
+          {
+            "name": "baselineId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read baseline",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              },
+              "ETag": {
+                "description": "Current strong version identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/BaselineView"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/baselines/{baselineId}/approve": {
+      "post": {
+        "operationId": "approveBaseline",
+        "summary": "Approve baseline",
+        "security": [{"browser": [], "csrf": []}],
+        "parameters": [
+          {
+            "name": "baselineId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {"type": "string", "pattern": "^[A-Za-z0-9._-]{8,128}$"}
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApprovalWrite"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "Approve baseline",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              },
+              "ETag": {
+                "description": "Current strong version identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/BaselineView"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "412": {"$ref": "#/components/responses/Error412"},
+          "413": {"$ref": "#/components/responses/Error413"},
+          "415": {"$ref": "#/components/responses/Error415"},
+          "422": {"$ref": "#/components/responses/Error422"},
+          "428": {"$ref": "#/components/responses/Error428"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/baselines/{baselineId}/retire": {
+      "post": {
+        "operationId": "retireBaseline",
+        "summary": "Retire baseline",
+        "security": [{"browser": [], "csrf": []}],
+        "parameters": [
+          {
+            "name": "baselineId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Retire baseline",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            }
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "412": {"$ref": "#/components/responses/Error412"},
+          "422": {"$ref": "#/components/responses/Error422"},
+          "428": {"$ref": "#/components/responses/Error428"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/baselines/{baselineId}/reviews": {
+      "get": {
+        "operationId": "listBaselineReviews",
+        "summary": "List baseline reviews",
+        "security": [{"browser": []}],
+        "parameters": [
+          {
+            "name": "baselineId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 25}
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List baseline reviews",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ReviewPage"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      },
+      "post": {
+        "operationId": "recordBaselineReview",
+        "summary": "Record baseline review",
+        "security": [{"browser": [], "csrf": []}],
+        "parameters": [
+          {
+            "name": "baselineId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {"type": "string", "pattern": "^[A-Za-z0-9._-]{8,128}$"}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/BaselineReviewWrite"}}}
+        },
+        "responses": {
+          "201": {
+            "description": "Record baseline review",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ReviewView"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "413": {"$ref": "#/components/responses/Error413"},
+          "415": {"$ref": "#/components/responses/Error415"},
+          "422": {"$ref": "#/components/responses/Error422"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/results/{resultId}/reviews": {
+      "get": {
+        "operationId": "listResultReviews",
+        "summary": "List result reviews",
+        "security": [{"browser": []}],
+        "parameters": [
+          {
+            "name": "resultId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 25}
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List result reviews",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ReviewPage"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      },
+      "post": {
+        "operationId": "recordResultReview",
+        "summary": "Record result review",
+        "security": [{"browser": [], "csrf": []}],
+        "parameters": [
+          {
+            "name": "resultId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {"type": "string", "pattern": "^[A-Za-z0-9._-]{8,128}$"}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ResultReviewWrite"}}}
+        },
+        "responses": {
+          "201": {
+            "description": "Record result review",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ReviewView"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "413": {"$ref": "#/components/responses/Error413"},
+          "415": {"$ref": "#/components/responses/Error415"},
+          "422": {"$ref": "#/components/responses/Error422"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/runs": {
+      "get": {
+        "operationId": "listRuns",
+        "summary": "List runs",
+        "security": [{"browser": []}],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 25}
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "projectId",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "string", "enum": ["CAPTURE", "REPLAY"]}
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "string", "enum": ["QUEUED", "RUNNING", "COMPLETED", "ERROR"]}
+          },
+          {
+            "name": "verdict",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "string", "enum": ["PASS", "FAIL", "ERROR", "INCONCLUSIVE"]}
+          },
+          {
+            "name": "commitSha",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "string", "pattern": "^[a-fA-F0-9]{40}([a-fA-F0-9]{24})?$"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List runs",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/RunPage"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      },
+      "post": {
+        "operationId": "scheduleReplay",
+        "summary": "Schedule replay",
+        "security": [{"browser": [], "csrf": []}, {"ci": []}],
+        "description": "CI scope runs:submit.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {"type": "string", "pattern": "^[A-Za-z0-9._-]{8,128}$"}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ReplayWrite"}}}
+        },
+        "responses": {
+          "202": {
+            "description": "Schedule replay",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              },
+              "Location": {
+                "description": "Resource URL; for submission, the run polling URL.",
+                "schema": {"type": "string", "format": "uri-reference"}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ReplayAccepted"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "413": {"$ref": "#/components/responses/Error413"},
+          "415": {"$ref": "#/components/responses/Error415"},
+          "422": {"$ref": "#/components/responses/Error422"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/projects/{projectId}/run-evidence": {
+      "post": {
+        "operationId": "registerRunEvidence",
+        "summary": "Register run evidence",
+        "security": [{"browser": [], "csrf": []}, {"ci": []}],
+        "description": "P1. CI scope runs:submit.",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {"type": "string", "pattern": "^[A-Za-z0-9._-]{8,128}$"}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/RunEvidenceWrite"}}}
+        },
+        "responses": {
+          "201": {
+            "description": "Register run evidence",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/RunEvidenceCreated"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "413": {"$ref": "#/components/responses/Error413"},
+          "415": {"$ref": "#/components/responses/Error415"},
+          "422": {"$ref": "#/components/responses/Error422"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/runs/{runId}": {
+      "get": {
+        "operationId": "pollRun",
+        "summary": "Poll run",
+        "security": [{"browser": []}, {"ci": []}],
+        "description": "CI scope runs:read.",
+        "parameters": [{"name": "runId", "in": "path", "required": true, "schema": {"type": "string", "minLength": 1}}],
+        "responses": {
+          "200": {
+            "description": "Poll run",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/RunView"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/runs/{runId}/results": {
+      "get": {
+        "operationId": "listCaseResults",
+        "summary": "List case results",
+        "security": [{"browser": []}],
+        "parameters": [
+          {"name": "runId", "in": "path", "required": true, "schema": {"type": "string", "minLength": 1}},
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 25}
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "severity",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "string", "enum": ["BREAKING", "WARNING", "INFO", "INCONCLUSIVE"]}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List case results",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ResultPage"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/results/{resultId}": {
+      "get": {
+        "operationId": "readCaseResult",
+        "summary": "Read case result",
+        "security": [{"browser": []}],
+        "parameters": [
+          {
+            "name": "resultId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read case result",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ResultView"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/runs/{runId}/report": {
+      "get": {
+        "operationId": "downloadReport",
+        "summary": "Download report",
+        "security": [{"browser": []}, {"ci": []}],
+        "description": "CI scope runs:read.",
+        "parameters": [
+          {"name": "runId", "in": "path", "required": true, "schema": {"type": "string", "minLength": 1}},
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "string", "enum": ["json", "junit"], "default": "json"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Download report",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {
+              "application/json": {"schema": {"$ref": "#/components/schemas/ReportView"}},
+              "application/xml": {"schema": {"type": "string"}, "description": "JUnit-compatible report."}
+            }
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/results/{resultId}/diagnosis": {
+      "get": {
+        "operationId": "readDiagnosis",
+        "summary": "Read diagnosis",
+        "security": [{"browser": []}],
+        "description": "P1.",
+        "parameters": [
+          {
+            "name": "resultId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read diagnosis",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/DiagnosisView"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      },
+      "post": {
+        "operationId": "requestDiagnosis",
+        "summary": "Request diagnosis",
+        "security": [{"browser": [], "csrf": []}],
+        "description": "P1.",
+        "parameters": [
+          {
+            "name": "resultId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {"type": "string", "pattern": "^[A-Za-z0-9._-]{8,128}$"}
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Request diagnosis",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/DiagnosisView"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "422": {"$ref": "#/components/responses/Error422"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/results/{resultId}/evidence/{evidenceId}": {
+      "get": {
+        "operationId": "readEvidence",
+        "summary": "Read evidence",
+        "security": [{"browser": []}],
+        "description": "P1.",
+        "parameters": [
+          {
+            "name": "resultId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "evidenceId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read evidence",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/EvidenceView"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/agents/enroll": {
+      "post": {
+        "operationId": "exchangeEnrollment",
+        "summary": "Exchange enrollment",
+        "security": [{"enrollment": []}],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AgentEnrollWrite"}}}
+        },
+        "responses": {
+          "201": {
+            "description": "Exchange enrollment",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              },
+              "Cache-Control": {"description": "Credential response cache directive.", "schema": {"const": "no-store"}}
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AgentEnrollView"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "413": {"$ref": "#/components/responses/Error413"},
+          "415": {"$ref": "#/components/responses/Error415"},
+          "422": {"$ref": "#/components/responses/Error422"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/agents/heartbeat": {
+      "post": {
+        "operationId": "reportAgentReadiness",
+        "summary": "Report agent readiness",
+        "security": [{"agent": []}],
+        "parameters": [
+          {
+            "name": "X-Agent-Protocol-Version",
+            "in": "header",
+            "required": true,
+            "schema": {"type": "integer", "minimum": 1}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AgentHeartbeatWrite"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "Report agent readiness",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AgentHeartbeatView"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "413": {"$ref": "#/components/responses/Error413"},
+          "415": {"$ref": "#/components/responses/Error415"},
+          "422": {"$ref": "#/components/responses/Error422"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/agents/tasks/claim": {
+      "post": {
+        "operationId": "claimReadyTasks",
+        "summary": "Claim ready tasks",
+        "security": [{"agent": []}],
+        "parameters": [
+          {
+            "name": "X-Agent-Protocol-Version",
+            "in": "header",
+            "required": true,
+            "schema": {"type": "integer", "minimum": 1}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ClaimWrite"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "Claim ready tasks",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ClaimView"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "413": {"$ref": "#/components/responses/Error413"},
+          "415": {"$ref": "#/components/responses/Error415"},
+          "422": {"$ref": "#/components/responses/Error422"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/agents/tasks/{taskId}/heartbeat": {
+      "post": {
+        "operationId": "renewTaskLease",
+        "summary": "Renew task lease",
+        "security": [{"agent": []}],
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "X-Agent-Protocol-Version",
+            "in": "header",
+            "required": true,
+            "schema": {"type": "integer", "minimum": 1}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Fence"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "Renew task lease",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LeaseView"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "413": {"$ref": "#/components/responses/Error413"},
+          "415": {"$ref": "#/components/responses/Error415"},
+          "422": {"$ref": "#/components/responses/Error422"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/agents/tasks/{taskId}/result": {
+      "post": {
+        "operationId": "commitAttemptResult",
+        "summary": "Commit attempt result",
+        "security": [{"agent": []}],
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {"type": "string", "pattern": "^[A-Za-z0-9._-]{8,128}$"}
+          },
+          {
+            "name": "X-Agent-Protocol-Version",
+            "in": "header",
+            "required": true,
+            "schema": {"type": "integer", "minimum": 1}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ResultWrite"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "Commit attempt result",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Request correlation identifier.",
+                "schema": {"type": "string", "minLength": 1}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ResultReceipt"}}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "413": {"$ref": "#/components/responses/Error413"},
+          "415": {"$ref": "#/components/responses/Error415"},
+          "422": {"$ref": "#/components/responses/Error422"},
+          "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "browser": {"type": "apiKey", "in": "cookie", "name": "invariant_session"},
+      "csrf": {"type": "apiKey", "in": "header", "name": "X-CSRF-Token"},
+      "ci": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Project-scoped CI token. Operation descriptions specify required scopes."
+      },
+      "agent": {"type": "http", "scheme": "bearer", "description": "Revocable execution-agent credential."},
+      "enrollment": {"type": "http", "scheme": "bearer", "description": "Single-use enrollment credential."}
+    },
+    "responses": {
+      "Error400": {
+        "description": "Malformed request.",
+        "headers": {
+          "X-Correlation-Id": {
+            "description": "Request correlation identifier.",
+            "schema": {"type": "string", "minLength": 1}
+          }
+        },
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorView"}}}
+      },
+      "Error401": {
+        "description": "Missing, invalid, revoked or expired credential.",
+        "headers": {
+          "X-Correlation-Id": {
+            "description": "Request correlation identifier.",
+            "schema": {"type": "string", "minLength": 1}
+          }
+        },
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorView"}}}
+      },
+      "Error403": {
+        "description": "Disallowed credential, missing permission or CSRF validation failed.",
+        "headers": {
+          "X-Correlation-Id": {
+            "description": "Request correlation identifier.",
+            "schema": {"type": "string", "minLength": 1}
+          }
+        },
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorView"}}}
+      },
+      "Error404": {
+        "description": "Resource absent or outside scope.",
+        "headers": {
+          "X-Correlation-Id": {
+            "description": "Request correlation identifier.",
+            "schema": {"type": "string", "minLength": 1}
+          }
+        },
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorView"}}}
+      },
+      "Error409": {
+        "description": "State, idempotency, protocol or lease conflict.",
+        "headers": {
+          "X-Correlation-Id": {
+            "description": "Request correlation identifier.",
+            "schema": {"type": "string", "minLength": 1}
+          }
+        },
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorView"}}}
+      },
+      "Error412": {
+        "description": "Stale precondition.",
+        "headers": {
+          "X-Correlation-Id": {
+            "description": "Request correlation identifier.",
+            "schema": {"type": "string", "minLength": 1}
+          }
+        },
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorView"}}}
+      },
+      "Error413": {
+        "description": "Request size exceeds the applicable limit.",
+        "headers": {
+          "X-Correlation-Id": {
+            "description": "Request correlation identifier.",
+            "schema": {"type": "string", "minLength": 1}
+          }
+        },
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorView"}}}
+      },
+      "Error415": {
+        "description": "Unsupported request media type.",
+        "headers": {
+          "X-Correlation-Id": {
+            "description": "Request correlation identifier.",
+            "schema": {"type": "string", "minLength": 1}
+          }
+        },
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorView"}}}
+      },
+      "Error422": {
+        "description": "Field or semantic validation failed.",
+        "headers": {
+          "X-Correlation-Id": {
+            "description": "Request correlation identifier.",
+            "schema": {"type": "string", "minLength": 1}
+          }
+        },
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorView"}}}
+      },
+      "Error428": {
+        "description": "Required If-Match precondition missing.",
+        "headers": {
+          "X-Correlation-Id": {
+            "description": "Request correlation identifier.",
+            "schema": {"type": "string", "minLength": 1}
+          }
+        },
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorView"}}}
+      },
+      "Error429": {
+        "description": "Rate limit exceeded.",
+        "headers": {
+          "X-Correlation-Id": {
+            "description": "Request correlation identifier.",
+            "schema": {"type": "string", "minLength": 1}
+          },
+          "Retry-After": {"description": "Minimum retry delay in seconds.", "schema": {"type": "integer", "minimum": 1}}
+        },
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorView"}}}
+      },
+      "Error503": {
+        "description": "Temporarily unavailable.",
+        "headers": {
+          "X-Correlation-Id": {
+            "description": "Request correlation identifier.",
+            "schema": {"type": "string", "minLength": 1}
+          },
+          "Retry-After": {"description": "Minimum retry delay in seconds.", "schema": {"type": "integer", "minimum": 1}}
+        },
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorView"}}}
+      }
+    },
+    "schemas": {
+      "ErrorDetail": {
+        "type": "object",
+        "properties": {"path": {"type": "string"}, "code": {"type": "string", "minLength": 1}},
+        "required": ["path", "code"],
+        "additionalProperties": false
+      },
+      "ErrorView": {
+        "type": "object",
+        "properties": {
+          "code": {"type": "string", "minLength": 1},
+          "message": {"type": "string", "minLength": 1},
+          "correlationId": {"type": "string", "minLength": 1},
+          "details": {"type": "array", "items": {"$ref": "#/components/schemas/ErrorDetail"}},
+          "supportedVersions": {
+            "type": "array",
+            "items": {"type": "integer", "minimum": 1},
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": ["code", "message", "correlationId"]
+      },
+      "ProjectSettings": {
+        "type": "object",
+        "properties": {
+          "timeoutMs": {"type": "integer", "minimum": 1},
+          "concurrency": {"type": "integer", "minimum": 1, "maximum": 10},
+          "responseCapBytes": {"type": "integer", "minimum": 1, "maximum": 1048576},
+          "retentionDays": {"type": "integer", "minimum": 1},
+          "mutationsEnabled": {"type": "boolean"},
+          "latencyGateEnabled": {"type": "boolean"},
+          "diagnosisEnabled": {"type": "boolean"},
+          "redactionPolicyRevisionId": {"type": "string", "minLength": 1}
+        },
+        "additionalProperties": false
+      },
+      "ProjectWrite": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "description": {"type": "string"},
+          "settings": {"$ref": "#/components/schemas/ProjectSettings"}
+        },
+        "required": ["name"],
+        "additionalProperties": false
+      },
+      "ProjectPatch": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "description": {"type": "string"},
+          "settings": {"$ref": "#/components/schemas/ProjectSettings"}
+        },
+        "additionalProperties": false
+      },
+      "ProjectView": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "createdAt": {"type": "string", "format": "date-time"},
+          "name": {"type": "string", "minLength": 1},
+          "description": {"type": "string"},
+          "settings": {"$ref": "#/components/schemas/ProjectSettings"},
+          "managedFields": {"type": "array", "items": {"type": "string"}},
+          "fixtureCount": {"type": "integer", "minimum": 0},
+          "latestVerdict": {
+            "anyOf": [{"type": "string", "enum": ["PASS", "FAIL", "ERROR", "INCONCLUSIVE"]}, {"type": "null"}]
+          },
+          "currentApprovedBaselineId": {"anyOf": [{"type": "string", "minLength": 1}, {"type": "null"}]}
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "name",
+          "description",
+          "settings",
+          "managedFields",
+          "fixtureCount",
+          "latestVerdict",
+          "currentApprovedBaselineId"
+        ]
+      },
+      "EnvironmentWrite": {
+        "type": "object",
+        "properties": {
+          "alias": {"type": "string", "minLength": 1},
+          "role": {"type": "string", "enum": ["KNOWN_GOOD", "CANDIDATE"]},
+          "baseUrl": {"anyOf": [{"type": "string", "format": "uri"}, {"type": "null"}]},
+          "allowedHosts": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1},
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "secretRefs": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+          "timeoutMs": {"anyOf": [{"type": "integer", "minimum": 1}, {"type": "null"}]},
+          "concurrency": {"anyOf": [{"type": "integer", "minimum": 1, "maximum": 10}, {"type": "null"}]}
+        },
+        "required": ["alias", "role", "allowedHosts"],
+        "additionalProperties": false
+      },
+      "EnvironmentPatch": {
+        "type": "object",
+        "properties": {
+          "alias": {"type": "string", "minLength": 1},
+          "role": {"type": "string", "enum": ["KNOWN_GOOD", "CANDIDATE"]},
+          "baseUrl": {"anyOf": [{"type": "string", "format": "uri"}, {"type": "null"}]},
+          "allowedHosts": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1},
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "secretRefs": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+          "timeoutMs": {"anyOf": [{"type": "integer", "minimum": 1}, {"type": "null"}]},
+          "concurrency": {"anyOf": [{"type": "integer", "minimum": 1, "maximum": 10}, {"type": "null"}]}
+        },
+        "additionalProperties": false
+      },
+      "EnvironmentView": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "projectId": {"type": "string", "minLength": 1},
+          "version": {"type": "integer", "minimum": 1},
+          "createdAt": {"type": "string", "format": "date-time"},
+          "retiredAt": {"anyOf": [{"type": "string", "format": "date-time"}, {"type": "null"}]},
+          "alias": {"type": "string", "minLength": 1},
+          "role": {"type": "string", "enum": ["KNOWN_GOOD", "CANDIDATE"]},
+          "baseUrl": {"anyOf": [{"type": "string", "format": "uri"}, {"type": "null"}]},
+          "allowedHosts": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1},
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "secretRefs": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+          "timeoutMs": {"anyOf": [{"type": "integer", "minimum": 1}, {"type": "null"}]},
+          "concurrency": {"anyOf": [{"type": "integer", "minimum": 1, "maximum": 10}, {"type": "null"}]}
+        },
+        "required": [
+          "id",
+          "projectId",
+          "version",
+          "createdAt",
+          "retiredAt",
+          "alias",
+          "role",
+          "baseUrl",
+          "allowedHosts",
+          "secretRefs",
+          "timeoutMs",
+          "concurrency"
+        ]
+      },
+      "CiTokenWrite": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "scopes": {
+            "type": "array",
+            "items": {"type": "string", "enum": ["runs:submit", "runs:read", "agents:bootstrap"]},
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "expiresAt": {"type": "string", "format": "date-time"},
+          "replacesTokenId": {"type": "string", "minLength": 1}
+        },
+        "required": ["name", "scopes", "expiresAt"],
+        "additionalProperties": false
+      },
+      "CiTokenView": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "projectId": {"type": "string", "minLength": 1},
+          "name": {"type": "string", "minLength": 1},
+          "scopes": {
+            "type": "array",
+            "items": {"type": "string", "enum": ["runs:submit", "runs:read", "agents:bootstrap"]},
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "createdAt": {"type": "string", "format": "date-time"},
+          "expiresAt": {"type": "string", "format": "date-time"},
+          "revokedAt": {"anyOf": [{"type": "string", "format": "date-time"}, {"type": "null"}]}
+        },
+        "required": ["id", "projectId", "name", "scopes", "createdAt", "expiresAt", "revokedAt"]
+      },
+      "CiTokenIssueView": {
+        "type": "object",
+        "properties": {
+          "token": {"$ref": "#/components/schemas/CiTokenView"},
+          "credential": {"type": "string", "minLength": 1}
+        },
+        "required": ["token", "credential"]
+      },
+      "ProjectEnrollmentWrite": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "environmentIds": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1},
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": ["name", "environmentIds"],
+        "additionalProperties": false
+      },
+      "RunEnrollmentWrite": {
+        "type": "object",
+        "properties": {"name": {"type": "string", "minLength": 1}},
+        "required": ["name"],
+        "additionalProperties": false
+      },
+      "EnrollmentIssueView": {
+        "type": "object",
+        "properties": {
+          "enrollmentId": {"type": "string", "minLength": 1},
+          "enrollmentCredential": {"type": "string", "minLength": 1},
+          "expiresAt": {"type": "string", "format": "date-time"}
+        },
+        "required": ["enrollmentId", "enrollmentCredential", "expiresAt"]
+      },
+      "AgentBindingWrite": {
+        "type": "object",
+        "properties": {
+          "environmentIds": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1},
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": ["environmentIds"],
+        "additionalProperties": false
+      },
+      "AgentBindingView": {
+        "type": "object",
+        "properties": {
+          "agentId": {"type": "string", "minLength": 1},
+          "environmentIds": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1},
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": ["agentId", "environmentIds"]
+      },
+      "Readiness": {
+        "type": "object",
+        "properties": {
+          "environmentId": {"type": "string", "minLength": 1},
+          "state": {"type": "string", "enum": ["READY", "MISCONFIGURED"]},
+          "reasonCode": {"type": "string", "minLength": 1}
+        },
+        "required": ["environmentId", "state"],
+        "additionalProperties": false
+      },
+      "AgentView": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "projectId": {"type": "string", "minLength": 1},
+          "name": {"type": "string", "minLength": 1},
+          "createdAt": {"type": "string", "format": "date-time"},
+          "environmentIds": {"type": "array", "items": {"type": "string", "minLength": 1}},
+          "runId": {"anyOf": [{"type": "string", "minLength": 1}, {"type": "null"}]},
+          "state": {"type": "string", "enum": ["AWAITING_HEARTBEAT", "ONLINE", "OFFLINE", "REVOKED", "EXPIRED"]},
+          "lastSeenAt": {"anyOf": [{"type": "string", "format": "date-time"}, {"type": "null"}]},
+          "agentVersion": {"anyOf": [{"type": "string", "minLength": 1}, {"type": "null"}]},
+          "protocolVersion": {"anyOf": [{"type": "integer", "minimum": 1}, {"type": "null"}]},
+          "readiness": {"type": "array", "items": {"$ref": "#/components/schemas/Readiness"}}
+        },
+        "required": [
+          "id",
+          "projectId",
+          "name",
+          "createdAt",
+          "environmentIds",
+          "runId",
+          "state",
+          "lastSeenAt",
+          "agentVersion",
+          "protocolVersion",
+          "readiness"
+        ]
+      },
+      "QueryPair": {
+        "type": "object",
+        "properties": {"name": {"type": "string", "minLength": 1}, "value": {"type": "string"}},
+        "required": ["name", "value"],
+        "additionalProperties": false
+      },
+      "SecretReference": {
+        "type": "object",
+        "properties": {"secretRef": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_.-]*$"}},
+        "required": ["secretRef"],
+        "additionalProperties": false
+      },
+      "JsonPointer": {
+        "type": "string",
+        "pattern": "^(?:/(?:[^~/]|~[01])*)*$"
+      },
+      "HeaderName": {
+        "type": "string",
+        "pattern": "^[!#$%&'*+.^_`|~0-9A-Za-z-]+$"
+      },
+      "FixtureRequest": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": ["GET", "HEAD", "OPTIONS", "POST", "PUT", "PATCH", "DELETE"],
+            "default": "GET"
+          },
+          "path": {"type": "string", "pattern": "^/(?!/)[^?#]*$"},
+          "query": {"type": "array", "items": {"$ref": "#/components/schemas/QueryPair"}, "default": []},
+          "headers": {
+            "type": "object",
+            "propertyNames": {"$ref": "#/components/schemas/HeaderName"},
+            "default": {},
+            "additionalProperties": {"oneOf": [{"type": "string"}, {"$ref": "#/components/schemas/SecretReference"}]}
+          },
+          "body": {}
+        },
+        "required": ["path"],
+        "dependentSchemas": {
+          "body": {
+            "properties": {"method": {"enum": ["POST", "PUT", "PATCH"]}},
+            "required": ["method"]
+          }
+        },
+        "additionalProperties": false
+      },
+      "ArrayPolicy": {
+        "type": "object",
+        "properties": {
+          "pointer": {"$ref": "#/components/schemas/JsonPointer"},
+          "order": {"type": "string", "enum": ["STRICT", "UNORDERED", "KEYED"]},
+          "keyPointer": {"$ref": "#/components/schemas/JsonPointer", "minLength": 1}
+        },
+        "required": ["pointer", "order"],
+        "if": {"properties": {"order": {"const": "KEYED"}}},
+        "then": {"required": ["keyPointer"]},
+        "else": {"not": {"required": ["keyPointer"]}},
+        "additionalProperties": false
+      },
+      "ComparisonPolicy": {
+        "type": "object",
+        "properties": {
+          "comparedHeaders": {"type": "array", "items": {"$ref": "#/components/schemas/HeaderName"}, "uniqueItems": true, "default": []},
+          "ignoredPaths": {"type": "array", "items": {"$ref": "#/components/schemas/JsonPointer"}, "uniqueItems": true, "default": []},
+          "numericTolerance": {"type": "number", "minimum": 0, "default": 0},
+          "arrayPolicies": {"type": "array", "items": {"$ref": "#/components/schemas/ArrayPolicy"}, "default": []},
+          "valueSeverity": {"type": "string", "enum": ["WARNING", "BREAKING"], "default": "WARNING"}
+        },
+        "additionalProperties": false
+      },
+      "RedactionPolicyV1": {
+        "type": "object",
+        "properties": {
+          "removeHeaders": {"type": "array", "items": {"$ref": "#/components/schemas/HeaderName"}, "uniqueItems": true, "default": []},
+          "removeBodyPaths": {"type": "array", "items": {"$ref": "#/components/schemas/JsonPointer"}, "uniqueItems": true, "default": []}
+        },
+        "additionalProperties": false
+      },
+      "FixtureWrite": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "request": {"$ref": "#/components/schemas/FixtureRequest"},
+          "schema": {"type": ["object", "boolean"]},
+          "policy": {"$ref": "#/components/schemas/ComparisonPolicy"},
+          "mandatory": {"type": "boolean", "default": true}
+        },
+        "required": ["name", "request"],
+        "additionalProperties": false
+      },
+      "FixtureRevisionView": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "testCaseId": {"type": "string", "minLength": 1},
+          "version": {"type": "integer", "minimum": 1},
+          "createdAt": {"type": "string", "format": "date-time"},
+          "name": {"type": "string", "minLength": 1},
+          "request": {"$ref": "#/components/schemas/FixtureRequest"},
+          "schema": {"type": ["object", "boolean"]},
+          "policy": {"$ref": "#/components/schemas/ComparisonPolicy"},
+          "comparisonPolicyRevisionId": {"type": "string", "minLength": 1},
+          "mandatory": {"type": "boolean"}
+        },
+        "required": [
+          "id",
+          "testCaseId",
+          "version",
+          "createdAt",
+          "name",
+          "request",
+          "policy",
+          "comparisonPolicyRevisionId",
+          "mandatory"
+        ]
+      },
+      "FixtureView": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "projectId": {"type": "string", "minLength": 1},
+          "createdAt": {"type": "string", "format": "date-time"},
+          "status": {"type": "string", "enum": ["ACTIVE", "RETIRED"]},
+          "validation": {"type": "string", "enum": ["VALID", "INVALID"]},
+          "currentRevision": {"$ref": "#/components/schemas/FixtureRevisionView"},
+          "approvedBaselineIds": {"type": "array", "items": {"type": "string", "minLength": 1}}
+        },
+        "required": [
+          "id",
+          "projectId",
+          "createdAt",
+          "status",
+          "validation",
+          "currentRevision",
+          "approvedBaselineIds"
+        ]
+      },
+      "FixtureValidationView": {
+        "type": "object",
+        "properties": {
+          "normalized": {"anyOf": [{"$ref": "#/components/schemas/FixtureWrite"}, {"type": "null"}]},
+          "issues": {"type": "array", "items": {"$ref": "#/components/schemas/ErrorDetail"}}
+        },
+        "required": ["normalized", "issues"]
+      },
+      "ImportPreviewWrite": {
+        "type": "object",
+        "properties": {"fixtures": {"type": "array", "items": {}, "minItems": 1, "maxItems": 100}},
+        "description": "Row contents are checked individually so previews can include INVALID rows.",
+        "required": ["fixtures"],
+        "additionalProperties": false
+      },
+      "FixtureImportBundle": {
+        "type": "object",
+        "properties": {"fixtures": {"type": "array", "items": {"$ref": "#/components/schemas/FixtureWrite"}, "minItems": 1, "maxItems": 100}},
+        "description": "Authoring format for an import bundle containing valid fixture inputs.",
+        "required": ["fixtures"],
+        "additionalProperties": false
+      },
+      "ImportRowView": {
+        "type": "object",
+        "properties": {
+          "rowIndex": {"type": "integer", "minimum": 0},
+          "disposition": {"type": "string", "enum": ["READY", "INVALID", "DUPLICATE"]},
+          "normalized": {"$ref": "#/components/schemas/FixtureWrite"},
+          "issues": {"type": "array", "items": {"$ref": "#/components/schemas/ErrorDetail"}}
+        },
+        "required": ["rowIndex", "disposition", "issues"]
+      },
+      "ImportPreviewView": {
+        "type": "object",
+        "properties": {
+          "previewId": {"type": "string", "minLength": 1},
+          "expiresAt": {"type": "string", "format": "date-time"},
+          "parsed": {"type": "integer", "minimum": 0},
+          "ready": {"type": "integer", "minimum": 0},
+          "invalid": {"type": "integer", "minimum": 0},
+          "duplicate": {"type": "integer", "minimum": 0},
+          "rows": {"type": "array", "items": {"$ref": "#/components/schemas/ImportRowView"}}
+        },
+        "required": ["previewId", "expiresAt", "parsed", "ready", "invalid", "duplicate", "rows"]
+      },
+      "ImportCommitView": {
+        "type": "object",
+        "properties": {
+          "fixtureIds": {"type": "array", "items": {"type": "string", "minLength": 1}},
+          "imported": {"type": "integer", "minimum": 0},
+          "skippedInvalid": {"type": "integer", "minimum": 0},
+          "skippedDuplicate": {"type": "integer", "minimum": 0}
+        },
+        "required": ["fixtureIds", "imported", "skippedInvalid", "skippedDuplicate"]
+      },
+      "Testbed": {
+        "type": "object",
+        "properties": {
+          "seedVersion": {"type": "string", "minLength": 1},
+          "dependencyVersion": {"type": "string", "minLength": 1},
+          "settingsVersion": {"type": "string", "minLength": 1},
+          "concurrency": {"type": "integer", "minimum": 1, "maximum": 10},
+          "isolationConfirmed": {"type": "boolean"},
+          "resetConfirmed": {"type": "boolean"}
+        },
+        "additionalProperties": false
+      },
+      "CaptureWrite": {
+        "type": "object",
+        "properties": {
+          "environmentId": {"type": "string", "minLength": 1},
+          "commitSha": {"type": "string", "pattern": "^[a-fA-F0-9]{40}([a-fA-F0-9]{24})?$"},
+          "testbed": {"$ref": "#/components/schemas/Testbed"}
+        },
+        "required": ["environmentId", "commitSha", "testbed"],
+        "additionalProperties": false
+      },
+      "ReplayWrite": {
+        "type": "object",
+        "properties": {
+          "baselineRevisionId": {"type": "string", "minLength": 1},
+          "candidateEnvironmentId": {"type": "string", "minLength": 1},
+          "commitSha": {"type": "string", "pattern": "^[a-fA-F0-9]{40}([a-fA-F0-9]{24})?$"},
+          "testbed": {"$ref": "#/components/schemas/Testbed"},
+          "evidenceRefs": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1},
+            "maxItems": 10,
+            "uniqueItems": true
+          }
+        },
+        "required": ["baselineRevisionId", "candidateEnvironmentId", "commitSha", "testbed"],
+        "additionalProperties": false
+      },
+      "RunEvidenceWrite": {
+        "type": "object",
+        "properties": {
+          "commitSha": {"type": "string", "pattern": "^[a-fA-F0-9]{40}([a-fA-F0-9]{24})?$"},
+          "source": {"type": "string", "enum": ["LOG", "DIFF"]},
+          "excerpt": {"type": "string", "minLength": 1, "maxLength": 16384}
+        },
+        "required": ["commitSha", "source", "excerpt"],
+        "additionalProperties": false
+      },
+      "RunEvidenceCreated": {
+        "type": "object",
+        "properties": {"evidenceId": {"type": "string", "minLength": 1}},
+        "required": ["evidenceId"],
+        "additionalProperties": false
+      },
+      "ReplayAccepted": {
+        "type": "object",
+        "properties": {"runId": {"type": "string", "minLength": 1}},
+        "required": ["runId"],
+        "additionalProperties": false
+      },
+      "CaptureAccepted": {
+        "type": "object",
+        "properties": {"runId": {"type": "string", "minLength": 1}, "baselineId": {"type": "string", "minLength": 1}},
+        "required": ["runId", "baselineId"],
+        "additionalProperties": false
+      },
+      "BaselineView": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "projectId": {"type": "string", "minLength": 1},
+          "createdAt": {"type": "string", "format": "date-time"},
+          "captureRunId": {"type": "string", "minLength": 1},
+          "name": {"anyOf": [{"type": "string", "minLength": 1}, {"type": "null"}]},
+          "approvalStatus": {"type": "string", "enum": ["DRAFT", "APPROVED", "RETIRED"]},
+          "environmentId": {"type": "string", "minLength": 1},
+          "environmentVersion": {"type": "integer", "minimum": 1},
+          "commitSha": {"type": "string", "pattern": "^[a-fA-F0-9]{40}([a-fA-F0-9]{24})?$"},
+          "testbed": {"$ref": "#/components/schemas/Testbed"},
+          "caseCount": {"type": "integer", "minimum": 0},
+          "mandatoryEvidenceComplete": {"type": "boolean"},
+          "previousBaselineId": {"anyOf": [{"type": "string", "minLength": 1}, {"type": "null"}]},
+          "approvedBy": {"anyOf": [{"type": "string", "minLength": 1}, {"type": "null"}]},
+          "approvedAt": {"anyOf": [{"type": "string", "format": "date-time"}, {"type": "null"}]},
+          "rationale": {"anyOf": [{"type": "string", "minLength": 1}, {"type": "null"}]}
+        },
+        "required": [
+          "id",
+          "projectId",
+          "createdAt",
+          "captureRunId",
+          "name",
+          "approvalStatus",
+          "environmentId",
+          "environmentVersion",
+          "commitSha",
+          "testbed",
+          "caseCount",
+          "mandatoryEvidenceComplete",
+          "previousBaselineId",
+          "approvedBy",
+          "approvedAt",
+          "rationale"
+        ]
+      },
+      "ApprovalWrite": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "rationale": {"type": "string", "minLength": 1},
+          "confirmed": {"const": true}
+        },
+        "required": ["name", "rationale", "confirmed"],
+        "additionalProperties": false
+      },
+      "BaselineReviewWrite": {
+        "type": "object",
+        "properties": {
+          "disposition": {
+            "type": "string",
+            "enum": [
+              "REJECT_UNINTENDED_REGRESSION",
+              "ACCEPT_INTENTIONAL_CHANGE",
+              "IGNORE_DOCUMENTED_DIFFERENCE",
+              "INVESTIGATE"
+            ]
+          },
+          "rationale": {"type": "string", "minLength": 1}
+        },
+        "required": ["disposition", "rationale"],
+        "additionalProperties": false
+      },
+      "ResultReviewWrite": {
+        "type": "object",
+        "properties": {
+          "findingId": {"type": "string", "minLength": 1},
+          "disposition": {
+            "type": "string",
+            "enum": [
+              "REJECT_UNINTENDED_REGRESSION",
+              "ACCEPT_INTENTIONAL_CHANGE",
+              "IGNORE_DOCUMENTED_DIFFERENCE",
+              "INVESTIGATE"
+            ]
+          },
+          "rationale": {"type": "string", "minLength": 1}
+        },
+        "required": ["disposition", "rationale"],
+        "additionalProperties": false
+      },
+      "ReviewView": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "reviewerId": {"type": "string", "minLength": 1},
+          "createdAt": {"type": "string", "format": "date-time"},
+          "disposition": {
+            "type": "string",
+            "enum": [
+              "REJECT_UNINTENDED_REGRESSION",
+              "ACCEPT_INTENTIONAL_CHANGE",
+              "IGNORE_DOCUMENTED_DIFFERENCE",
+              "INVESTIGATE"
+            ]
+          },
+          "rationale": {"type": "string", "minLength": 1},
+          "findingId": {"type": "string", "minLength": 1},
+          "baselineId": {"type": "string", "minLength": 1},
+          "runId": {"type": "string", "minLength": 1},
+          "fixtureRevisionId": {"type": "string", "minLength": 1},
+          "comparisonPolicyRevisionId": {"type": "string", "minLength": 1},
+          "redactionPolicyRevisionId": {"type": "string", "minLength": 1}
+        },
+        "required": ["id", "reviewerId", "createdAt", "disposition", "rationale"]
+      },
+      "CaseCounts": {
+        "type": "object",
+        "properties": {
+          "total": {"type": "integer", "minimum": 0},
+          "completed": {"type": "integer", "minimum": 0},
+          "successful": {"type": "integer", "minimum": 0},
+          "errored": {"type": "integer", "minimum": 0}
+        },
+        "required": ["total", "completed", "successful", "errored"],
+        "additionalProperties": false
+      },
+      "TaskCounts": {
+        "type": "object",
+        "properties": {
+          "total": {"type": "integer", "minimum": 0},
+          "pending": {"type": "integer", "minimum": 0},
+          "running": {"type": "integer", "minimum": 0},
+          "succeeded": {"type": "integer", "minimum": 0},
+          "retryWait": {"type": "integer", "minimum": 0},
+          "terminalError": {"type": "integer", "minimum": 0}
+        },
+        "required": ["total", "pending", "running", "succeeded", "retryWait", "terminalError"],
+        "additionalProperties": false
+      },
+      "Progress": {
+        "type": "object",
+        "properties": {
+          "cases": {"$ref": "#/components/schemas/CaseCounts"},
+          "tasks": {"$ref": "#/components/schemas/TaskCounts"}
+        },
+        "required": ["cases", "tasks"],
+        "additionalProperties": false
+      },
+      "LatencySummary": {
+        "type": "object",
+        "properties": {
+          "status": {"type": "string", "enum": ["BASIC", "COMPARABLE", "INCOMPARABLE", "UNAVAILABLE"]},
+          "baselineSampleCount": {"type": "integer", "minimum": 0},
+          "candidateSampleCount": {"type": "integer", "minimum": 0},
+          "baselineMedianMs": {"type": "integer", "minimum": 0},
+          "candidateMedianMs": {"type": "integer", "minimum": 0},
+          "deltaMs": {"type": "number"},
+          "deltaPercent": {"type": "number"},
+          "baselineP95Ms": {"type": "integer", "minimum": 0},
+          "candidateP95Ms": {"type": "integer", "minimum": 0},
+          "exploratory": {"type": "boolean"}
+        },
+        "required": ["status", "baselineSampleCount", "candidateSampleCount"],
+        "additionalProperties": false
+      },
+      "RunAgentView": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "lastSeenAt": {"anyOf": [{"type": "string", "format": "date-time"}, {"type": "null"}]},
+          "state": {"type": "string", "enum": ["AWAITING_HEARTBEAT", "ONLINE", "OFFLINE", "REVOKED", "EXPIRED"]},
+          "activeLeases": {"type": "integer", "minimum": 0}
+        },
+        "required": ["id", "lastSeenAt", "state", "activeLeases"]
+      },
+      "RunView": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "projectId": {"type": "string", "minLength": 1},
+          "mode": {"type": "string", "enum": ["CAPTURE", "REPLAY"]},
+          "status": {"type": "string", "enum": ["QUEUED", "RUNNING", "COMPLETED", "ERROR"]},
+          "verdict": {
+            "anyOf": [{"type": "string", "enum": ["PASS", "FAIL", "ERROR", "INCONCLUSIVE"]}, {"type": "null"}]
+          },
+          "createdAt": {"type": "string", "format": "date-time"},
+          "deadlineAt": {"type": "string", "format": "date-time"},
+          "completedAt": {"anyOf": [{"type": "string", "format": "date-time"}, {"type": "null"}]},
+          "baselineId": {"type": "string", "minLength": 1},
+          "environmentId": {"type": "string", "minLength": 1},
+          "environmentVersion": {"type": "integer", "minimum": 1},
+          "commitSha": {"type": "string", "pattern": "^[a-fA-F0-9]{40}([a-fA-F0-9]{24})?$"},
+          "testbed": {"$ref": "#/components/schemas/Testbed"},
+          "latency": {"$ref": "#/components/schemas/LatencySummary"},
+          "progress": {"$ref": "#/components/schemas/Progress"},
+          "agents": {"type": "array", "items": {"$ref": "#/components/schemas/RunAgentView"}},
+          "reasonCode": {"anyOf": [{"type": "string", "minLength": 1}, {"type": "null"}]}
+        },
+        "required": [
+          "id",
+          "projectId",
+          "mode",
+          "status",
+          "verdict",
+          "createdAt",
+          "deadlineAt",
+          "completedAt",
+          "baselineId",
+          "environmentId",
+          "environmentVersion",
+          "commitSha",
+          "testbed",
+          "latency",
+          "progress",
+          "agents",
+          "reasonCode"
+        ]
+      },
+      "VerdictCounts": {
+        "type": "object",
+        "properties": {
+          "passCount": {"type": "integer", "minimum": 0},
+          "failCount": {"type": "integer", "minimum": 0},
+          "inconclusiveCount": {"type": "integer", "minimum": 0},
+          "errorCount": {"type": "integer", "minimum": 0}
+        },
+        "required": ["passCount", "failCount", "inconclusiveCount", "errorCount"],
+        "additionalProperties": false
+      },
+      "OverviewView": {
+        "type": "object",
+        "properties": {
+          "latestReplay": {"anyOf": [{"$ref": "#/components/schemas/RunView"}, {"type": "null"}]},
+          "verdictCounts": {"$ref": "#/components/schemas/VerdictCounts"},
+          "blockingFindingCount": {"type": "integer", "minimum": 0},
+          "latency": {"$ref": "#/components/schemas/LatencySummary"}
+        },
+        "required": ["latestReplay", "verdictCounts", "blockingFindingCount", "latency"]
+      },
+      "Finding": {
+        "type": "object",
+        "properties": {
+          "ruleId": {"type": "string", "minLength": 1},
+          "severity": {"type": "string", "enum": ["BREAKING", "WARNING", "INFO", "INCONCLUSIVE"]},
+          "pointer": {"$ref": "#/components/schemas/JsonPointer"},
+          "reason": {"type": "string", "minLength": 1},
+          "expected": {},
+          "actual": {}
+        },
+        "required": ["ruleId", "severity", "pointer", "reason"],
+        "additionalProperties": false
+      },
+      "FindingView": {
+        "type": "object",
+        "properties": {"id": {"type": "string", "minLength": 1}, "finding": {"$ref": "#/components/schemas/Finding"}},
+        "required": ["id", "finding"]
+      },
+      "Observation": {
+        "type": "object",
+        "properties": {
+          "status": {"type": "integer", "minimum": 100, "maximum": 599},
+          "headers": {
+            "type": "object",
+            "propertyNames": {"$ref": "#/components/schemas/HeaderName"},
+            "additionalProperties": {"type": "array", "items": {"type": "string"}}
+          },
+          "bodyState": {
+            "type": "string",
+            "enum": ["JSON", "EMPTY", "REDACTED", "INVALID_JSON", "UNSUPPORTED_CONTENT_TYPE", "TRUNCATED"]
+          },
+          "body": {},
+          "redactedPaths": {"type": "array", "items": {"$ref": "#/components/schemas/JsonPointer"}, "uniqueItems": true},
+          "redactedHeaders": {"type": "array", "items": {"$ref": "#/components/schemas/HeaderName"}, "uniqueItems": true},
+          "elapsedMs": {"type": "integer", "minimum": 0}
+        },
+        "required": ["status", "headers", "bodyState", "elapsedMs"],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {"properties": {"bodyState": {"const": "JSON"}}},
+            "then": {"required": ["body"]},
+            "else": {"not": {"required": ["body"]}}
+          }
+        ]
+      },
+      "AttemptView": {
+        "type": "object",
+        "properties": {
+          "taskId": {"type": "string", "minLength": 1},
+          "sampleIndex": {"type": "integer", "minimum": 0},
+          "attemptNumber": {"type": "integer", "minimum": 1},
+          "correlationId": {"type": "string", "minLength": 1},
+          "agentId": {"type": "string", "minLength": 1},
+          "startedAt": {"type": "string", "format": "date-time"},
+          "completedAt": {"type": "string", "format": "date-time"},
+          "durationMs": {"type": "integer", "minimum": 0},
+          "reasonCode": {"type": "string", "minLength": 1},
+          "source": {"type": "string", "enum": ["TARGET", "EXECUTOR", "CONTROL_PLANE"]}
+        },
+        "required": ["taskId", "sampleIndex", "attemptNumber", "correlationId", "startedAt", "source"]
+      },
+      "ResultView": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "runId": {"type": "string", "minLength": 1},
+          "createdAt": {"type": "string", "format": "date-time"},
+          "testCaseId": {"type": "string", "minLength": 1},
+          "fixtureRevisionId": {"type": "string", "minLength": 1},
+          "comparisonPolicyRevisionId": {"type": "string", "minLength": 1},
+          "redactionPolicyRevisionId": {"type": "string", "minLength": 1},
+          "name": {"type": "string", "minLength": 1},
+          "mandatory": {"type": "boolean"},
+          "state": {"type": "string", "enum": ["PENDING", "SUCCEEDED", "TERMINAL_ERROR"]},
+          "verdict": {"type": "string", "enum": ["PASS", "FAIL", "ERROR", "INCONCLUSIVE"]},
+          "evidenceState": {"type": "string", "enum": ["AVAILABLE", "MISSING", "EXPIRED"]},
+          "schemaSource": {"type": "string", "enum": ["EXPLICIT", "INFERRED", "NONE"]},
+          "baselineObservation": {"$ref": "#/components/schemas/Observation"},
+          "runObservation": {"$ref": "#/components/schemas/Observation"},
+          "schema": {"type": ["object", "boolean"]},
+          "findings": {"type": "array", "items": {"$ref": "#/components/schemas/FindingView"}},
+          "attempts": {"type": "array", "items": {"$ref": "#/components/schemas/AttemptView"}},
+          "latency": {"$ref": "#/components/schemas/LatencySummary"},
+          "diagnosisStatus": {
+            "type": "string",
+            "enum": [
+              "NOT_REQUESTED",
+              "QUEUED",
+              "RUNNING",
+              "COMPLETED",
+              "INSUFFICIENT_EVIDENCE",
+              "ERROR",
+              "DISABLED"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "runId",
+          "createdAt",
+          "testCaseId",
+          "fixtureRevisionId",
+          "comparisonPolicyRevisionId",
+          "redactionPolicyRevisionId",
+          "name",
+          "mandatory",
+          "state",
+          "evidenceState",
+          "schemaSource",
+          "findings",
+          "attempts",
+          "latency"
+        ]
+      },
+      "ReportView": {
+        "type": "object",
+        "properties": {
+          "run": {"$ref": "#/components/schemas/RunView"},
+          "results": {"type": "array", "items": {"$ref": "#/components/schemas/ResultView"}}
+        },
+        "required": ["run", "results"]
+      },
+      "DiagnosisOutput": {
+        "type": "object",
+        "properties": {
+          "suspectedCause": {"type": "string", "minLength": 1},
+          "confidence": {"type": "string", "enum": ["LOW", "MEDIUM", "HIGH"]},
+          "evidenceIds": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1},
+          "alternativeHypotheses": {"type": "array", "items": {"type": "string", "minLength": 1}},
+          "suggestedChecks": {"type": "array", "items": {"type": "string", "minLength": 1}},
+          "missingEvidence": {"type": "array", "items": {"type": "string", "minLength": 1}}
+        },
+        "required": [
+          "suspectedCause",
+          "confidence",
+          "evidenceIds",
+          "alternativeHypotheses",
+          "suggestedChecks",
+          "missingEvidence"
+        ],
+        "additionalProperties": false
+      },
+      "DiagnosisView": {
+        "type": "object",
+        "properties": {
+          "resultId": {"type": "string", "minLength": 1},
+          "status": {
+            "type": "string",
+            "enum": [
+              "NOT_REQUESTED",
+              "QUEUED",
+              "RUNNING",
+              "COMPLETED",
+              "INSUFFICIENT_EVIDENCE",
+              "ERROR",
+              "DISABLED"
+            ]
+          },
+          "output": {"$ref": "#/components/schemas/DiagnosisOutput"},
+          "reasonCode": {"type": "string", "minLength": 1}
+        },
+        "required": ["resultId", "status"]
+      },
+      "EvidenceView": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "resultId": {"type": "string", "minLength": 1},
+          "source": {"type": "string", "enum": ["FINDING", "LOG", "DIFF", "OBSERVATION"]},
+          "state": {"type": "string", "enum": ["AVAILABLE", "MISSING", "EXPIRED"]},
+          "content": {}
+        },
+        "required": ["id", "resultId", "source", "state"]
+      },
+      "AgentEnrollWrite": {
+        "type": "object",
+        "properties": {
+          "agentVersion": {"type": "string", "minLength": 1},
+          "protocolVersion": {"type": "integer", "minimum": 1}
+        },
+        "required": ["agentVersion", "protocolVersion"],
+        "additionalProperties": false
+      },
+      "AgentEnrollView": {
+        "type": "object",
+        "properties": {
+          "agentId": {"type": "string", "minLength": 1},
+          "agentCredential": {"type": "string", "minLength": 1},
+          "projectId": {"type": "string", "minLength": 1},
+          "environmentIds": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1},
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "runId": {"anyOf": [{"type": "string", "minLength": 1}, {"type": "null"}]},
+          "expiresAt": {"anyOf": [{"type": "string", "format": "date-time"}, {"type": "null"}]}
+        },
+        "required": ["agentId", "agentCredential", "projectId", "environmentIds", "runId", "expiresAt"]
+      },
+      "AgentHeartbeatWrite": {
+        "type": "object",
+        "properties": {
+          "agentVersion": {"type": "string", "minLength": 1},
+          "protocolVersion": {"type": "integer", "minimum": 1},
+          "readiness": {"type": "array", "items": {"$ref": "#/components/schemas/Readiness"}}
+        },
+        "required": ["agentVersion", "protocolVersion", "readiness"],
+        "additionalProperties": false
+      },
+      "AgentHeartbeatView": {
+        "type": "object",
+        "properties": {
+          "serverTime": {"type": "string", "format": "date-time"},
+          "heartbeatIntervalSeconds": {"type": "integer", "minimum": 1}
+        },
+        "required": ["serverTime", "heartbeatIntervalSeconds"]
+      },
+      "ClaimWrite": {
+        "type": "object",
+        "properties": {
+          "environmentId": {"type": "string", "minLength": 1},
+          "runId": {"type": "string", "minLength": 1},
+          "capacity": {"type": "integer", "minimum": 1, "maximum": 10}
+        },
+        "required": ["environmentId", "capacity"],
+        "additionalProperties": false
+      },
+      "Fence": {
+        "type": "object",
+        "properties": {
+          "attemptNumber": {"type": "integer", "minimum": 1},
+          "leaseVersion": {"type": "integer", "minimum": 1}
+        },
+        "required": ["attemptNumber", "leaseVersion"],
+        "additionalProperties": false
+      },
+      "LeaseView": {
+        "type": "object",
+        "properties": {
+          "serverTime": {"type": "string", "format": "date-time"},
+          "leaseExpiresAt": {"type": "string", "format": "date-time"}
+        },
+        "required": ["serverTime", "leaseExpiresAt"]
+      },
+      "ApprovedReference": {
+        "type": "object",
+        "properties": {
+          "baselineRevisionId": {"type": "string", "minLength": 1},
+          "observations": {"type": "array", "items": {"$ref": "#/components/schemas/Observation"}, "minItems": 1},
+          "schemaSource": {"type": "string", "enum": ["EXPLICIT", "INFERRED", "NONE"]},
+          "schema": {"type": ["object", "boolean"]}
+        },
+        "required": ["baselineRevisionId", "observations", "schemaSource"],
+        "additionalProperties": false
+      },
+      "ClaimedTaskView": {
+        "type": "object",
+        "properties": {
+          "taskId": {"type": "string", "minLength": 1},
+          "runId": {"type": "string", "minLength": 1},
+          "mode": {"type": "string", "enum": ["CAPTURE", "REPLAY"]},
+          "attemptNumber": {"type": "integer", "minimum": 1},
+          "leaseVersion": {"type": "integer", "minimum": 1},
+          "leaseExpiresAt": {"type": "string", "format": "date-time"},
+          "deadlineAt": {"type": "string", "format": "date-time"},
+          "sampleIndex": {"type": "integer", "minimum": 0},
+          "samplePhase": {"type": "string", "enum": ["FUNCTIONAL", "WARM_UP", "MEASURED"]},
+          "fixtureRevision": {"$ref": "#/components/schemas/FixtureRevisionView"},
+          "fixtureFormatVersion": {"type": "integer", "minimum": 1},
+          "comparisonEngineVersion": {"type": "string", "minLength": 1},
+          "environment": {"$ref": "#/components/schemas/EnvironmentView"},
+          "testbed": {"$ref": "#/components/schemas/Testbed"},
+          "redactionPolicyRevisionId": {"type": "string", "minLength": 1},
+          "redactionPolicyFormatVersion": {"type": "integer", "minimum": 1},
+          "redactionPolicy": {"$ref": "#/components/schemas/RedactionPolicyV1"},
+          "timeoutMs": {"type": "integer", "minimum": 1},
+          "responseCapBytes": {"type": "integer", "minimum": 1},
+          "concurrency": {"type": "integer", "minimum": 1, "maximum": 10},
+          "mutationAllowed": {"type": "boolean"},
+          "approvedReference": {"$ref": "#/components/schemas/ApprovedReference"}
+        },
+        "required": [
+          "taskId",
+          "runId",
+          "mode",
+          "attemptNumber",
+          "leaseVersion",
+          "leaseExpiresAt",
+          "deadlineAt",
+          "sampleIndex",
+          "samplePhase",
+          "fixtureRevision",
+          "fixtureFormatVersion",
+          "comparisonEngineVersion",
+          "environment",
+          "testbed",
+          "redactionPolicyRevisionId",
+          "redactionPolicyFormatVersion",
+          "redactionPolicy",
+          "timeoutMs",
+          "responseCapBytes",
+          "concurrency",
+          "mutationAllowed"
+        ],
+        "allOf": [
+          {
+            "if": {"properties": {"mode": {"const": "REPLAY"}}},
+            "then": {"required": ["approvedReference"]},
+            "else": {"not": {"required": ["approvedReference"]}}
+          }
+        ]
+      },
+      "ClaimView": {
+        "type": "object",
+        "properties": {
+          "serverTime": {"type": "string", "format": "date-time"},
+          "pollAfterMs": {"type": "integer", "minimum": 0},
+          "tasks": {"type": "array", "items": {"$ref": "#/components/schemas/ClaimedTaskView"}, "maxItems": 10}
+        },
+        "required": ["serverTime", "pollAfterMs", "tasks"]
+      },
+      "ObservedResult": {
+        "type": "object",
+        "properties": {
+          "attemptNumber": {"type": "integer", "minimum": 1},
+          "leaseVersion": {"type": "integer", "minimum": 1},
+          "outcome": {"const": "OBSERVED"},
+          "observation": {"$ref": "#/components/schemas/Observation"},
+          "findings": {"type": "array", "items": {"$ref": "#/components/schemas/Finding"}},
+          "testbed": {"$ref": "#/components/schemas/Testbed"},
+          "evidenceComplete": {"type": "boolean"},
+          "evidenceIssues": {"type": "array", "items": {"$ref": "#/components/schemas/ErrorDetail"}}
+        },
+        "required": [
+          "attemptNumber",
+          "leaseVersion",
+          "outcome",
+          "observation",
+          "findings",
+          "testbed",
+          "evidenceComplete"
+        ],
+        "additionalProperties": false
+      },
+      "ExecutionErrorResult": {
+        "type": "object",
+        "properties": {
+          "attemptNumber": {"type": "integer", "minimum": 1},
+          "leaseVersion": {"type": "integer", "minimum": 1},
+          "outcome": {"const": "EXECUTION_ERROR"},
+          "reasonCode": {
+            "type": "string",
+            "enum": [
+              "TARGET_TIMEOUT",
+              "TARGET_UNREACHABLE",
+              "LOCAL_MAPPING_MISSING",
+              "SECRET_REFERENCE_MISSING",
+              "TARGET_POLICY_DENIED",
+              "MUTATION_ISOLATION_MISSING",
+              "PINNED_FORMAT_UNSUPPORTED",
+              "REDACTION_FAILED",
+              "RESULT_VALIDATION_FAILED",
+              "TRANSIENT_EXECUTOR_FAILURE",
+              "EXECUTOR_FAILURE"
+            ]
+          },
+          "requestState": {"type": "string", "enum": ["NOT_SENT", "MAY_HAVE_REACHED_TARGET"]}
+        },
+        "required": ["attemptNumber", "leaseVersion", "outcome", "reasonCode", "requestState"],
+        "additionalProperties": false
+      },
+      "ResultWrite": {
+        "oneOf": [
+          {"$ref": "#/components/schemas/ObservedResult"},
+          {"$ref": "#/components/schemas/ExecutionErrorResult"}
+        ]
+      },
+      "ResultReceipt": {
+        "type": "object",
+        "properties": {
+          "receiptId": {"type": "string", "minLength": 1},
+          "taskId": {"type": "string", "minLength": 1},
+          "attemptNumber": {"type": "integer", "minimum": 1},
+          "committedAt": {"type": "string", "format": "date-time"},
+          "taskState": {"type": "string", "enum": ["PENDING", "RUNNING", "SUCCEEDED", "RETRY_WAIT", "TERMINAL_ERROR"]},
+          "taskResultId": {"type": "string", "minLength": 1}
+        },
+        "required": ["receiptId", "taskId", "attemptNumber", "committedAt", "taskState"]
+      },
+      "ProjectPage": {
+        "type": "object",
+        "properties": {
+          "items": {"type": "array", "items": {"$ref": "#/components/schemas/ProjectView"}},
+          "nextCursor": {"anyOf": [{"type": "string"}, {"type": "null"}]}
+        },
+        "required": ["items", "nextCursor"],
+        "additionalProperties": false
+      },
+      "EnvironmentPage": {
+        "type": "object",
+        "properties": {
+          "items": {"type": "array", "items": {"$ref": "#/components/schemas/EnvironmentView"}},
+          "nextCursor": {"anyOf": [{"type": "string"}, {"type": "null"}]}
+        },
+        "required": ["items", "nextCursor"],
+        "additionalProperties": false
+      },
+      "AgentPage": {
+        "type": "object",
+        "properties": {
+          "items": {"type": "array", "items": {"$ref": "#/components/schemas/AgentView"}},
+          "nextCursor": {"anyOf": [{"type": "string"}, {"type": "null"}]}
+        },
+        "required": ["items", "nextCursor"],
+        "additionalProperties": false
+      },
+      "CiTokenPage": {
+        "type": "object",
+        "properties": {
+          "items": {"type": "array", "items": {"$ref": "#/components/schemas/CiTokenView"}},
+          "nextCursor": {"anyOf": [{"type": "string"}, {"type": "null"}]}
+        },
+        "required": ["items", "nextCursor"],
+        "additionalProperties": false
+      },
+      "FixturePage": {
+        "type": "object",
+        "properties": {
+          "items": {"type": "array", "items": {"$ref": "#/components/schemas/FixtureView"}},
+          "nextCursor": {"anyOf": [{"type": "string"}, {"type": "null"}]}
+        },
+        "required": ["items", "nextCursor"],
+        "additionalProperties": false
+      },
+      "FixtureRevisionPage": {
+        "type": "object",
+        "properties": {
+          "items": {"type": "array", "items": {"$ref": "#/components/schemas/FixtureRevisionView"}},
+          "nextCursor": {"anyOf": [{"type": "string"}, {"type": "null"}]}
+        },
+        "required": ["items", "nextCursor"],
+        "additionalProperties": false
+      },
+      "BaselinePage": {
+        "type": "object",
+        "properties": {
+          "items": {"type": "array", "items": {"$ref": "#/components/schemas/BaselineView"}},
+          "nextCursor": {"anyOf": [{"type": "string"}, {"type": "null"}]}
+        },
+        "required": ["items", "nextCursor"],
+        "additionalProperties": false
+      },
+      "ReviewPage": {
+        "type": "object",
+        "properties": {
+          "items": {"type": "array", "items": {"$ref": "#/components/schemas/ReviewView"}},
+          "nextCursor": {"anyOf": [{"type": "string"}, {"type": "null"}]}
+        },
+        "required": ["items", "nextCursor"],
+        "additionalProperties": false
+      },
+      "RunPage": {
+        "type": "object",
+        "properties": {
+          "items": {"type": "array", "items": {"$ref": "#/components/schemas/RunView"}},
+          "nextCursor": {"anyOf": [{"type": "string"}, {"type": "null"}]}
+        },
+        "required": ["items", "nextCursor"],
+        "additionalProperties": false
+      },
+      "ResultPage": {
+        "type": "object",
+        "properties": {
+          "items": {"type": "array", "items": {"$ref": "#/components/schemas/ResultView"}},
+          "nextCursor": {"anyOf": [{"type": "string"}, {"type": "null"}]}
+        },
+        "required": ["items", "nextCursor"],
+        "additionalProperties": false
+      }
+    }
+  }
+}

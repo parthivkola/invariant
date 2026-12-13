@@ -1,0 +1,6 @@
+# The local sign-in endpoint only starts on loopback. The cookie is usable over local HTTP.
+server:
+  servlet:
+    session:
+      cookie:
+        secure: false

@@ -1,0 +1,152 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JSON Fixture Import (Mobile) — Invariant</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#101010',
+        'on-background': '#F2F2F2',
+        'nav': '#141414',
+        'on-nav': '#F2F2F2',
+        'surface': '#171717',
+        'on-surface': '#F2F2F2',
+        'surface-secondary': '#1C1C1C',
+        'on-surface-secondary': '#F2F2F2',
+        'surface-elevated': '#222222',
+        'on-surface-elevated': '#F2F2F2',
+        'surface-hover': '#292929',
+        'on-surface-hover': '#F2F2F2',
+        'surface-selected': '#303030',
+        'on-surface-selected': '#F2F2F2',
+        'primary': '#EDEDED',
+        'on-primary': '#111111',
+        'secondary': '#222222',
+        'on-secondary': '#F2F2F2',
+        'border': '#303030',
+        'border-strong': '#454545',
+        'text-primary': '#F2F2F2',
+        'text-secondary': '#B0B0B0',
+        'text-muted': '#919191',
+        'success': '#4ADE80',
+        'on-success': '#0B2414',
+        'success-surface': '#12261A',
+        'on-success-surface': '#4ADE80',
+        'error': '#F87171',
+        'on-error': '#2A0D0D',
+        'error-surface': '#291414',
+        'on-error-surface': '#F87171',
+        'warning': '#FACC15',
+        'on-warning': '#261E04',
+        'warning-surface': '#26200D',
+        'on-warning-surface': '#FACC15',
+        'neutral-status': '#919191',
+        'neutral-status-surface': '#1C1C1C',
+        'on-neutral-status-surface': '#B0B0B0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'metric': ['"JetBrains Mono"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'metric-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'metric-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+<link rel="stylesheet" href="../invariant.css">
+<script defer src="../invariant.js"></script>
+</head>
+<body data-screen="15" data-layout="mobile" class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[884px] flex flex-col bg-background text-on-background pb-20" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="sticky top-0 z-20 h-14 px-md bg-nav border-b border-border flex items-center justify-between gap-sm">
+      <h1 class="font-headline text-headline-sm text-text-primary">Import JSON</h1>
+      <a href="../04_test_cases_mobile_390_844/code.html" class="px-md py-xs min-h-10 inline-flex items-center bg-primary text-on-primary rounded border border-primary font-label text-label-md">Import 3</a>
+    </header>
+
+    <main class="flex-1 p-md flex flex-col gap-md">
+      <section class="border border-border rounded-md bg-surface p-md flex flex-col gap-xs">
+        <span class="font-label text-label-md text-text-primary">commerce-api-v1.4-cases.json</span>
+        <span class="font-mono text-mono-sm text-text-muted">4.2 KB · 3 valid · 1 duplicate</span>
+      </section>
+
+      <section class="border border-border rounded-md bg-surface p-md flex flex-col gap-sm">
+        <label class="flex flex-col gap-xs"><span class="font-label text-label-md text-text-primary">Target project</span><select class="w-full min-h-11 px-sm py-sm bg-surface-secondary text-text-primary font-body text-body-sm rounded border border-border"><option selected>Commerce API</option></select></label>
+        <label class="flex flex-col gap-xs"><span class="font-label text-label-md text-text-primary">Conflict policy</span><select class="w-full min-h-11 px-sm py-sm bg-surface-secondary text-text-primary font-body text-body-sm rounded border border-border"><option selected>Skip duplicates</option></select></label>
+      </section>
+
+      <section class="border border-border rounded-md bg-surface divide-y divide-border">
+        <div class="px-md py-sm flex items-center justify-between"><span class="font-mono text-mono-sm text-text-primary">GET /api/users/42</span><span class="px-sm py-xs rounded-sm bg-warning-surface text-on-warning-surface font-mono text-mono-sm">SKIP</span></div>
+        <div class="px-md py-sm flex items-center justify-between"><span class="font-mono text-mono-sm text-text-primary">GET /api/cart</span><span class="px-sm py-xs rounded-sm bg-success-surface text-on-success-surface font-mono text-mono-sm">VALID</span></div>
+        <div class="px-md py-sm flex items-center justify-between"><span class="font-mono text-mono-sm text-text-primary">GET /api/products</span><span class="px-sm py-xs rounded-sm bg-success-surface text-on-success-surface font-mono text-mono-sm">VALID</span></div>
+        <div class="px-md py-sm flex items-center justify-between"><span class="font-mono text-mono-sm text-text-primary">GET /health</span><span class="px-sm py-xs rounded-sm bg-success-surface text-on-success-surface font-mono text-mono-sm">VALID</span></div>
+      </section>
+    <p class="rg-note">Review the validated rows before importing. Existing fixtures are skipped. Importing creates fixture revisions without executing requests.</p>
+</main>
+
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-0 right-0 z-30 h-16 bg-nav border-t border-border grid grid-cols-6">
+      <a href="../01_overview_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">dashboard</span><span class="font-label text-label-sm">Overview</span></a>
+      <a href="../02_projects_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">folder</span><span class="font-label text-label-sm">Projects</span></a>
+      <a href="../04_test_cases_mobile_390_844/code.html" aria-current="page" class="flex flex-col items-center justify-center gap-xs text-text-primary bg-surface-selected"><span class="material-symbols-outlined text-[20px]">checklist</span><span class="font-label text-label-sm">Cases</span></a>
+      <a href="../06_baselines_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">verified</span><span class="font-label text-label-sm">Baselines</span></a>
+      <a href="../08_run_history_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">play_circle</span><span class="font-label text-label-sm">Runs</span></a>
+      <a href="../12_settings_ci_cd_mobile_390_844/code.html" class="flex flex-col items-center justify-center gap-xs text-text-muted"><span class="material-symbols-outlined text-[20px]">settings</span><span class="font-label text-label-sm">Settings</span></a>
+    </nav>
+  </div>
+
+
+</body></html>

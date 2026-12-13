@@ -1,0 +1,578 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Regression Analysis — Invariant</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#101010',
+        'on-background': '#F2F2F2',
+        'nav': '#141414',
+        'on-nav': '#F2F2F2',
+        'surface': '#171717',
+        'on-surface': '#F2F2F2',
+        'surface-secondary': '#1C1C1C',
+        'on-surface-secondary': '#F2F2F2',
+        'surface-elevated': '#222222',
+        'on-surface-elevated': '#F2F2F2',
+        'surface-hover': '#292929',
+        'on-surface-hover': '#F2F2F2',
+        'surface-selected': '#303030',
+        'on-surface-selected': '#F2F2F2',
+        'primary': '#EDEDED',
+        'on-primary': '#111111',
+        'secondary': '#222222',
+        'on-secondary': '#F2F2F2',
+        'border': '#303030',
+        'border-strong': '#454545',
+        'text-primary': '#F2F2F2',
+        'text-secondary': '#B0B0B0',
+        'text-muted': '#919191',
+        'success': '#4ADE80',
+        'on-success': '#0B2414',
+        'success-surface': '#12261A',
+        'on-success-surface': '#4ADE80',
+        'error': '#F87171',
+        'on-error': '#2A0D0D',
+        'error-surface': '#291414',
+        'on-error-surface': '#F87171',
+        'warning': '#FACC15',
+        'on-warning': '#261E04',
+        'warning-surface': '#26200D',
+        'on-warning-surface': '#FACC15',
+        'neutral-status': '#919191',
+        'neutral-status-surface': '#1C1C1C',
+        'on-neutral-status-surface': '#B0B0B0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'metric': ['"JetBrains Mono"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'metric-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'metric-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+<link rel="stylesheet" href="../invariant.css">
+<script defer src="../invariant.js"></script>
+</head>
+<body data-screen="11" data-layout="desktop" class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex bg-background text-on-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Desktop Sidebar (240px) -->
+    <aside class="w-60 shrink-0 min-h-[1024px] bg-nav border-r border-border flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <div class="h-[52px] px-md flex items-center justify-between border-b border-border">
+          <div class="flex items-center gap-sm">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" class="shrink-0">
+              <rect x="1.5" y="1.5" width="17" height="17" rx="3" stroke="#F2F2F2" stroke-width="1.5"></rect>
+              <path d="M6.5 7.5H12.5M12.5 7.5L10.25 5.25M12.5 7.5L10.25 9.75" stroke="#F2F2F2" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M13.5 12.5H7.5M7.5 12.5L9.75 10.25M7.5 12.5L9.75 14.75" stroke="#919191" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-text-primary tracking-tight">Invariant</span>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted">v2.4</span>
+        </div>
+
+        <div class="p-sm border-b border-border">
+          <button type="button" class="w-full px-sm py-sm bg-surface-secondary hover:bg-surface-hover border border-border rounded flex items-center justify-between">
+            <div class="flex items-center gap-sm min-w-0">
+              <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+              <div class="flex flex-col items-start min-w-0">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary truncate">Commerce API</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted truncate">baseline v1.3</span>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[16px] text-text-muted shrink-0" aria-hidden="true">unfold_more</span>
+          </button>
+        </div>
+
+        <nav aria-label="Primary navigation" class="p-sm flex flex-col gap-xs">
+          <a href="../01_overview_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Overview</span>
+          </a>
+          <a href="../02_projects_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">folder</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Projects</span>
+          </a>
+          <a href="../04_test_cases_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">checklist</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Test Cases</span>
+          </a>
+          <a href="../06_baselines_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Baselines</span>
+          </a>
+          <a href="../08_run_history_desktop_1440_1000/code.html" aria-current="page" class="flex items-center gap-sm px-sm py-sm rounded bg-surface-selected text-text-primary border border-border">
+            <span class="material-symbols-outlined text-[18px] text-text-primary" aria-hidden="true">play_circle</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Runs</span>
+          </a>
+          <a href="../12_settings_ci_cd_desktop_1440_1000/code.html" class="flex items-center gap-sm px-sm py-sm rounded text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-md border-t border-border flex flex-col gap-xs">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-xs">
+            <span class="material-symbols-outlined text-[14px] text-text-muted" aria-hidden="true">terminal</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">Local workspace</span>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted">Hosted control plane</span>
+        </div>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Demo dataset · Invariant v2.4.0</span>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Compact Top Header -->
+      <header class="h-[52px] px-lg border-b border-border bg-background flex items-center justify-between gap-md shrink-0">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-xs min-w-0">
+          <a href="../01_overview_desktop_1440_1000/code.html" class="font-label text-label-md text-text-muted hover:text-text-primary">Commerce API</a>
+          <span class="text-text-muted">/</span>
+          <span class="font-label text-label-md text-text-muted">Runs</span>
+          <span class="text-text-muted">/</span>
+          <span class="font-mono text-mono-sm text-text-muted">RG-1042</span>
+          <span class="text-text-muted">/</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary truncate">GET /api/users/42</span>
+        </nav>
+
+        <div class="flex items-center gap-sm shrink-0">
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-xs px-md py-sm bg-secondary text-on-secondary rounded border border-border hover:bg-surface-hover hover:border-border-strong transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">download</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Export finding</span>
+          </button>
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-xs px-md py-sm bg-primary text-on-primary rounded border border-primary hover:bg-text-secondary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">replay</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Replay case</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Finding Metadata Strip -->
+      <div class="px-lg py-md border-b border-border bg-surface flex flex-col gap-sm">
+        <div class="flex items-center justify-between gap-md flex-wrap">
+          <div class="flex items-center gap-sm">
+            <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded bg-error-surface text-on-error-surface border border-border">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">error</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">BREAKING</span>
+            </span>
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-text-primary font-mono">GET /api/users/42</h1>
+            <span class="px-sm py-xs rounded bg-surface-secondary border border-border font-mono text-mono-sm text-text-secondary">SCHEMA_REQUIRED_REMOVED</span>
+          </div>
+
+          <div class="flex items-center gap-md font-mono text-mono-sm text-text-secondary tabular-nums">
+            <span>Baseline: <span class="text-text-primary">v1.3 (b761d2e)</span></span>
+            <span>Candidate: <span class="text-text-primary">a81c92f</span></span>
+            <span>HTTP: <span class="text-on-success-surface">200</span> vs <span class="text-on-success-surface">200</span></span>
+            <span>Latency: <span class="text-text-primary">42 ms</span> vs <span class="text-text-primary">45 ms</span></span>
+          </div>
+        </div>
+
+        <!-- Deterministic Rule Breakdown -->
+        <div class="grid grid-cols-4 border border-border rounded bg-surface-secondary divide-x divide-border">
+          <div class="px-md py-sm flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">JSON Pointer path</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary">/email</span>
+          </div>
+          <div class="px-md py-sm flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Expected schema type</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-success-surface">string (&#34;alex@example.test&#34;)</span>
+          </div>
+          <div class="px-md py-sm flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Actual candidate value</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-error-surface">missing (key omitted)</span>
+          </div>
+          <div class="px-md py-sm flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">CI gate impact</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-error-surface">Blocks release (deterministic)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Comparison + AI Diagnosis Split -->
+      <main class="flex-1 p-lg grid grid-cols-12 gap-lg items-start">
+
+        <!-- Left 8 Columns: Tabbed Technical Comparison Workspace -->
+        <section class="col-span-8 flex flex-col gap-md min-w-0">
+          <!-- Tabs -->
+          <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="w-full">
+            <div role="tablist" aria-label="Regression comparison views" class="flex items-center gap-lg border-b border-border overflow-x-auto">
+              <button role="tab" id="tab-diff" aria-selected="true" aria-controls="panel-diff" tabindex="0" onclick="switchTab(&#39;diff&#39;)" class="pb-sm border-b-2 border-primary text-text-primary whitespace-nowrap">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Response diff</span>
+              </button>
+              <button role="tab" id="tab-schema" aria-selected="false" aria-controls="panel-schema" tabindex="-1" onclick="switchTab(&#39;schema&#39;)" class="pb-sm border-b-2 border-transparent text-text-muted hover:text-text-secondary whitespace-nowrap">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Schema comparison</span>
+              </button>
+              <button role="tab" id="tab-headers" aria-selected="false" aria-controls="panel-headers" tabindex="-1" onclick="switchTab(&#39;headers&#39;)" class="pb-sm border-b-2 border-transparent text-text-muted hover:text-text-secondary whitespace-nowrap">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Header comparison</span>
+              </button>
+              <button role="tab" id="tab-latency" aria-selected="false" aria-controls="panel-latency" tabindex="-1" onclick="switchTab(&#39;latency&#39;)" class="pb-sm border-b-2 border-transparent text-text-muted hover:text-text-secondary whitespace-nowrap">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Latency</span>
+              </button>
+              <button role="tab" id="tab-attempts" aria-selected="false" aria-controls="panel-attempts" tabindex="-1" onclick="switchTab(&#39;attempts&#39;)" class="pb-sm border-b-2 border-transparent text-text-muted hover:text-text-secondary whitespace-nowrap">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Execution attempts</span>
+              </button>
+              <button role="tab" id="tab-evidence" aria-selected="false" aria-controls="panel-evidence" tabindex="-1" onclick="switchTab(&#39;evidence&#39;)" class="pb-sm border-b-2 border-transparent text-text-muted hover:text-text-secondary whitespace-nowrap">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Evidence</span>
+              </button>
+            </div>
+
+            <!-- Panel: Response Diff -->
+            <div role="tabpanel" id="panel-diff" aria-labelledby="tab-diff" class="pt-md flex flex-col gap-sm">
+              <!-- Editor Toolbar -->
+              <div class="flex items-center justify-between gap-sm">
+                <div class="flex items-center gap-sm">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-secondary">application/json · 6 lines</span>
+                  <span class="px-sm py-xs rounded bg-error-surface text-on-error-surface font-mono text-mono-sm">-1 removed field</span>
+                </div>
+                <div class="flex items-center gap-xs">
+                  <button type="button" id="toggle-unified-btn" onclick="toggleDiffMode()" class="inline-flex items-center gap-xs px-sm py-xs bg-surface-secondary border border-border rounded text-text-secondary hover:text-text-primary hover:bg-surface-hover font-label text-label-md">
+                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">view_agenda</span>
+                    <span>Unified diff</span>
+                  </button>
+                  <button type="button" class="inline-flex items-center gap-xs px-sm py-xs bg-surface-secondary border border-border rounded text-text-secondary hover:text-text-primary hover:bg-surface-hover font-label text-label-md">
+                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">unfold_less</span>
+                    <span>Collapse</span>
+                  </button>
+                  <button type="button" class="inline-flex items-center gap-xs px-sm py-xs bg-surface-secondary border border-border rounded text-text-secondary hover:text-text-primary hover:bg-surface-hover font-label text-label-md">
+                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">content_copy</span>
+                    <span>Copy JSON</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Side-by-Side Synchronized JSON Diff -->
+              <div id="side-by-side-view" class="grid grid-cols-2 border border-border rounded-md bg-surface overflow-hidden divide-x divide-border">
+                <!-- Baseline Pane -->
+                <div class="flex flex-col min-w-0">
+                  <div class="px-md py-sm bg-surface-secondary border-b border-border flex items-center justify-between">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Baseline (v1.3 · b761d2e)</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-success-surface">200 OK</span>
+                  </div>
+                  <div class="font-mono text-mono-sm leading-6 py-sm overflow-x-auto">
+                    <div class="flex px-sm"><span class="w-8 shrink-0 text-text-muted select-none tabular-nums">1</span><span class="text-text-primary">{</span></div>
+                    <div class="flex px-sm"><span class="w-8 shrink-0 text-text-muted select-none tabular-nums">2</span><span class="text-text-primary pl-md">&#34;id&#34;: <span class="text-text-secondary">42</span>,</span></div>
+                    <div class="flex px-sm"><span class="w-8 shrink-0 text-text-muted select-none tabular-nums">3</span><span class="text-text-primary pl-md">&#34;name&#34;: <span class="text-text-secondary">&#34;Alex&#34;</span>,</span></div>
+                    <div class="flex px-sm bg-error-surface border-l-2 border-error"><span class="w-8 shrink-0 text-on-error-surface select-none tabular-nums">4</span><span class="text-on-error-surface pl-md">- &#34;email&#34;: &#34;alex@example.test&#34;,</span></div>
+                    <div class="flex px-sm"><span class="w-8 shrink-0 text-text-muted select-none tabular-nums">5</span><span class="text-text-primary pl-md">&#34;role&#34;: <span class="text-text-secondary">&#34;member&#34;</span></span></div>
+                    <div class="flex px-sm"><span class="w-8 shrink-0 text-text-muted select-none tabular-nums">6</span><span class="text-text-primary">}</span></div>
+                  </div>
+                </div>
+
+                <!-- Candidate Pane -->
+                <div class="flex flex-col min-w-0">
+                  <div class="px-md py-sm bg-surface-secondary border-b border-border flex items-center justify-between">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Candidate (a81c92f)</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-success-surface">200 OK</span>
+                  </div>
+                  <div class="font-mono text-mono-sm leading-6 py-sm overflow-x-auto">
+                    <div class="flex px-sm"><span class="w-8 shrink-0 text-text-muted select-none tabular-nums">1</span><span class="text-text-primary">{</span></div>
+                    <div class="flex px-sm"><span class="w-8 shrink-0 text-text-muted select-none tabular-nums">2</span><span class="text-text-primary pl-md">&#34;id&#34;: <span class="text-text-secondary">42</span>,</span></div>
+                    <div class="flex px-sm"><span class="w-8 shrink-0 text-text-muted select-none tabular-nums">3</span><span class="text-text-primary pl-md">&#34;name&#34;: <span class="text-text-secondary">&#34;Alex&#34;</span>,</span></div>
+                    <div class="flex px-sm bg-surface-secondary"><span class="w-8 shrink-0 text-text-muted select-none tabular-nums">—</span><span class="text-on-error-surface pl-md italic">// missing required field: /email</span></div>
+                    <div class="flex px-sm"><span class="w-8 shrink-0 text-text-muted select-none tabular-nums">4</span><span class="text-text-primary pl-md">&#34;role&#34;: <span class="text-text-secondary">&#34;member&#34;</span></span></div>
+                    <div class="flex px-sm"><span class="w-8 shrink-0 text-text-muted select-none tabular-nums">5</span><span class="text-text-primary">}</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Unified Diff View (hidden by default on desktop, toggled via JS) -->
+              <div id="unified-view" class="hidden border border-border rounded-md bg-surface overflow-hidden">
+                <div class="px-md py-sm bg-surface-secondary border-b border-border flex items-center justify-between">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Unified diff (v1.3 vs a81c92f)</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted">@@ -1,6 +1,5 @@</span>
+                </div>
+                <div class="font-mono text-mono-sm leading-6 py-sm overflow-x-auto">
+                  <div class="flex px-sm"><span class="w-8 shrink-0 text-text-muted tabular-nums">1</span><span class="text-text-primary">  {</span></div>
+                  <div class="flex px-sm"><span class="w-8 shrink-0 text-text-muted tabular-nums">2</span><span class="text-text-primary">    &#34;id&#34;: 42,</span></div>
+                  <div class="flex px-sm"><span class="w-8 shrink-0 text-text-muted tabular-nums">3</span><span class="text-text-primary">    &#34;name&#34;: &#34;Alex&#34;,</span></div>
+                  <div class="flex px-sm bg-error-surface"><span class="w-8 shrink-0 text-on-error-surface tabular-nums">4</span><span class="text-on-error-surface">-   &#34;email&#34;: &#34;alex@example.test&#34;,</span></div>
+                  <div class="flex px-sm"><span class="w-8 shrink-0 text-text-muted tabular-nums">4</span><span class="text-text-primary">    &#34;role&#34;: &#34;member&#34;</span></div>
+                  <div class="flex px-sm"><span class="w-8 shrink-0 text-text-muted tabular-nums">5</span><span class="text-text-primary">  }</span></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel: Schema Comparison -->
+            <div role="tabpanel" id="panel-schema" aria-labelledby="tab-schema" hidden class="pt-md">
+              <div class="border border-border rounded-md bg-surface overflow-hidden">
+                <table class="w-full text-left border-collapse">
+                  <thead class="bg-surface-secondary border-b border-border">
+                    <tr>
+                      <th class="px-md py-sm font-label text-label-md text-text-secondary">JSON Pointer</th>
+                      <th class="px-md py-sm font-label text-label-md text-text-secondary">Required</th>
+                      <th class="px-md py-sm font-label text-label-md text-text-secondary">Baseline Type</th>
+                      <th class="px-md py-sm font-label text-label-md text-text-secondary">Candidate Type</th>
+                      <th class="px-md py-sm font-label text-label-md text-text-secondary">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-border font-mono text-mono-sm">
+                    <tr><td class="px-md py-sm text-text-primary">/id</td><td class="px-md py-sm text-text-secondary">true</td><td class="px-md py-sm text-text-secondary">integer</td><td class="px-md py-sm text-text-secondary">integer</td><td class="px-md py-sm text-on-success-surface">MATCH</td></tr>
+                    <tr><td class="px-md py-sm text-text-primary">/name</td><td class="px-md py-sm text-text-secondary">true</td><td class="px-md py-sm text-text-secondary">string</td><td class="px-md py-sm text-text-secondary">string</td><td class="px-md py-sm text-on-success-surface">MATCH</td></tr>
+                    <tr class="bg-error-surface"><td class="px-md py-sm text-on-error-surface">/email</td><td class="px-md py-sm text-on-error-surface">true</td><td class="px-md py-sm text-on-error-surface">string</td><td class="px-md py-sm text-on-error-surface">missing</td><td class="px-md py-sm text-on-error-surface">REMOVED</td></tr>
+                    <tr><td class="px-md py-sm text-text-primary">/role</td><td class="px-md py-sm text-text-secondary">true</td><td class="px-md py-sm text-text-secondary">string</td><td class="px-md py-sm text-text-secondary">string</td><td class="px-md py-sm text-on-success-surface">MATCH</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Panel: Header Comparison -->
+            <div role="tabpanel" id="panel-headers" aria-labelledby="tab-headers" hidden class="pt-md">
+              <div class="border border-border rounded-md bg-surface overflow-hidden">
+                <table class="w-full text-left border-collapse">
+                  <thead class="bg-surface-secondary border-b border-border">
+                    <tr>
+                      <th class="px-md py-sm font-label text-label-md text-text-secondary">Header</th>
+                      <th class="px-md py-sm font-label text-label-md text-text-secondary">Baseline</th>
+                      <th class="px-md py-sm font-label text-label-md text-text-secondary">Candidate</th>
+                      <th class="px-md py-sm font-label text-label-md text-text-secondary">Result</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-border font-mono text-mono-sm">
+                    <tr><td class="px-md py-sm text-text-primary">content-type</td><td class="px-md py-sm text-text-secondary">application/json</td><td class="px-md py-sm text-text-secondary">application/json</td><td class="px-md py-sm text-on-success-surface">MATCH</td></tr>
+                    <tr><td class="px-md py-sm text-text-primary">cache-control</td><td class="px-md py-sm text-text-secondary">no-store</td><td class="px-md py-sm text-text-secondary">no-store</td><td class="px-md py-sm text-on-success-surface">MATCH</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Panel: Latency -->
+            <div role="tabpanel" id="panel-latency" aria-labelledby="tab-latency" hidden class="pt-md">
+              <div class="border border-border rounded-md bg-surface p-md flex flex-col gap-sm">
+                <span class="font-label text-label-md text-text-primary">Endpoint Latency (GET /api/users/42)</span>
+                <span class="font-mono text-mono-sm text-text-secondary tabular-nums">Baseline median: 42 ms · Candidate median: 45 ms (+9.5%, within threshold)</span>
+              </div>
+            </div>
+
+            <!-- Panel: Execution Attempts -->
+            <div role="tabpanel" id="panel-attempts" aria-labelledby="tab-attempts" hidden class="pt-md">
+              <div class="border border-border rounded-md bg-surface p-md flex flex-col gap-xs font-mono text-mono-sm">
+                <span class="text-text-primary">Attempt #1 · Succeeded in 45 ms · Correlation: req-8821-a81c92f</span>
+                <span class="text-text-muted">Deterministic regression findings are not retried as infrastructure errors.</span>
+              </div>
+            </div>
+
+            <!-- Panel: Evidence -->
+            <div role="tabpanel" id="panel-evidence" aria-labelledby="tab-evidence" hidden class="pt-md">
+              <div class="border border-border rounded-md bg-surface p-md flex flex-col gap-xs font-mono text-mono-sm">
+                <span class="text-text-primary">E-03: Comparator detected missing /email</span>
+                <span class="text-text-secondary">E-02: Correlated application log indicates reduced response fields</span>
+                <span class="text-text-secondary">E-01: Commit diff (a81c92f) shows email field removal in src/dto/UserResponse.ts</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right 4 Columns: Dedicated AI Diagnosis Inspector (Not a chatbot) -->
+        <aside aria-label="AI diagnosis inspector" class="col-span-4 border border-border rounded-md bg-surface flex flex-col">
+          <!-- Inspector Header -->
+          <div class="px-md py-sm bg-surface-secondary border-b border-border flex items-center justify-between">
+            <div class="flex items-center gap-xs">
+              <span class="material-symbols-outlined text-[16px] text-text-primary" aria-hidden="true">biotech</span>
+              <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-text-primary">Diagnosis Inspector</h2>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted px-xs py-xs rounded bg-surface-elevated border border-border">ADVISORY ONLY</span>
+          </div>
+
+          <div class="p-md flex flex-col gap-md">
+            <!-- Section 1: Confirmed Observations -->
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary uppercase tracking-wider">Confirmed Observations</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-success-surface">3 verified</span>
+              </div>
+              <div class="flex flex-col gap-xs border border-border rounded bg-surface-secondary p-sm">
+                <div class="flex items-start gap-xs">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary shrink-0">E-03</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Comparator detected missing <span class="font-mono text-text-primary">/email</span>.</span>
+                </div>
+                <div class="flex items-start gap-xs">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary shrink-0">E-02</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Correlated application log indicates reduced response fields.</span>
+                </div>
+                <div class="flex items-start gap-xs">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary shrink-0">E-01</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Commit diff (<span class="font-mono text-text-primary">a81c92f</span>) shows email field removal.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 2: AI Hypothesis -->
+            <div class="flex flex-col gap-xs pt-sm border-t border-border">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary uppercase tracking-wider">AI Hypothesis</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-primary">Confidence: High</span>
+              </div>
+              <div class="border border-border rounded bg-surface-secondary p-sm flex flex-col gap-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Suspected root cause</span>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">
+                  Candidate <span class="font-mono text-text-primary">UserDto</span> mapping no longer exposes the <span class="font-mono text-text-primary">email</span> field.
+                </p>
+              </div>
+            </div>
+
+            <!-- Alternative Hypothesis & Verification -->
+            <div class="flex flex-col gap-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Alternative hypothesis</span>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">
+                Conditional serialization or field filtering (e.g., Jackson <span class="font-mono">@JsonView</span> or role-based projection).
+              </p>
+            </div>
+
+            <div class="flex flex-col gap-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-text-primary">Suggested verification steps</span>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">
+                Inspect DTO mapping and serialization configuration in <span class="font-mono text-text-primary">src/dto/UserResponse.ts</span>.
+              </p>
+            </div>
+
+            <div class="flex items-center justify-between pt-sm border-t border-border">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Missing evidence: None</span>
+              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center gap-xs px-sm py-xs bg-secondary text-on-secondary rounded border border-border hover:bg-surface-hover transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">refresh</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">Retry diagnosis</span>
+              </button>
+            </div>
+
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">
+              AI diagnosis is asynchronous and advisory. Deterministic comparator rules determine the CI verdict.
+            </p>
+          </div>
+        </aside>
+
+      <div class="rg-actions"><a class="rg-link" href="../10_run_details_desktop_1440_1000/code.html">Back to run</a> <a class="rg-link" href="../17_latency_comparison_desktop_1440_1000/code.html">Latency samples</a> <button type="button" class="rg-link" data-evidence-open aria-haspopup="dialog">Open diagnosis evidence</button> <a class="rg-link" href="../18_ai_diagnosis_evidence_desktop_1440_1000/code.html" data-evidence-link>Full evidence page</a></div>
+<p class="rg-note">Both responses were sanitized on the agent with redaction policy v2. All required evidence is available.</p>
+<section class="rg-panel" id="review-decision"><h2>Review decision</h2>
+<p>Select a disposition for the finding and record why.</p>
+<form data-review-decision>
+<div class="rg-fields">
+<label class="rg-field">Decision<select name="decision" required>
+<option value="">Choose a decision</option>
+<option value="reject" data-next="../06_baselines_desktop_1440_1000/code.html" data-label="Return to baselines" data-result="Existing approved baseline retained.">Reject unintended regression</option>
+<option value="accept" data-next="../06_baselines_desktop_1440_1000/code.html" data-label="Open baseline capture" data-result="Intentional change requires a reviewed capture and explicit approval.">Accept intentional change</option>
+<option value="ignore" data-next="../05_request_editor_desktop_1440_1000/code.html#policy-review" data-label="Review comparison policy" data-result="Review a versioned policy change before it can take effect.">Ignore documented irrelevant difference</option>
+<option value="investigate" data-next="../18_ai_diagnosis_evidence_desktop_1440_1000/code.html" data-label="Open evidence" data-result="Investigation opened. The deterministic verdict is preserved.">Investigate evidence</option>
+</select></label>
+<label class="rg-field">Rationale<textarea name="rationale" rows="2" required></textarea></label>
+</div>
+<p class="rg-review-context">Affected revisions · baseline v1.3 · fixture rev 4 · policy rev 2</p>
+<div class="rg-actions"><button class="rg-link" type="submit">Preview decision</button><a class="rg-link" data-review-next hidden></a></div>
+<p role="status" data-review-result></p>
+</form>
+<details><summary>Decision history</summary>
+<dl class="rg-record"><div><dt>Decision</dt><dd>Investigate evidence</dd></div><div><dt>Reviewer</dt><dd>Demo reviewer</dd></div><div><dt>Recorded</dt><dd><time datetime="2026-12-10T03:43:00Z">10 Dec 2026, 03:43 UTC</time></dd></div><div><dt>Rationale</dt><dd>Confirm whether removal of <code>/email</code> was intentional.</dd></div><div><dt>Affected revisions</dt><dd>Baseline v1.3 · fixture rev 4 · policy rev 2</dd></div></dl>
+</details>
+</section>
+<dialog class="rg-panel rg-dialog rg-evidence" aria-labelledby="evidence-title">
+<form method="dialog" class="rg-actions"><h2 id="evidence-title">Diagnosis evidence</h2><button class="rg-link" autofocus>Close</button></form>
+<p>RG-1042 · GET /api/users/42 · Sanitized excerpts</p>
+<p>The response mapper may have dropped <code>/email</code>. This hypothesis does not affect the verdict.</p>
+<h2>E-03 · Schema contract</h2><code>/email missing (BREAKING)</code>
+<h2>E-02 · Candidate log</h2><code>pii_redacted=true</code>
+<h2>E-01 · Commit a81c92f</h2><p>src/dto/UserResponse.ts</p><code>- email: user.email,</code>
+</dialog>
+</main>
+    </div>
+  </div>
+
+  <script>
+    function switchTab(tabName) {
+      const tabs = ['diff', 'schema', 'headers', 'latency', 'attempts', 'evidence'];
+      tabs.forEach((t) => {
+        const btn = document.getElementById('tab-' + t);
+        const panel = document.getElementById('panel-' + t);
+        if (t === tabName) {
+          btn.setAttribute('aria-selected', 'true');
+          btn.setAttribute('tabindex', '0');
+          btn.classList.add('border-primary', 'text-text-primary');
+          btn.classList.remove('border-transparent', 'text-text-muted');
+          panel.removeAttribute('hidden');
+        } else {
+          btn.setAttribute('aria-selected', 'false');
+          btn.setAttribute('tabindex', '-1');
+          btn.classList.remove('border-primary', 'text-text-primary');
+          btn.classList.add('border-transparent', 'text-text-muted');
+          panel.setAttribute('hidden', '');
+        }
+      });
+    }
+
+    function toggleDiffMode() {
+      const split = document.getElementById('side-by-side-view');
+      const unified = document.getElementById('unified-view');
+      const btn = document.getElementById('toggle-unified-btn');
+      if (unified.classList.contains('hidden')) {
+        unified.classList.remove('hidden');
+        split.classList.add('hidden');
+        btn.querySelector('span:last-child').textContent = 'Side-by-side';
+      } else {
+        unified.classList.add('hidden');
+        split.classList.remove('hidden');
+        btn.querySelector('span:last-child').textContent = 'Unified diff';
+      }
+    }
+  </script>
+
+
+</body></html>

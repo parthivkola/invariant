@@ -1,0 +1,34 @@
+spring:
+  application:
+    name: invariant
+  autoconfigure:
+    exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
+  # The backend runs on the host and reaches the Postgres port published by Compose.
+  datasource:
+    url: "jdbc:postgresql://127.0.0.1:${INVARIANT_DB_PORT:5432}/${INVARIANT_DB_NAME:invariant}"
+    username: "${INVARIANT_DB_USER:invariant}"
+    password: "${INVARIANT_DB_PASSWORD:invariant_local}"
+  flyway:
+    # Flyway needs its history table before V1 creates the invariant schema.
+    default-schema: public
+
+server:
+  address: 127.0.0.1
+  port: ${INVARIANT_PORT:8080}
+  servlet:
+    session:
+      tracking-modes: cookie
+      cookie:
+        name: invariant_session
+        http-only: true
+        secure: true
+        same-site: strict
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never

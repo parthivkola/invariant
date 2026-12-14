@@ -1,6 +1,6 @@
 # Invariant
 
-Invariant is an API regression testing platform. The local workspace supports project and environment setup, fixture authoring, immutable revision history, retirement, and two-step JSON import. The local agent can execute functional capture and replay claims and emit sanitized evidence. [Implementation plan](docs/implementation-plan.md)
+Invariant is an API regression testing platform. The local workspace supports project and environment setup, fixture authoring, immutable revision history, retirement, and two-step JSON import. The local agent can execute functional capture and replay claims and emit sanitized evidence. Local capture review, explicit approval, and revision-pinned replay use PostgreSQL-backed API endpoints. [Implementation plan](docs/implementation-plan.md)
 
 ## Run the local workspace
 
@@ -55,9 +55,73 @@ python3 scripts/smoke-agent.py
 
 To run a claim against your own controlled test target, see the [local mapping and claim instructions](docs/api/agent-contract.md#local-functional-runner).
 
+## Try capture review and approval
+
+With PostgreSQL and the backend running in `local-workspace` mode, run this in the terminal that exported the workspace key.
+
+```sh
+python3 scripts/smoke-capture-review.py
+```
+
+The smoke check creates a sample project and temporary loopback target. It captures a draft, records all four review decisions, approves explicitly, and replays the pinned revision after editing and retiring the fixture. It also verifies that incomplete evidence blocks approval and that a missing required field blocks replay. Use a scratch database if you want to keep the sample records separate. [Capture and replay API](docs/api/rest-contract.md#capture-review-and-replay)
+
+## Run Kafka-backed execution over HTTPS
+
+Start the optional messaging services and build the JARs.
+
+```sh
+docker compose --profile messaging up -d --wait
+./mvnw verify
+```
+
+For local testing, make a short-lived localhost certificate and a Java trust store. Use the deployment's normal certificate and trust chain outside local development.
+
+```sh
+tls_dir="$(mktemp -d)"
+openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=localhost \
+  -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1' \
+  -keyout "$tls_dir/server.key" -out "$tls_dir/server.crt"
+openssl pkcs12 -export -inkey "$tls_dir/server.key" -in "$tls_dir/server.crt" \
+  -out "$tls_dir/server.p12" -passout pass:local-test-ssl
+keytool -importcert -noprompt -alias invariant-local -file "$tls_dir/server.crt" \
+  -keystore "$tls_dir/trust.p12" -storepass local-test-ssl
+export INVARIANT_LOCAL_WORKSPACE_KEY="$(openssl rand -hex 24)"
+export INVARIANT_DISPATCH_ENABLED=true
+export INVARIANT_EXECUTION_REDIS_ENABLED=true
+export INVARIANT_PORT=8443
+export INVARIANT_BACKEND_URL=https://localhost:8443
+export INVARIANT_TEST_CA="$tls_dir/server.crt"
+export JAVA_TOOL_OPTIONS="-Djavax.net.ssl.trustStore=$tls_dir/trust.p12 -Djavax.net.ssl.trustStorePassword=local-test-ssl"
+SERVER_SSL_ENABLED=true SERVER_SSL_KEY_STORE="file:$tls_dir/server.p12" \
+  SERVER_SSL_KEY_STORE_PASSWORD=local-test-ssl \
+  java -jar backend/target/invariant-backend-0.1.0-SNAPSHOT.jar --spring.profiles.active=local-workspace \
+  >"$tls_dir/backend.log" 2>&1 &
+backend_pid=$!
+curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 1 \
+  --cacert "$INVARIANT_TEST_CA" "$INVARIANT_BACKEND_URL/actuator/health"
+python3 scripts/smoke-hybrid.py
+```
+
+The smoke test uses Kafka, PostgreSQL, TLS, and a temporary loopback HTTP target. It verifies capture and approval, a passing replay, a required-field regression, scoped lease recovery, retry exhaustion, and an uncertain mutation. It creates sample records in the configured database. Set `INVARIANT_DISPATCH_BOOTSTRAP` or `INVARIANT_REDIS_URL` if your Kafka or Redis listener uses a custom port. Redis defaults to `redis://127.0.0.1:6379`. PostgreSQL supplies progress and conservative claim limits when Redis is disabled or unavailable. [Agent enrollment and worker commands](docs/api/agent-contract.md#kafka-backed-worker)
+
+To repeat the Redis outage check with the smoke test, run this against a disposable Compose stack. The script waits for the `offline` marker after its first successful replay and verifies progress and claim throttling during the outage.
+
+```sh
+handoff="$(mktemp -d)"
+INVARIANT_TEST_REDIS_HANDOFF="$handoff" python3 scripts/smoke-hybrid.py &
+smoke_pid=$!
+while [ ! -s "$handoff/ready" ] && kill -0 "$smoke_pid" 2>/dev/null; do sleep 1; done
+if [ -s "$handoff/ready" ]; then
+  docker compose --profile messaging stop redis
+  touch "$handoff/offline"
+fi
+wait "$smoke_pid"
+docker compose --profile messaging up -d --wait redis
+```
+
 ## Local database and optional services
 
-PostgreSQL 17 defaults to `127.0.0.1:5432`, database and user `invariant`, and local password `invariant_local`. Flyway applies [V1](backend/src/main/resources/db/migration/V1__initial_schema.sql) when the backend starts. It records the migration in `public.flyway_schema_history`. [Schema and transaction guide](docs/database/README.md)
+PostgreSQL 17 defaults to `127.0.0.1:5432`, database and user `invariant`, and local password `invariant_local`. Flyway applies [V1](backend/src/main/resources/db/migration/V1__initial_schema.sql) when the backend starts. Later migrations, including the [claim throttling table](backend/src/main/resources/db/migration/V2__agent_claim_windows.sql), are applied in order. Flyway records them in `public.flyway_schema_history`. [Schema and transaction guide](docs/database/README.md)
 
 Copy `.env.example` to `.env` to override local values. Compose reads it automatically. Export the same values in the backend and frontend terminals before starting them:
 

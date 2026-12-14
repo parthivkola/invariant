@@ -25,12 +25,16 @@ public final class ApiInput {
     private ApiInput() {}
 
     public static JsonNode body(HttpServletRequest request) throws IOException {
-        if (request.getContentLengthLong() > MAX_BODY_BYTES) {
-            throw tooLarge();
+        return body(request, MAX_BODY_BYTES);
+    }
+
+    public static JsonNode body(HttpServletRequest request, int limit) throws IOException {
+        if (request.getContentLengthLong() > limit) {
+            throw tooLarge(limit);
         }
-        byte[] bytes = request.getInputStream().readNBytes(MAX_BODY_BYTES + 1);
-        if (bytes.length > MAX_BODY_BYTES) {
-            throw tooLarge();
+        byte[] bytes = request.getInputStream().readNBytes(limit + 1);
+        if (bytes.length > limit) {
+            throw tooLarge(limit);
         }
         try {
             JsonNode node = JSON.readTree(bytes);
@@ -43,8 +47,10 @@ public final class ApiInput {
         }
     }
 
-    private static ApiError tooLarge() {
-        return new ApiError(413, "PAYLOAD_TOO_LARGE", "Configuration requests are limited to 64 KiB.");
+    private static ApiError tooLarge(int limit) {
+        String message = limit == MAX_BODY_BYTES ? "Configuration requests are limited to 64 KiB."
+                : "Execution evidence exceeds the request size limit.";
+        return new ApiError(413, "PAYLOAD_TOO_LARGE", message);
     }
 
     private static ApiError malformed() {

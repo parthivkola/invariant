@@ -24,20 +24,30 @@ public final class ApiError extends RuntimeException {
     private final int status;
     private final String code;
     private final List<Detail> details;
+    private final Integer retryAfter;
 
     public ApiError(int status, String code, String message) {
         this(status, code, message, List.of());
     }
 
     private ApiError(int status, String code, String message, List<Detail> details) {
+        this(status, code, message, details, null);
+    }
+
+    private ApiError(int status, String code, String message, List<Detail> details, Integer retryAfter) {
         super(message);
         this.status = status;
         this.code = code;
         this.details = details;
+        this.retryAfter = retryAfter;
     }
 
     public static ApiError invalid(String path, String code) {
         return new ApiError(422, "VALIDATION_FAILED", "Review the highlighted fields.", List.of(new Detail(path, code)));
+    }
+
+    public static ApiError rateLimited(int seconds) {
+        return new ApiError(429, "RATE_LIMITED", "Wait before polling for another task.", List.of(), seconds);
     }
 
     public List<Detail> details() {
@@ -62,6 +72,9 @@ public final class ApiError extends RuntimeException {
 
     public void write(HttpServletRequest request, HttpServletResponse response, JsonMapper mapper) throws IOException {
         response.setStatus(status);
+        if (retryAfter != null) {
+            response.setHeader("Retry-After", retryAfter.toString());
+        }
         response.setContentType("application/json");
         mapper.writeValue(response.getOutputStream(), body(request));
     }
@@ -73,7 +86,11 @@ public final class ApiError extends RuntimeException {
     static class ErrorAdvice {
         @ExceptionHandler(ApiError.class)
         ResponseEntity<Body> apiError(ApiError error, HttpServletRequest request) {
-            return ResponseEntity.status(error.status).body(error.body(request));
+            var response = ResponseEntity.status(error.status);
+            if (error.retryAfter != null) {
+                response.header("Retry-After", error.retryAfter.toString());
+            }
+            return response.body(error.body(request));
         }
 
         @ExceptionHandler({NoResourceFoundException.class, NoHandlerFoundException.class})

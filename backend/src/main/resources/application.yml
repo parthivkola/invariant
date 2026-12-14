@@ -8,6 +8,11 @@ spring:
     url: "jdbc:postgresql://127.0.0.1:${INVARIANT_DB_PORT:5432}/${INVARIANT_DB_NAME:invariant}"
     username: "${INVARIANT_DB_USER:invariant}"
     password: "${INVARIANT_DB_PASSWORD:invariant_local}"
+  data:
+    redis:
+      url: "${INVARIANT_REDIS_URL:redis://127.0.0.1:6379}"
+      connect-timeout: 250ms
+      timeout: 250ms
   flyway:
     # Flyway needs its history table before V1 creates the invariant schema.
     default-schema: public
@@ -25,6 +30,10 @@ server:
         same-site: strict
 
 management:
+  health:
+    # Redis accelerates reads and claim throttling. PostgreSQL owns execution.
+    redis:
+      enabled: false
   endpoints:
     web:
       exposure:

@@ -272,6 +272,16 @@ CREATE TABLE execution_agents (
 CREATE UNIQUE INDEX execution_agents_one_current_per_run
     ON execution_agents (project_id, scoped_run_id) WHERE scoped_run_id IS NOT NULL AND revoked_at IS NULL;
 
+-- Shared fallback counter when Redis is unavailable.
+CREATE TABLE agent_claim_windows (
+    project_id uuid NOT NULL,
+    agent_id uuid NOT NULL,
+    window_start bigint NOT NULL CHECK (window_start >= 0),
+    polls integer NOT NULL CHECK (polls > 0),
+    PRIMARY KEY (project_id, agent_id),
+    FOREIGN KEY (project_id, agent_id) REFERENCES execution_agents (project_id, id)
+);
+
 -- Routing for persistent agents. The run scope itself supplies the ephemeral binding.
 CREATE TABLE agent_environment_bindings (
     project_id uuid NOT NULL,

@@ -1443,6 +1443,181 @@
         }
       }
     },
+    "/baselines/{baselineId}/results": {
+      "get": {
+        "operationId": "listBaselineResults",
+        "summary": "List a baseline’s captured cases",
+        "security": [
+          {
+            "browser": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "baselineId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List a baseline’s captured cases",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          }
+        }
+      }
+    },
+    "/baselines/{baselineId}/results/{resultId}": {
+      "get": {
+        "operationId": "readBaselineSnapshot",
+        "summary": "Read a captured case with its retained approved snapshot",
+        "security": [
+          {
+            "browser": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "baselineId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "resultId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read a captured case with its retained approved snapshot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          }
+        }
+      }
+    },
+    "/baselines/{baselineId}/fixtures/{testCaseId}/result": {
+      "get": {
+        "operationId": "readBaselineFixtureSnapshot",
+        "summary": "Read a baseline case by fixture identity",
+        "security": [
+          {
+            "browser": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "baselineId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "testCaseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read a baseline case by fixture identity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          }
+        }
+      }
+    },
     "/baselines/{baselineId}/approve": {
       "post": {
         "operationId": "approveBaseline",
@@ -3334,6 +3509,9 @@
           "taskId": {"type": "string", "minLength": 1},
           "sampleIndex": {"type": "integer", "minimum": 0},
           "attemptNumber": {"type": "integer", "minimum": 1},
+          "leaseVersion": {"type": "integer", "minimum": 1},
+          "state": {"type": "string", "enum": ["RUNNING", "OBSERVED", "EXECUTION_ERROR", "LEASE_LOST"]},
+          "requestState": {"type": "string", "enum": ["NOT_SENT", "MAY_HAVE_REACHED_TARGET"]},
           "correlationId": {"type": "string", "minLength": 1},
           "agentId": {"type": "string", "minLength": 1},
           "startedAt": {"type": "string", "format": "date-time"},
@@ -3349,6 +3527,7 @@
         "properties": {
           "id": {"type": "string", "minLength": 1},
           "runId": {"type": "string", "minLength": 1},
+          "baselineId": {"type": "string", "minLength": 1},
           "createdAt": {"type": "string", "format": "date-time"},
           "testCaseId": {"type": "string", "minLength": 1},
           "fixtureRevisionId": {"type": "string", "minLength": 1},
@@ -3362,6 +3541,10 @@
           "schemaSource": {"type": "string", "enum": ["EXPLICIT", "INFERRED", "NONE"]},
           "baselineObservation": {"$ref": "#/components/schemas/Observation"},
           "runObservation": {"$ref": "#/components/schemas/Observation"},
+          "observedTestbed": {"$ref": "#/components/schemas/Testbed"},
+          "baselineTestbed": {"$ref": "#/components/schemas/Testbed"},
+          "evidenceComplete": {"type": "boolean"},
+          "evidenceIssues": {"type": "array", "items": {"$ref": "#/components/schemas/ErrorDetail"}},
           "schema": {"type": ["object", "boolean"]},
           "findings": {"type": "array", "items": {"$ref": "#/components/schemas/FindingView"}},
           "attempts": {"type": "array", "items": {"$ref": "#/components/schemas/AttemptView"}},
@@ -3534,7 +3717,8 @@
           "baselineRevisionId": {"type": "string", "minLength": 1},
           "observations": {"type": "array", "items": {"$ref": "#/components/schemas/Observation"}, "minItems": 1},
           "schemaSource": {"type": "string", "enum": ["EXPLICIT", "INFERRED", "NONE"]},
-          "schema": {"type": ["object", "boolean"]}
+          "schema": {"type": ["object", "boolean"]},
+          "testbed": {"$ref": "#/components/schemas/Testbed"}
         },
         "required": ["baselineRevisionId", "observations", "schemaSource"],
         "additionalProperties": false

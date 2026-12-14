@@ -6,6 +6,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.core.annotation.Order;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -33,6 +35,16 @@ class WorkspaceSecurity {
         var repository = new HttpSessionCsrfTokenRepository();
         repository.setHeaderName("X-CSRF-Token");
         return repository;
+    }
+
+    @Bean
+    @Order(1)
+    SecurityFilterChain agentRoutes(HttpSecurity http) throws Exception {
+        return http.securityMatcher("/api/v1/agents/enroll", "/api/v1/agents/heartbeat", "/api/v1/agents/tasks/**")
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .requestCache(cache -> cache.disable()).csrf(csrf -> csrf.disable())
+                // These routes authenticate the enrollment or agent bearer inside the project transaction.
+                .authorizeHttpRequests(routes -> routes.anyRequest().permitAll()).build();
     }
 
     @Bean

@@ -8,7 +8,7 @@ export class ApiError extends Error {
 }
 
 export class Api {
-  constructor(private readonly csrf?: string) {}
+  constructor(private readonly csrf?: string, private readonly expired?: () => void) {}
 
   async request<T>(path: string, options: {
     method?: string;
@@ -16,6 +16,7 @@ export class Api {
     rawJson?: string;
     etag?: string;
     key?: string;
+    signal?: AbortSignal;
   } = {}) {
     const headers = new Headers();
     const body = options.rawJson ?? (options.json === undefined ? undefined : JSON.stringify(options.json));
@@ -23,10 +24,11 @@ export class Api {
     if (this.csrf && options.method && options.method !== 'GET') headers.set('X-CSRF-Token', this.csrf);
     if (options.etag) headers.set('If-Match', options.etag);
     if (options.key) headers.set('Idempotency-Key', options.key);
-    const response = await fetch('/api/v1' + path, {
-      method: options.method ?? 'GET', body, headers, credentials: 'same-origin',
+    const response = await this.fetchWorkspace(path, {
+      method: options.method ?? 'GET', body, headers, signal: options.signal, credentials: 'same-origin',
     });
     if (!response.ok) {
+      if (response.status === 401) this.expired?.();
       const problem = await response.json().catch(() => ({}));
       throw new ApiError(response.status, problem.code ?? '', problem.message ?? 'The request failed.',
         problem.details ?? [], problem.correlationId);
@@ -35,6 +37,34 @@ export class Api {
       data: (response.status === 204 ? undefined : await response.json()) as T,
       etag: response.headers.get('ETag') ?? undefined,
     };
+  }
+
+  async download(path: string, name: string) {
+    const response = await this.fetchWorkspace(path, { credentials: 'same-origin' });
+    if (!response.ok) {
+      if (response.status === 401) this.expired?.();
+      const problem = await response.json().catch(() => ({}));
+      throw new ApiError(response.status, problem.code ?? '', problem.message ?? 'Report download failed.',
+        problem.details ?? [], problem.correlationId);
+    }
+    const url = URL.createObjectURL(await response.blob());
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  private async fetchWorkspace(path: string, init: RequestInit) {
+    try {
+      return await fetch('/api/v1' + path, init);
+    } catch (failure) {
+      if (init.signal?.aborted) throw failure;
+      if (!navigator.onLine) {
+        throw new ApiError(0, 'OFFLINE', "You're offline. Reconnect to the workspace and retry.", []);
+      }
+      throw new ApiError(0, 'NETWORK_UNAVAILABLE', 'The workspace could not reach the API. Retry the request.', []);
+    }
   }
 
   async list<T>(path: string): Promise<T[]> {
@@ -65,6 +95,9 @@ export type Project = {
   name: string;
   description: string;
   fixtureCount: number;
+  latestVerdict: string | null;
+  currentApprovedBaselineId: string | null;
+  managedFields: string[];
   settings: ProjectSettings;
 };
 
@@ -95,4 +128,5 @@ export type Fixture = {
   status: 'ACTIVE' | 'RETIRED';
   validation: 'VALID' | 'INVALID';
   currentRevision: Revision;
+  approvedBaselineIds?: string[];
 };

@@ -81,7 +81,7 @@ export function EnvironmentPanel({ api, project }: { api: Api; project: string }
       <div className="field-grid">
         <label>Alias<input autoFocus required value={draft.alias}
           onChange={(event) => setDraft({ ...draft, alias: event.target.value })} /></label>
-        <label>Role<select value={draft.role} onChange={(event) => setDraft({ ...draft,
+        <label>Role<select aria-label="Role" value={draft.role} onChange={(event) => setDraft({ ...draft,
           role: event.target.value === 'KNOWN_GOOD' ? 'KNOWN_GOOD' : 'CANDIDATE' })}>
           <option value="CANDIDATE">Candidate</option><option value="KNOWN_GOOD">Known good</option>
         </select></label>

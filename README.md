@@ -30,6 +30,31 @@ The `local-workspace` profile binds to loopback and requires a key of at least 2
 
 Stop the backend with `kill "$backend_pid"` before rebuilding the JAR so the running JVM releases the old archive.
 
+## Use the React workspace
+
+Open **Projects** to set up a project and its environments, **Test cases** to author or import fixtures, and **Baselines** to capture and approve a reference. **Runs** shows queued, live and terminal runs with filters, case histories, JSON diffs and downloadable redacted JSON or JUnit reports. **Settings → Client agents** includes enrollment, environment bindings and revocation.
+
+For agent enrollment and live capture from the browser, start the [HTTPS backend and Compose services](#run-kafka-backed-execution-over-https) first. In the terminal that runs Vite, trust the same development certificate and point the proxy at the HTTPS backend.
+
+```sh
+export INVARIANT_BACKEND_URL=https://localhost:8443
+export NODE_EXTRA_CA_CERTS="$tls_dir/server.crt"
+npm --prefix frontend run dev
+```
+
+Sign in with the workspace key from backend startup. Keep target credentials and URL mappings on the agent host. Hosted CI credentials, advisory diagnosis and measured-latency views are later milestones.
+
+### Browser acceptance test
+
+With the HTTPS backend, Kafka, and Vite running, launch the test against a disposable workspace database. It uses the packaged Java agent, a temporary loopback target, and an installed Chromium-based browser. It creates sample records and waits for the agent heartbeat window to verify the offline state.
+
+```sh
+export INVARIANT_BROWSER_EXECUTABLE="$(command -v brave)"
+npm --prefix frontend run smoke:browser
+```
+
+Set `INVARIANT_BROWSER_EXECUTABLE` to the path of Chromium or Chrome if preferred. The defaults are Vite at `http://127.0.0.1:5173` and the backend at `https://localhost:8443`. The test prints the location of its desktop, tablet, and mobile screenshots.
+
 ## Try fixture import
 
 Create a fresh project. Open **Import JSON → Load example → Preview import** to see **6 ready, 2 duplicate, and 2 invalid** rows. Preview creates zero fixtures. Choose **Import 6 fixtures** to save the ready rows and open the fixture list. Use **History** to read earlier revisions after editing or retiring a fixture. [Ten-row example](docs/formats/fixtures.import-example.json)

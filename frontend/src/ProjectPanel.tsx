@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Api, type Project, type ProjectSettings } from './api';
-import { Failure } from './ui';
+import { Failure, focusIssue, Modal, Status } from './ui';
 
 const defaults: ProjectSettings = {
   timeoutMs: 5000, concurrency: 5, responseCapBytes: 1048576, retentionDays: 30, mutationsEnabled: false,
@@ -15,13 +15,14 @@ const numbers = [
 
 type Draft = { id?: string; etag?: string; name: string; description: string; settings: ProjectSettings };
 
-export function ProjectPanel({ api, projects, onSaved }: {
-  api: Api; projects: Project[]; onSaved: (project: Project) => void;
+export function ProjectPanel({ api, projects, onSaved, openEnvironments }: {
+  api: Api; projects: Project[]; onSaved: (project: Project) => void; openEnvironments: (id: string) => void;
 }) {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [notice, setNotice] = useState('');
+  const [confirm, setConfirm] = useState(false);
 
   async function edit(id: string) {
     setBusy(true);
@@ -39,9 +40,10 @@ export function ProjectPanel({ api, projects, onSaved }: {
     }
   }
 
-  async function save(event: FormEvent) {
+  async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!draft || busy) return;
+    const form = event.currentTarget;
     setBusy(true);
     setError(null);
     try {
@@ -53,6 +55,7 @@ export function ProjectPanel({ api, projects, onSaved }: {
       setNotice(id ? 'Project updated.' : 'Project created.');
     } catch (failure) {
       setError(failure);
+      focusIssue(form, failure);
     } finally {
       setBusy(false);
     }
@@ -70,7 +73,7 @@ export function ProjectPanel({ api, projects, onSaved }: {
     <Failure error={error} />
     {notice && <p role="status" className="message">{notice}</p>}
     {draft && <form className="panel form" aria-label={draft.id ? 'Edit project' : 'New project'} onSubmit={save}>
-      <label>Project name<input autoFocus required value={draft.name}
+      <label>Project name<input data-field="/name" autoFocus required value={draft.name}
         onChange={(event) => setDraft({ ...draft, name: event.target.value })} /></label>
       <label>Description<textarea rows={2} value={draft.description}
         onChange={(event) => setDraft({ ...draft, description: event.target.value })} /></label>
@@ -81,17 +84,27 @@ export function ProjectPanel({ api, projects, onSaved }: {
         </label>)}
       </div>
       <label className="inline"><input type="checkbox" checked={draft.settings.mutationsEnabled}
-        onChange={(event) => setDraft({ ...draft, settings: { ...draft.settings, mutationsEnabled: event.target.checked } })} />
+        onChange={event => event.target.checked ? setConfirm(true)
+          : setDraft({ ...draft, settings: { ...draft.settings, mutationsEnabled: false } })} />
         Allow mutation fixtures</label>
+      <p className="muted">Latency gating and diagnosis are deployment-managed.</p>
       <div className="actions"><button className="primary" disabled={busy}>Save project</button>
         <button type="button" disabled={busy} onClick={() => setDraft(null)}>Cancel</button></div>
     </form>}
+    {confirm && draft && <Modal title="Enable mutations" close={() => setConfirm(false)}>
+      <p>Allow mutation fixtures only when capture and replay targets can be isolated and reset.</p>
+      <button type="button" onClick={() => {
+        setDraft({ ...draft, settings: { ...draft.settings, mutationsEnabled: true } }); setConfirm(false);
+      }}>Confirm mutation opt-in</button>
+    </Modal>}
     {projects.length ? <ul className="record-list panel">{projects.map((project) => <li key={project.id}>
       <div><strong>{project.name}</strong>
         {project.description && <p>{project.description}</p>}
-        <small>{project.fixtureCount} active fixtures</small>
+        <small>{project.fixtureCount} active fixtures {project.currentApprovedBaselineId ? '· Approved baseline available' : '· No approved baseline'}</small>
+        {project.latestVerdict && <p><Status value={project.latestVerdict} /></p>}
       </div>
-      <button disabled={busy} onClick={() => void edit(project.id)}>Edit {project.name}</button>
+      <div className="actions"><button disabled={busy} onClick={() => void edit(project.id)}>Edit {project.name}</button>
+        <button onClick={() => openEnvironments(project.id)}>Environments<span className="sr-only"> for {project.name}</span></button></div>
     </li>)}</ul> : <p className="panel muted">Create a project to configure environments and fixtures.</p>}
   </>;
 }

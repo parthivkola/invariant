@@ -1,6 +1,6 @@
 # Invariant
 
-Invariant is an API regression testing platform. The local workspace supports project and environment setup, fixture authoring, immutable revision history, retirement, and two-step JSON import. The next milestone adds baseline capture, approval, and replay through the client-side agent. [Implementation plan](docs/implementation-plan.md)
+Invariant is an API regression testing platform. The local workspace supports project and environment setup, fixture authoring, immutable revision history, retirement, and two-step JSON import. The local agent can execute functional capture and replay claims and emit sanitized evidence. [Implementation plan](docs/implementation-plan.md)
 
 ## Run the local workspace
 
@@ -44,6 +44,17 @@ python3 scripts/smoke-fixture-import.py
 
 The import smoke check submits the same commit concurrently with the same idempotency key and verifies that the fixture count stays at six. It also verifies that a stale preview creates no partial import.
 
+## Try the local agent
+
+Build the agent and run its smoke test. It starts a temporary loopback HTTP target, creates a capture claim, and uses the sanitized observation to replay equivalent and changed responses. The test also checks credential echoes, request timeouts and response limits. It runs without the workspace backend or database.
+
+```sh
+./mvnw -pl agent -am verify
+python3 scripts/smoke-agent.py
+```
+
+To run a claim against your own controlled test target, see the [local mapping and claim instructions](docs/api/agent-contract.md#local-functional-runner).
+
 ## Local database and optional services
 
 PostgreSQL 17 defaults to `127.0.0.1:5432`, database and user `invariant`, and local password `invariant_local`. Flyway applies [V1](backend/src/main/resources/db/migration/V1__initial_schema.sql) when the backend starts. It records the migration in `public.flyway_schema_history`. [Schema and transaction guide](docs/database/README.md)
@@ -70,7 +81,7 @@ The optional `messaging` profile starts Kafka on host port `9092` and Redis on h
 | --- | --- |
 | `backend/` | Spring Boot API, PostgreSQL repositories, fixture validator, and Flyway migration. |
 | `frontend/` | React and TypeScript workspace served by Vite. |
-| `comparison/` | Shared Java types for fixtures, policies, response observations, and findings. |
-| `agent/` | Standalone Java CLI. Run `java -jar agent/target/invariant-agent-0.1.0-SNAPSHOT.jar --version` after building. |
+| `comparison/` | Shared fixture types, response schema validation, and deterministic comparison. |
+| `agent/` | Standalone Java CLI for target execution and evidence redaction. Run `java -jar agent/target/invariant-agent-0.1.0-SNAPSHOT.jar --version` after building. |
 | `docs/` | Product and architecture documents, [REST contract](docs/api/rest-contract.md), [OpenAPI](docs/api/openapi.json), [agent protocol](docs/api/agent-contract.md), and [fixture formats](docs/formats/README.md). |
 | `design/` | Responsive design exports and the [UI/UX freeze](design/stitch_invariant_api_platform_ui/UI-UX-Freeze.md). |

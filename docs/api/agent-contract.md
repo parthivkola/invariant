@@ -36,6 +36,36 @@ An agent reports readiness immediately after startup and every 15 seconds therea
 - Redact before comparison/upload with the pinned representation version. A sanitized HTTP observation contains status, selected headers, body state, normalized permitted JSON, and elapsed time. The payload records missing or redacted mandatory inputs explicitly. Invalid JSON, unexpected content type and truncated bodies use typed states, never raw fallback bodies. The agent reports deterministic findings and testbed conditions; the control plane validates the fence, versions, schema, safe content and evidence completeness before canonical persistence. Credential values, raw headers/bodies and sensitive local paths stay local.
 - A capture reports observations and completeness. A replay compares against the pinned sanitized reference and reports structural findings. A received HTTP response, even an HTTP error or mismatch, is submitted as `OBSERVED`. Timeout, missing local input or other executor failures use `EXECUTION_ERROR` with a reason and target-traffic certainty. A case can be inconclusive even with a saved observation. For P1, the proposed cloud rollup uses the same versioned deterministic latency calculation over committed measured samples per case. A pinned sample plan assigns warm-ups and measured work, orders warm-up before measurements, and records comparable concurrency/conditions. Only the rollup can emit a latency blocker. Disable gated latency until the P1 path and comparability checks are implemented.
 
+## Local functional runner
+
+Build with `./mvnw -pl agent -am verify`. The command accepts one `ClaimedTaskView` JSON file and one operator-owned mapping file and prints its `ResultWrite` JSON to standard output.
+
+```sh
+java -jar agent/target/invariant-agent-0.1.0-SNAPSHOT.jar execute claim.json local-targets.json
+```
+
+Map the claim's environment ID to an explicit target. The claim still controls the allowed host names and identifies permitted credential references. This is a loopback example for an environment with ID `controlled`.
+
+```json
+{
+  "targets": {
+    "controlled": {
+      "baseUrl": "http://127.0.0.1:8089/test",
+      "allowPrivate": true,
+      "testbed": {
+        "seedVersion": "seed-1",
+        "dependencyVersion": "mock-1",
+        "settingsVersion": "dev-1"
+      }
+    }
+  }
+}
+```
+
+Use fixture headers such as `"authorization": {"secretRef":"INVARIANT_TEST_AUTH"}` and supply that variable to the agent process from the local secret source. The variable contains the full header value, including the authentication scheme where applicable. Keep the mapping file local. Use safe identifiers for testbed versions. The command records concurrency 1 for the single execution slot. For mutation, set `allowMutations` in the mapping only for a controlled isolated target after confirming reset, and record `isolationConfirmed` and `resetConfirmed` in both the mapping and claim.
+
+The local runner accepts fixture and redaction format 1, comparison engine `"1"`, and the functional sample at index 0. It uses the local clock for claim expiry checks and reserves a 250 ms margin. Smaller pinned limits apply up to five seconds and 1 MiB of decoded body bytes per request. The local runner caps request bodies at 64 KiB, and body decoding supports identity and gzip. The runner emits a safe error result when it has an attempt identity and execution fails. Input files or attempt identifiers it cannot read exit with status 2. Follow [the loopback smoke test](../../README.md#try-the-local-agent) for complete capture and replay examples. P1 latency samples remain separate.
+
 ## Commit and recovery
 
 `OBSERVED` requires an observation, findings (possibly empty), testbed metadata and completeness status. `EXECUTION_ERROR` requires an allowlisted reason and `requestState` of `NOT_SENT` or `MAY_HAVE_REACHED_TARGET`. The server decides retry eligibility using its pinned request classification and the submitted reason. The attempt receipt includes `receiptId`, task and attempt, `committedAt`, task state at commit and `taskResultId` when present. A receipt for a retryable failure acknowledges the attempt and leaves the task eligible for another attempt.

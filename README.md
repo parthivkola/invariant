@@ -2,7 +2,7 @@
 
 Invariant is an API regression testing platform. It captures a sanitized known-good response, requires explicit approval, and replays pinned fixtures against a candidate API. PostgreSQL stores canonical state; a Java agent runs beside the target and connects to the control plane over outbound HTTPS.
 
-> **Deployment status:** the AWS pilot is stopped. The hosted profile passed local workspace sign-in and isolation checks using a test identity provider. It still needs live Cognito and agent-release acceptance before customers can use it. See [implementation status](docs/implementation-status.md).
+> **Deployment status:** the [invite-only Sydney beta](https://13.54.29.172) uses Cognito sign-in. The [verified agent release](https://github.com/parthivkola/invariant/releases/tag/agent-v0.1.0) runs locally or in CI. See [implementation status](docs/implementation-status.md) for release gates still open.
 
 ## Start locally
 

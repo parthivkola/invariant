@@ -9,7 +9,7 @@ Source baseline `488078b` on `master`, reviewed 14 December 2026. The first four
 
 ## Part 5 pilot follow-up
 
-Scoped CI credentials, the opt-in GitHub Actions gate and the single-EC2 deployment package now exist in the working tree. The pilot keeps the operator workspace on an SSM tunnel and exposes only health and machine routes over the public HTTPS edge. Public browser identity remains outside the pilot. AWS provisioning and a run on actual GitHub-hosted infrastructure still require the operator's account, DNS and repository. The table below preserves the Parts 1–4 audit at its original baseline. [Part 5 runbook](part-5-deployment-guide.md)
+The single-EC2 pilot runs in Sydney over public HTTPS, with the operator workspace accessible through Systems Manager and data services bound to loopback. The GitHub-hosted clean and breaking workflow runs produced PASS and FAIL respectively and uploaded both redacted reports. The no-worker workflow reached ERROR with zero attempts and failed the gate at the deadline. Both reports were uploaded. The live backup restored the approved baseline and verified clean and breaking replays. Public multi-user browser identity remains outside this pilot. The traceability table below preserves the Parts 1–4 audit at its original baseline. [Part 5 runbook and staging evidence](part-5-deployment-guide.md#staging-verification-record)
 
 ## Traceability
 

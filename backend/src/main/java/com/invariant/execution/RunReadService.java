@@ -23,13 +23,18 @@ class RunReadService {
     private static final String CASE = """
             SELECT c.*, f.name, f.is_mandatory, f.explicit_schema, f.comparison_policy_revision_id,
                    r.redaction_revision_id, r.baseline_id, r.mode, progress.state, tr.id AS task_result,
+                   p.diagnosis_enabled, diagnostic.state AS diagnosis_state,
                    (e.purge_after <= clock_timestamp()) AS expired
             FROM invariant.run_cases c JOIN invariant.test_case_revisions f
                 ON (f.project_id,f.id)=(c.project_id,c.fixture_revision_id)
             JOIN invariant.runs r ON (r.project_id,r.id)=(c.project_id,c.run_id)
+            JOIN invariant.projects p ON p.id=c.project_id
+            LEFT JOIN LATERAL (SELECT state FROM invariant.diagnoses d
+                WHERE (d.project_id,d.run_case_id)=(c.project_id,c.id)
+                ORDER BY request_number DESC LIMIT 1) diagnostic ON true
             JOIN LATERAL (SELECT CASE
                 WHEN count(*)=0 OR bool_or(t.state NOT IN ('SUCCEEDED','TERMINAL_ERROR')) THEN 'PENDING'
-                WHEN bool_or(t.state='TERMINAL_ERROR') THEN 'TERMINAL_ERROR' ELSE 'SUCCEEDED' END AS state
+                WHEN bool_or(t.state='TERMINAL_ERROR' AND t.sample_phase='FUNCTIONAL') THEN 'TERMINAL_ERROR' ELSE 'SUCCEEDED' END AS state
                 FROM invariant.execution_tasks t WHERE (t.project_id,t.run_case_id)=(c.project_id,c.id)) progress ON true
             LEFT JOIN invariant.execution_tasks t ON (t.project_id,t.run_case_id)=(c.project_id,c.id) AND t.sample_index=0
             LEFT JOIN invariant.task_results tr ON (tr.project_id,tr.task_id)=(t.project_id,t.id)
@@ -51,14 +56,19 @@ class RunReadService {
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public JsonNode run(UUID id) {
         UUID project = store.projectOf("run",id);
-        var run = store.jdbc.sql("SELECT * FROM invariant.runs WHERE project_id=:project AND id=:run")
+        var run = store.jdbc.sql("""
+                SELECT r.*,EXISTS(SELECT 1 FROM invariant.execution_tasks t
+                    WHERE (t.project_id,t.run_id)=(r.project_id,r.id) AND t.sample_phase='MEASURED') AS measured
+                FROM invariant.runs r WHERE project_id=:project AND id=:run
+                """)
                 .param("project",project).param("run",id).query((rs,n) -> {
                     var view = JSON.createObjectNode().put("id",id.toString()).put("projectId",project.toString())
                             .put("mode",rs.getString("mode")).put("status",rs.getString("status")).put("verdict",rs.getString("verdict"))
                             .put("createdAt",time(rs,"created_at")).put("deadlineAt",time(rs,"deadline_at"))
                             .put("completedAt",time(rs,"completed_at")).put("baselineId",rs.getString("baseline_id"))
                             .put("environmentId",rs.getString("environment_id")).put("environmentVersion",rs.getInt("environment_revision_no"))
-                            .put("commitSha",rs.getString("commit_sha")).put("reasonCode",rs.getString("reason_code"));
+                            .put("commitSha",rs.getString("commit_sha")).put("reasonCode",rs.getString("reason_code"))
+                            .put("measureLatency",rs.getBoolean("measured"));
                     view.set("testbed",json(rs,"declared_testbed"));
                     return view;
                 }).single();
@@ -66,7 +76,7 @@ class RunReadService {
         JsonNode counts = run.path("completedAt").isNull() ? progress(project,id)
                 : redis.terminalProgress(project,id,() -> progress(project,id));
         run.set("progress",counts);
-        run.set("latency",latency(0,0));
+        run.set("latency",latencyCounts(project,id));
         var agents = run.putArray("agents");
         store.jdbc.sql("""
                 SELECT a.id,a.last_seen_at, CASE
@@ -92,10 +102,10 @@ class RunReadService {
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Pagination.Page<JsonNode> list(String project, String mode, String status, String verdict,
-                                           String commit, String take, String cursor, String session) {
+                                           String commit, String take, String cursor, String session, UUID workspace) {
         UUID projectId = project == null ? null : ApiInput.id(project);
-        if (projectId != null && !store.jdbc.sql("SELECT EXISTS (SELECT 1 FROM invariant.projects WHERE id=:id)")
-                .param("id",projectId).query(Boolean.class).single()) {
+        if (projectId != null && !store.jdbc.sql("SELECT EXISTS (SELECT 1 FROM invariant.projects WHERE id=:id AND workspace_id=:workspace)")
+                .param("id",projectId).param("workspace",workspace).query(Boolean.class).single()) {
             throw ApiError.notFound();
         }
         filter(mode, "mode", Set.of("CAPTURE","REPLAY"));
@@ -106,17 +116,17 @@ class RunReadService {
             throw ApiError.invalid("/commitSha","FULL_GIT_SHA_REQUIRED");
         }
         int limit = pagination.limit(take);
-        String scope = "runs:" + session + ":" + projectId + ":" + mode + ":" + status + ":" + verdict + ":" + sha;
+        String scope = "runs:" + session + ":" + workspace + ":" + projectId + ":" + mode + ":" + status + ":" + verdict + ":" + sha;
         var window = pagination.decode(cursor,scope);
         var query = store.jdbc.sql("""
-                SELECT r.id,r.created_at FROM invariant.runs r
-                WHERE (CAST(:project AS uuid) IS NULL OR r.project_id=:project)
+                SELECT r.id,r.created_at FROM invariant.runs r JOIN invariant.projects p ON p.id=r.project_id
+                WHERE p.workspace_id=:workspace AND (CAST(:project AS uuid) IS NULL OR r.project_id=:project)
                   AND (CAST(:mode AS text) IS NULL OR r.mode::text=:mode)
                   AND (CAST(:status AS text) IS NULL OR r.status::text=:status)
                   AND (CAST(:verdict AS text) IS NULL OR r.verdict::text=:verdict)
                   AND (CAST(:sha AS text) IS NULL OR r.commit_sha=:sha)
                 """ + Pagination.conditions(window,"r"," AND ") + " ORDER BY r.created_at DESC,r.id DESC LIMIT :limit")
-                .param("project",projectId).param("mode",mode).param("status",status).param("verdict",verdict)
+                .param("workspace",workspace).param("project",projectId).param("mode",mode).param("status",status).param("verdict",verdict)
                 .param("sha",sha).param("limit",limit + 1);
         var rows = Pagination.bind(query,window).query((rs,n) -> new Pagination.Position(
                 rs.getObject("created_at",OffsetDateTime.class),uuid(rs,"id"))).list();
@@ -166,7 +176,7 @@ class RunReadService {
         response.put("blockingFindingCount", latest == null ? 0 : store.jdbc.sql("""
                 SELECT count(*) FROM invariant.findings WHERE project_id=:project AND run_id=:run AND severity='BREAKING'
                 """).param("project",project).param("run",latest).query(Long.class).single());
-        response.set("latency",latency(0,0));
+        response.set("latency",latest == null ? latency(0,0) : response.path("latestReplay").path("latency"));
         return response;
     }
 
@@ -326,7 +336,9 @@ class RunReadService {
             view.put("schemaSource","INFERRED");
         }
         view.put("evidenceState", observed != null ? "AVAILABLE" : c.expired() && c.result() != null ? "EXPIRED" : "MISSING");
-        view.set("latency",latency(reference == null ? 0 : 1,observed == null ? 0 : 1));
+        if (!view.has("latency")) {
+            view.set("latency",latency(reference == null ? 0 : 1,observed == null ? 0 : 1));
+        }
         var findings = view.putArray("findings");
         store.jdbc.sql("""
                 SELECT f.*,p.expected,p.actual FROM invariant.findings f LEFT JOIN invariant.finding_payloads p
@@ -381,8 +393,15 @@ class RunReadService {
                 .put("fixtureRevisionId",rs.getString("fixture_revision_id"))
                 .put("comparisonPolicyRevisionId",rs.getString("comparison_policy_revision_id"))
                 .put("redactionPolicyRevisionId",rs.getString("redaction_revision_id")).put("name",rs.getString("name"))
-                .put("mandatory",rs.getBoolean("is_mandatory")).put("diagnosisStatus","DISABLED")
+                .put("mandatory",rs.getBoolean("is_mandatory"))
+                .put("diagnosisStatus",!rs.getBoolean("diagnosis_enabled") || !rs.getString("mode").equals("REPLAY")
+                        ? "DISABLED" : rs.getBoolean("expired") ? "INSUFFICIENT_EVIDENCE"
+                        : java.util.Objects.requireNonNullElse(rs.getString("diagnosis_state"),"NOT_REQUESTED"))
                 .put("state",taskState.equals("SUCCEEDED") || taskState.equals("TERMINAL_ERROR") ? taskState : "PENDING");
+        JsonNode measured = json(rs,"latency_summary");
+        if (measured != null) {
+            result.set("latency",measured);
+        }
         String verdict = rs.getString("case_verdict");
         if (verdict != null) {
             result.put("verdict",verdict);
@@ -395,6 +414,46 @@ class RunReadService {
         return new Case(uuid(rs,"id"),uuid(rs,"project_id"),uuid(rs,"run_id"),uuid(rs,"baseline_id"),
                 uuid(rs,"fixture_revision_id"),uuid(rs,"task_result"),rs.getObject("created_at",OffsetDateTime.class),
                 rs.getString("mode").equals("REPLAY"),rs.getBoolean("expired"),result);
+    }
+
+    private JsonNode latencyCounts(UUID project, UUID run) {
+        return store.jdbc.sql("""
+                SELECT count(*) FILTER (WHERE latency_summary->>'status'='COMPARABLE') AS comparable,
+                       count(latency_summary) AS measured
+                FROM invariant.run_cases WHERE project_id=:project AND run_id=:run
+                """).param("project",project).param("run",run).query((row,n) -> {
+            int comparable = row.getInt("comparable");
+            int measured = row.getInt("measured");
+            return latency(0,0).put("status",comparable > 0 ? "COMPARABLE" : measured > 0 ? "BASIC" : "UNAVAILABLE")
+                    .put("comparableCaseCount",comparable).put("measuredCaseCount",measured);
+        })
+                .single();
+    }
+
+    JsonNode trends(UUID project, UUID fixture) {
+        if (!store.jdbc.sql("SELECT EXISTS(SELECT 1 FROM invariant.projects WHERE id=:id)")
+                .param("id",project).query(Boolean.class).single()) {
+            throw ApiError.notFound();
+        }
+        var response = JSON.createObjectNode();
+        var points = response.putArray("points");
+        store.jdbc.sql("""
+                SELECT c.id,c.test_case_id,c.fixture_revision_id,f.name,c.latency_summary,
+                       r.id AS run_id,r.completed_at,r.baseline_id,r.environment_id
+                FROM invariant.run_cases c JOIN invariant.runs r ON (r.project_id,r.id)=(c.project_id,c.run_id)
+                JOIN invariant.test_case_revisions f ON (f.project_id,f.id)=(c.project_id,c.fixture_revision_id)
+                WHERE c.project_id=:project AND r.mode='REPLAY' AND r.completed_at IS NOT NULL
+                  AND c.latency_summary->>'status'='COMPARABLE'
+                  AND (CAST(:fixture AS uuid) IS NULL OR c.test_case_id=:fixture)
+                ORDER BY r.completed_at DESC,c.id LIMIT 50
+                """).param("project",project).param("fixture",fixture).query((row,n) -> {
+            var point = points.addObject().put("resultId",row.getString("id")).put("name",row.getString("name"))
+                    .put("testCaseId",row.getString("test_case_id")).put("fixtureRevisionId",row.getString("fixture_revision_id"))
+                    .put("runId",row.getString("run_id")).put("completedAt",time(row,"completed_at"))
+                    .put("baselineId",row.getString("baseline_id")).put("environmentId",row.getString("environment_id"));
+            return point.set("latency",json(row,"latency_summary"));
+        }).list();
+        return response;
     }
 
     private static ObjectNode latency(int baseline, int candidate) {

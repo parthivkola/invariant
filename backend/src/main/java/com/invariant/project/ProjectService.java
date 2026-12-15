@@ -19,7 +19,7 @@ import tools.jackson.databind.JsonNode;
 
 @Service
 public class ProjectService {
-    private static final List<String> MANAGED_FIELDS = List.of("settings.latencyGateEnabled", "settings.diagnosisEnabled");
+    private static final List<String> MANAGED_FIELDS = List.of();
     private static final String SELECT = """
             SELECT p.*,
                 (SELECT count(*) FROM invariant.test_cases f WHERE f.project_id = p.id
@@ -33,10 +33,12 @@ public class ProjectService {
 
     private final JdbcClient jdbc;
     private final Pagination pagination;
+    private final WorkspaceLimits workspaceLimits;
 
-    public ProjectService(JdbcClient jdbc, Pagination pagination) {
+    public ProjectService(JdbcClient jdbc, Pagination pagination, WorkspaceLimits workspaceLimits) {
         this.jdbc = jdbc;
         this.pagination = pagination;
+        this.workspaceLimits = workspaceLimits;
     }
 
     public record Settings(int timeoutMs, int concurrency, int responseCapBytes, int retentionDays,
@@ -65,19 +67,19 @@ public class ProjectService {
                 .query(UUID.class).optional().orElseThrow(ApiError::notFound);
     }
 
-    public Pagination.Page<View> list(String limitText, String cursor, String session) {
+    public Pagination.Page<View> list(String limitText, String cursor, String session, UUID workspace) {
         int limit = pagination.limit(limitText);
-        String scope = "projects:" + session;
+        String scope = "projects:" + session + ":" + workspace;
         var window = pagination.decode(cursor, scope);
-        var query = jdbc.sql(SELECT + Pagination.conditions(window, "p", " WHERE ") + """
+        var query = jdbc.sql(SELECT + " WHERE p.workspace_id=:workspace" + Pagination.conditions(window, "p", " AND ") + """
                  ORDER BY p.created_at DESC, p.id DESC LIMIT :limit
-                """).param("limit", limit + 1);
+                """).param("limit", limit + 1).param("workspace", workspace);
         List<View> rows = Pagination.bind(query, window).query(ProjectService::row).list().stream().map(Project::view).toList();
         return pagination.page(rows, limit, window, scope, view -> new Pagination.Position(view.createdAt(), view.id()));
     }
 
     @Transactional
-    public Project create(JsonNode input) {
+    public Project create(JsonNode input, UUID workspace) {
         ApiInput.object(input, "", "name", "description", "settings");
         UUID id = UUID.randomUUID();
         UUID policyId = UUID.randomUUID();
@@ -86,13 +88,14 @@ public class ProjectService {
         Settings settings = settings(id, input.path("settings"),
                 new Settings(5000, 5, 1048576, 30, false, false, false, policyId), true);
 
+        workspaceLimits.requireProjectCapacity(workspace);
         // V1 defers the policy foreign key so the project and revision can be inserted together.
         bind(jdbc.sql("""
                 INSERT INTO invariant.projects
-                (id, name, description, timeout_ms, concurrency, response_cap_bytes, retention_days,
-                    mutations_enabled, redaction_revision_id)
-                VALUES (:id, :name, :description, :timeout, :concurrency, :cap, :retention, :mutations, :policy)
-                """), id, name, description, settings).update();
+                (id, workspace_id, name, description, timeout_ms, concurrency, response_cap_bytes, retention_days,
+                    mutations_enabled, latency_gate_enabled, diagnosis_enabled, redaction_revision_id)
+                VALUES (:id, :workspace, :name, :description, :timeout, :concurrency, :cap, :retention, :mutations, :latencyGate, :diagnosis, :policy)
+                """).param("workspace", workspace), id, name, description, settings).update();
         jdbc.sql("""
                 INSERT INTO invariant.redaction_policy_revisions (project_id, id, revision_no, format_version, rules)
                 VALUES (:project, :id, 1, 1, '{}'::jsonb)
@@ -115,6 +118,7 @@ public class ProjectService {
                 UPDATE invariant.projects SET name = :name, description = :description,
                     timeout_ms = :timeout, concurrency = :concurrency, response_cap_bytes = :cap,
                     retention_days = :retention, mutations_enabled = :mutations,
+                    latency_gate_enabled = :latencyGate, diagnosis_enabled = :diagnosis,
                     redaction_revision_id = :policy, row_version = row_version + 1
                 WHERE id = :id
                 """), id, name, description, settings).update();
@@ -127,8 +131,6 @@ public class ProjectService {
         }
         ApiInput.object(node, "/settings", "timeoutMs", "concurrency", "responseCapBytes", "retentionDays",
                 "mutationsEnabled", "latencyGateEnabled", "diagnosisEnabled", "redactionPolicyRevisionId");
-        checkManaged(node, "latencyGateEnabled", previous.latencyGateEnabled());
-        checkManaged(node, "diagnosisEnabled", previous.diagnosisEnabled());
         UUID policy = previous.redactionPolicyRevisionId();
         if (node.has("redactionPolicyRevisionId")) {
             String path = "/settings/redactionPolicyRevisionId";
@@ -147,16 +149,13 @@ public class ProjectService {
                 number(node, "concurrency", previous.concurrency(), 10),
                 number(node, "responseCapBytes", previous.responseCapBytes(), 1048576),
                 number(node, "retentionDays", previous.retentionDays(), Integer.MAX_VALUE),
-                node.has("mutationsEnabled")
-                        ? ApiInput.flag(node.path("mutationsEnabled"), "/settings/mutationsEnabled") : previous.mutationsEnabled(),
-                previous.latencyGateEnabled(), previous.diagnosisEnabled(), policy);
+                flag(node, "mutationsEnabled", previous.mutationsEnabled()),
+                flag(node, "latencyGateEnabled", previous.latencyGateEnabled()),
+                flag(node, "diagnosisEnabled", previous.diagnosisEnabled()), policy);
     }
 
-    private static void checkManaged(JsonNode node, String field, boolean current) {
-        String path = "/settings/" + field;
-        if (node.has(field) && ApiInput.flag(node.path(field), path) != current) {
-            throw ApiError.invalid(path, "MANAGED_FIELD");
-        }
+    private static boolean flag(JsonNode node, String field, boolean fallback) {
+        return node.has(field) ? ApiInput.flag(node.path(field), "/settings/" + field) : fallback;
     }
 
     private static int number(JsonNode node, String field, int fallback, int max) {
@@ -168,7 +167,8 @@ public class ProjectService {
         return sql.param("id", id).param("name", name).param("description", description)
                 .param("timeout", settings.timeoutMs()).param("concurrency", settings.concurrency())
                 .param("cap", settings.responseCapBytes()).param("retention", settings.retentionDays())
-                .param("mutations", settings.mutationsEnabled()).param("policy", settings.redactionPolicyRevisionId());
+                .param("mutations", settings.mutationsEnabled()).param("latencyGate", settings.latencyGateEnabled())
+                .param("diagnosis", settings.diagnosisEnabled()).param("policy", settings.redactionPolicyRevisionId());
     }
 
     private static Project row(ResultSet row, int index) throws SQLException {

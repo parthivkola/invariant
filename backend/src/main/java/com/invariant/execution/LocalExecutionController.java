@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.databind.JsonNode;
 
 @RestController
-@Profile("local-workspace")
+@Profile("local-workspace & !hosted")
 @ConditionalOnProperty(name="invariant.dispatch.enabled", havingValue="false", matchIfMissing=true)
 @RequestMapping("/api/v1/local-execution/runs/{runId}")
 class LocalExecutionController {

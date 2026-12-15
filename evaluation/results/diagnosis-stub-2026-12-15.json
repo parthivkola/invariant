@@ -1,0 +1,327 @@
+{
+  "provider": "protocol stub",
+  "scenarios": [
+    {
+      "expected": "CONTROLLED_DELAY",
+      "inferred": "CONTROLLED_DELAY",
+      "status": "COMPLETED",
+      "metadata": {
+        "model": "openai/gpt-oss-20b",
+        "elapsedMs": 34,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "promptVersion": 1
+      },
+      "citations": 1,
+      "valid_citations": 1,
+      "supporting_citations": 1
+    },
+    {
+      "expected": "MEDIA_TYPE_CHANGED",
+      "inferred": "MEDIA_TYPE_CHANGED",
+      "status": "COMPLETED",
+      "metadata": {
+        "model": "openai/gpt-oss-20b",
+        "elapsedMs": 13,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "promptVersion": 1
+      },
+      "citations": 1,
+      "valid_citations": 1,
+      "supporting_citations": 1
+    },
+    {
+      "expected": "SERIALIZATION_CHANGED",
+      "inferred": "SERIALIZATION_CHANGED",
+      "status": "COMPLETED",
+      "metadata": {
+        "model": "openai/gpt-oss-20b",
+        "elapsedMs": 6,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "promptVersion": 1
+      },
+      "citations": 1,
+      "valid_citations": 1,
+      "supporting_citations": 1
+    },
+    {
+      "expected": "ROUTE_CHANGED",
+      "inferred": "ROUTE_CHANGED",
+      "status": "COMPLETED",
+      "metadata": {
+        "model": "openai/gpt-oss-20b",
+        "elapsedMs": 20,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "promptVersion": 1
+      },
+      "citations": 1,
+      "valid_citations": 1,
+      "supporting_citations": 1
+    },
+    {
+      "expected": null,
+      "inferred": null,
+      "status": "INSUFFICIENT_EVIDENCE",
+      "metadata": null,
+      "citations": 0,
+      "valid_citations": 0,
+      "supporting_citations": 0
+    },
+    {
+      "expected": "AUTH_CONFIGURATION_CHANGED",
+      "inferred": "AUTH_CONFIGURATION_CHANGED",
+      "status": "COMPLETED",
+      "metadata": {
+        "model": "openai/gpt-oss-20b",
+        "elapsedMs": 31,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "promptVersion": 1
+      },
+      "citations": 1,
+      "valid_citations": 1,
+      "supporting_citations": 1
+    },
+    {
+      "expected": "DEPENDENCY_ERROR",
+      "inferred": "DEPENDENCY_ERROR",
+      "status": "COMPLETED",
+      "metadata": {
+        "model": "openai/gpt-oss-20b",
+        "elapsedMs": 13,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "promptVersion": 1
+      },
+      "citations": 1,
+      "valid_citations": 1,
+      "supporting_citations": 1
+    },
+    {
+      "expected": "TYPE_CHANGED",
+      "inferred": "TYPE_CHANGED",
+      "status": "COMPLETED",
+      "metadata": {
+        "model": "openai/gpt-oss-20b",
+        "elapsedMs": 15,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "promptVersion": 1
+      },
+      "citations": 1,
+      "valid_citations": 1,
+      "supporting_citations": 1
+    },
+    {
+      "expected": "FIELD_REMOVED",
+      "inferred": "FIELD_REMOVED",
+      "status": "COMPLETED",
+      "metadata": {
+        "model": "openai/gpt-oss-20b",
+        "elapsedMs": 3,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "promptVersion": 1
+      },
+      "citations": 1,
+      "valid_citations": 1,
+      "supporting_citations": 1
+    },
+    {
+      "expected": "ROUTE_CHANGED",
+      "inferred": "ROUTE_CHANGED",
+      "status": "COMPLETED",
+      "metadata": {
+        "model": "openai/gpt-oss-20b",
+        "elapsedMs": 15,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "promptVersion": 1
+      },
+      "citations": 1,
+      "valid_citations": 1,
+      "supporting_citations": 1
+    },
+    {
+      "expected": "VALUE_MAPPING_CHANGED",
+      "inferred": "VALUE_MAPPING_CHANGED",
+      "status": "COMPLETED",
+      "metadata": {
+        "model": "openai/gpt-oss-20b",
+        "elapsedMs": 15,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "promptVersion": 1
+      },
+      "citations": 1,
+      "valid_citations": 1,
+      "supporting_citations": 1
+    },
+    {
+      "expected": "CONTROLLED_DELAY",
+      "inferred": "CONTROLLED_DELAY",
+      "status": "COMPLETED",
+      "metadata": {
+        "model": "openai/gpt-oss-20b",
+        "elapsedMs": 21,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "promptVersion": 1
+      },
+      "citations": 1,
+      "valid_citations": 1,
+      "supporting_citations": 1
+    },
+    {
+      "expected": "HANDLER_EXCEPTION",
+      "inferred": "HANDLER_EXCEPTION",
+      "status": "COMPLETED",
+      "metadata": {
+        "model": "openai/gpt-oss-20b",
+        "elapsedMs": 43,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "promptVersion": 1
+      },
+      "citations": 1,
+      "valid_citations": 1,
+      "supporting_citations": 1
+    },
+    {
+      "expected": "SERIALIZATION_CHANGED",
+      "inferred": "SERIALIZATION_CHANGED",
+      "status": "COMPLETED",
+      "metadata": {
+        "model": "openai/gpt-oss-20b",
+        "elapsedMs": 13,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "promptVersion": 1
+      },
+      "citations": 1,
+      "valid_citations": 1,
+      "supporting_citations": 1
+    },
+    {
+      "expected": null,
+      "inferred": null,
+      "status": "INSUFFICIENT_EVIDENCE",
+      "metadata": null,
+      "citations": 0,
+      "valid_citations": 0,
+      "supporting_citations": 0
+    },
+    {
+      "expected": "TYPE_CHANGED",
+      "inferred": "TYPE_CHANGED",
+      "status": "COMPLETED",
+      "metadata": {
+        "model": "openai/gpt-oss-20b",
+        "elapsedMs": 2,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "promptVersion": 1
+      },
+      "citations": 1,
+      "valid_citations": 1,
+      "supporting_citations": 1
+    },
+    {
+      "expected": "VALUE_MAPPING_CHANGED",
+      "inferred": "VALUE_MAPPING_CHANGED",
+      "status": "COMPLETED",
+      "metadata": {
+        "model": "openai/gpt-oss-20b",
+        "elapsedMs": 3,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "promptVersion": 1
+      },
+      "citations": 1,
+      "valid_citations": 1,
+      "supporting_citations": 1
+    },
+    {
+      "expected": "MEDIA_TYPE_CHANGED",
+      "inferred": "MEDIA_TYPE_CHANGED",
+      "status": "COMPLETED",
+      "metadata": {
+        "model": "openai/gpt-oss-20b",
+        "elapsedMs": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "promptVersion": 1
+      },
+      "citations": 1,
+      "valid_citations": 1,
+      "supporting_citations": 1
+    },
+    {
+      "expected": "DEPENDENCY_ERROR",
+      "inferred": "DEPENDENCY_ERROR",
+      "status": "COMPLETED",
+      "metadata": {
+        "model": "openai/gpt-oss-20b",
+        "elapsedMs": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "promptVersion": 1
+      },
+      "citations": 1,
+      "valid_citations": 1,
+      "supporting_citations": 1
+    },
+    {
+      "expected": "AUTH_CONFIGURATION_CHANGED",
+      "inferred": "AUTH_CONFIGURATION_CHANGED",
+      "status": "COMPLETED",
+      "metadata": {
+        "model": "openai/gpt-oss-20b",
+        "elapsedMs": 1,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "promptVersion": 1
+      },
+      "citations": 1,
+      "valid_citations": 1,
+      "supporting_citations": 1
+    },
+    {
+      "expected": "HANDLER_EXCEPTION",
+      "inferred": "HANDLER_EXCEPTION",
+      "status": "COMPLETED",
+      "metadata": {
+        "model": "openai/gpt-oss-20b",
+        "elapsedMs": 14,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "promptVersion": 1
+      },
+      "citations": 1,
+      "valid_citations": 1,
+      "supporting_citations": 1
+    },
+    {
+      "expected": "FIELD_REMOVED",
+      "inferred": "FIELD_REMOVED",
+      "status": "COMPLETED",
+      "metadata": {
+        "model": "openai/gpt-oss-20b",
+        "elapsedMs": 13,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "promptVersion": 1
+      },
+      "citations": 1,
+      "valid_citations": 1,
+      "supporting_citations": 1
+    }
+  ],
+  "top1": 1.0,
+  "evidence_validity": 1.0,
+  "unsupported_claims": 0,
+  "evidence_free_abstentions": 2
+}

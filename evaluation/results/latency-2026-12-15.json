@@ -1,0 +1,18 @@
+{
+  "advisory_latency": {
+    "status": "COMPARABLE",
+    "deltaMs": 165.5,
+    "exploratory": true,
+    "deltaPercent": 84.87179487179488,
+    "baselineP95Ms": 201,
+    "candidateP95Ms": 397,
+    "baselineMedianMs": 195.0,
+    "candidateMedianMs": 360.5,
+    "baselineSampleCount": 10,
+    "candidateSampleCount": 10
+  },
+  "gated_regression": "FAIL",
+  "incomplete_gated_latency": "INCONCLUSIVE",
+  "required_field": "/active",
+  "provider_stub": true
+}

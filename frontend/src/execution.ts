@@ -35,6 +35,17 @@ export type Baseline = {
   approvedBy: string | null;
   rationale: string | null;
 };
+export type Latency = {
+  status: string;
+  baselineSampleCount: number;
+  candidateSampleCount: number;
+  baselineMedianMs?: number;
+  candidateMedianMs?: number;
+  baselineP95Ms?: number;
+  candidateP95Ms?: number;
+  deltaPercent?: number;
+  comparableCaseCount?: number;
+};
 export type Run = {
   id: string;
   mode: 'CAPTURE' | 'REPLAY';
@@ -49,7 +60,8 @@ export type Run = {
   commitSha: string;
   testbed: Testbed;
   reasonCode: string | null;
-  latency: { status: string; candidateSampleCount: number };
+  latency: Latency;
+  measureLatency?: boolean;
   progress: {
     cases: { total: number; completed: number; successful: number; errored: number };
     tasks: { total: number; pending: number; running: number; succeeded: number; retryWait: number; terminalError: number };
@@ -90,6 +102,8 @@ export type Result = {
   observedTestbed?: Testbed;
   baselineTestbed?: Testbed;
   findings: Finding[];
+  latency?: Latency;
+  diagnosisStatus?: string;
   attempts: { taskId: string; sampleIndex: number; attemptNumber: number; state?: string; source: string; agentId?: string;
     leaseVersion?: number; correlationId: string; startedAt: string; durationMs?: number; completedAt?: string;
     reasonCode?: string; requestState?: string }[];

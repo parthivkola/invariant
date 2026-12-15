@@ -3,8 +3,10 @@ package com.invariant.execution;
 import java.io.IOException;
 import java.net.URI;
 import java.security.Principal;
+import java.util.UUID;
 
 import com.invariant.api.ApiInput;
+import com.invariant.security.HostedWorkspace;
 import com.invariant.api.Pagination;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -28,13 +30,53 @@ class ExecutionController {
     private final ReviewService reviews;
     private final AgentReadService agentRead;
     private final CiTokens ci;
+    private final DiagnosticEvidence evidence;
+    private final DiagnosisService diagnosis;
 
-    ExecutionController(BaselineService baselines, RunReadService runs, ReviewService reviews, AgentReadService agentRead, CiTokens ci) {
+    ExecutionController(BaselineService baselines, RunReadService runs, ReviewService reviews, AgentReadService agentRead,
+                        CiTokens ci, DiagnosticEvidence evidence, DiagnosisService diagnosis) {
         this.baselines = baselines;
         this.runs = runs;
         this.reviews = reviews;
         this.agentRead = agentRead;
         this.ci = ci;
+        this.evidence = evidence;
+        this.diagnosis = diagnosis;
+    }
+
+    @PostMapping(value="/projects/{projectId}/run-evidence", consumes="application/json")
+    ResponseEntity<JsonNode> uploadEvidence(@PathVariable String projectId,
+            @RequestHeader(value="Idempotency-Key",required=false) String key, HttpServletRequest request,
+            Principal member) throws IOException {
+        UUID project = ApiInput.id(projectId);
+        var actor = ci.authorize(request,"runs:submit");
+        if (actor != null && !actor.project().equals(project)) {
+            throw ApiError.notFound();
+        }
+        return ResponseEntity.status(201).body(evidence.upload(project,
+                actor == null ? member.getName() : actor.id().toString(), actor == null ? "MEMBER" : "CI",
+                key, ApiInput.body(request,1024)));
+    }
+
+    @GetMapping("/results/{resultId}/diagnosis")
+    JsonNode diagnosis(@PathVariable String resultId) {
+        return diagnosis.read(ApiInput.id(resultId));
+    }
+
+    @PostMapping("/results/{resultId}/diagnosis")
+    ResponseEntity<JsonNode> diagnose(@PathVariable String resultId, Principal member,
+            @RequestHeader(value="Idempotency-Key",required=false) String key) {
+        return ResponseEntity.accepted().body(diagnosis.request(ApiInput.id(resultId),member.getName(),key));
+    }
+
+    @GetMapping("/results/{resultId}/evidence/{evidenceId}")
+    JsonNode evidence(@PathVariable String resultId, @PathVariable String evidenceId) {
+        return evidence.read(ApiInput.id(resultId),ApiInput.id(evidenceId));
+    }
+
+    @GetMapping("/projects/{projectId}/trends")
+    JsonNode trends(@PathVariable String projectId, @RequestParam(required=false) String fixtureId) {
+        return runs.trends(ApiInput.id(projectId),fixtureId == null ? null : ApiInput.id(fixtureId));
     }
 
     @GetMapping("/projects/{projectId}/agents")
@@ -104,7 +146,9 @@ class ExecutionController {
         var actor = ci.authorize(request,"runs:submit");
         var baseline = baselines.read(ExecutionStore.inputId(input,"baselineRevisionId"));
         var project = ApiInput.id(baseline.body().path("projectId").asString());
-        if (actor != null && !project.equals(actor.project())) {
+        if (actor == null) {
+            baselines.requireWorkspace(project, HostedWorkspace.projectWorkspace(request));
+        } else if (!project.equals(actor.project())) {
             throw ApiError.notFound();
         }
         return accepted(baselines.schedule(project,actor == null ? member.getName() : null,
@@ -115,8 +159,9 @@ class ExecutionController {
     Pagination.Page<JsonNode> runList(@RequestParam(required=false) String projectId,
             @RequestParam(required=false) String mode, @RequestParam(required=false) String status,
             @RequestParam(required=false) String verdict, @RequestParam(required=false) String commitSha,
-            @RequestParam(required=false) String limit, @RequestParam(required=false) String cursor, HttpSession session) {
-        return runs.list(projectId,mode,status,verdict,commitSha,limit,cursor,session.getId());
+            @RequestParam(required=false) String limit, @RequestParam(required=false) String cursor, HttpSession session, HttpServletRequest request) {
+        return runs.list(projectId,mode,status,verdict,commitSha,limit,cursor,session.getId(),
+                HostedWorkspace.projectWorkspace(request));
     }
 
     @GetMapping("/projects/{id}/overview")

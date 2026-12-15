@@ -32,7 +32,7 @@ import org.apache.hc.core5.util.Timeout;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
-/** Executes a single functional claim using an operator-provided local target mapping. */
+/** Executes a single claimed request using an operator-provided local target mapping. */
 final class LocalExecutor {
     private static final Duration LEASE_MARGIN = Duration.ofMillis(250);
     private final Clock clock = Clock.systemUTC();
@@ -51,8 +51,10 @@ final class LocalExecutor {
                 throw new AgentFailure(LOCAL_MAPPING_MISSING);
             }
             var testbed = LocalTask.testbed(mapping.path("testbed"));
-            // This local command occupies one slot. The claim's concurrency field is an upper bound.
-            testbed.put("concurrency", 1);
+            // Each worker occupies one slot. A supervised pool declares its testbed width in the mapping.
+            if (!testbed.has("concurrency")) {
+                testbed.put("concurrency", 1);
+            }
             boolean equivalent = LocalTask.equivalent(testbed, task.testbed());
             boolean mutation = switch (task.request().method()) {
                 case GET, HEAD, OPTIONS -> false;

@@ -73,7 +73,7 @@ class DispatchWorker {
         return scheduler;
     }
 
-    @Scheduled(fixedDelay = 1000, scheduler = "dispatchScheduler")
+    @Scheduled(fixedDelay = 250, scheduler = "dispatchScheduler")
     public void publish() {
         try {
             if (!topicReady) {
@@ -101,7 +101,7 @@ class DispatchWorker {
                         WHERE published_at IS NULL AND kind IN ('TASK_DISPATCH','TASK_TERMINAL_ERROR')
                           AND next_publish_at <= clock_timestamp()
                           AND (publisher_claim_expires_at IS NULL OR publisher_claim_expires_at <= clock_timestamp())
-                        ORDER BY next_publish_at,id LIMIT 8 FOR UPDATE SKIP LOCKED
+                        ORDER BY next_publish_at,id LIMIT 32 FOR UPDATE SKIP LOCKED
                     )
                     UPDATE invariant.outbox_events o SET publisher_claim_id=:claim,
                         publisher_claim_expires_at=clock_timestamp()+interval '60 seconds',
@@ -129,6 +129,16 @@ class DispatchWorker {
                             next_publish_at=clock_timestamp()+make_interval(secs=>LEAST(30,publish_attempt_count))
                         WHERE id=:id AND publisher_claim_id=:claim AND published_at IS NULL
                         """).param("sent",sent).param("id",id).param("claim",claim).update();
+                if (!sent) {
+                    // Release the unattempted rows instead of serially timing out on an unavailable broker.
+                    store.jdbc.sql("""
+                            UPDATE invariant.outbox_events SET publisher_claim_id=NULL,publisher_claim_expires_at=NULL,
+                                publish_attempt_count=publish_attempt_count-1,
+                                next_publish_at=clock_timestamp()+interval '1 second'
+                            WHERE publisher_claim_id=:claim AND published_at IS NULL
+                            """).param("claim",claim).update();
+                    break;
+                }
             }
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();

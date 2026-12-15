@@ -1,6 +1,6 @@
 # Invariant state transitions
 
-The transitions below describe the lifecycle contract across milestones. The current functional scheduler creates one task per case and never enables the latency gate. Read-time expiry is implemented. Physical evidence purge, hosted CI execution and advisory diagnosis remain planned. See the [execution flow](../study/architecture.md#dispatch-retries-and-the-canonical-verdict) and [audit](../implementation-status.md).
+The transitions below describe the lifecycle contract across milestones. The functional scheduler creates one functional task per case. Opt-in latency adds a warm-up and ten measured tasks for read-only cases. Read-time expiry, hosted P0 CI execution and local advisory diagnosis are implemented. Physical evidence purge remains planned. See the [system guide](../system-guide.md#2-architecture-at-a-glance) and [audit](../implementation-status.md).
 
 Draft for implementation review. PostgreSQL owns lifecycle state and the canonical verdict. A state change applies only after its transaction commits. Use the API's existing status names and fields. [REST contract](../api/rest-contract.md) · [Agent protocol](../api/agent-contract.md) · [PostgreSQL schema](../database/README.md)
 
@@ -33,7 +33,7 @@ Compute the replay verdict from committed state in the following order after all
 | 3 | Required reference, comparison or equivalent-testbed evidence is insufficient | `INCONCLUSIVE` |
 | 4 | All mandatory comparisons completed with sufficient comparable evidence | `PASS` |
 
-For example, a verified breaking status change and an unrelated mandatory timeout produce lifecycle `ERROR` and verdict `FAIL`. A retained response with missing required body evidence may produce lifecycle `COMPLETED` and verdict `INCONCLUSIVE`. CI releases only on terminal `PASS`. Its own polling timeout blocks release and leaves the server to finalize at its deadline. P1 diagnosis remains advisory. P1 latency findings and missing comparable timing affect the verdict only when the latency gate is enabled. Confirm how P1 task plans distinguish advisory measurement failures from failures of mandatory HTTP work before enabling repeated measurements.
+For example, a verified breaking status change and an unrelated mandatory timeout produce lifecycle `ERROR` and verdict `FAIL`. A retained response with missing required body evidence may produce lifecycle `COMPLETED` and verdict `INCONCLUSIVE`. CI releases only on terminal `PASS`. Its own polling timeout blocks release and leaves the server to finalize at its deadline. P1 diagnosis remains advisory. P1 latency findings and missing comparable timing affect the verdict only when the latency gate is enabled. The canonical execution error rules use the functional task. The pinned latency gate can fail a read-only case on a measured regression or make it inconclusive when comparison conditions are missing.
 
 Each case starts `PENDING` in the public case view, including while its tasks are running or waiting to retry. Once every planned task settles, it becomes `TERMINAL_ERROR` if any task ended in terminal error, or `SUCCEEDED` if all recorded observations. Count that case once in completed progress. A case may have a breaking comparison while its execution state is `SUCCEEDED`. Publish a replay case verdict once its work settles, using the same precedence within the case. Task counts include logical tasks only. Attempt counts and reasons are displayed separately.
 
@@ -85,14 +85,14 @@ For result uploads, recheck the current credential and scope first. Validate the
 
 | From | Event | To |
 | --- | --- | --- |
-| No request, or a prior terminal request | Authorized request for a failed case while diagnosis is enabled | `QUEUED` as a new diagnosis row. Save its outbox event atomically. |
+| No request, or a prior terminal request | Authorized request for a failed case while diagnosis is enabled | `QUEUED` as a new diagnosis row. The PostgreSQL diagnosis row is the durable queue item. |
 | `QUEUED` | Worker obtains that request and still has authorization and policy enablement | `RUNNING` |
 | `QUEUED` or `RUNNING` | Policy disallows analysis before work can finish, worker deadline expires, or the processing path fails | `ERROR`, with a safe reason. The UI shows `DISABLED` when disablement applies. |
 | `RUNNING` | Eligible bounded evidence is insufficient for a supported hypothesis | `INSUFFICIENT_EVIDENCE` |
 | `RUNNING` | Validated structured output with same-case evidence citations commits | `COMPLETED` |
 | `RUNNING` | Provider fails or output is invalid | `ERROR` |
 
-Use one active diagnosis request per case. Deduplicate by request ID, guard the terminal write against the current row state, and bound how long a queued or running diagnosis can remain active. A fresh retry creates a new request and preserves the prior history. The P1 worker deadline and recovery details remain implementation review items.
+Use one active diagnosis request per case. Deduplicate by request ID, guard the terminal write against the current row state, and bound how long a queued or running diagnosis can remain active. A fresh retry creates a new request and preserves the prior history. The scheduler leases queued rows independently of Kafka. Requests expire after two minutes in queue or 20 seconds once started. After an uncertain provider send, a member can submit a fresh request with a new key.
 
 ## Acceptance checks
 

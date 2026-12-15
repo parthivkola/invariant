@@ -42,13 +42,23 @@ record LocalTask(FixtureRequest request, ComparisonPolicy policy, Schema schema,
         if (number(claim, "fixtureFormatVersion", 1, Integer.MAX_VALUE) != Fixture.FORMAT_VERSION
                 || number(claim, "redactionPolicyFormatVersion", 1, Integer.MAX_VALUE) != 1
                 || !text(claim, "comparisonEngineVersion").equals(DeterministicComparator.VERSION)
-                || !text(claim, "samplePhase").equals("FUNCTIONAL")
-                || number(claim, "sampleIndex", 0, Integer.MAX_VALUE) != 0) {
+) {
             throw new AgentFailure(PINNED_FORMAT_UNSUPPORTED);
         }
 
         JsonNode fixture = object(claim, "fixtureRevision");
         FixtureRequest request = request(object(fixture, "request"));
+        int index = number(claim, "sampleIndex", 0, Integer.MAX_VALUE);
+        String phase = text(claim, "samplePhase");
+        boolean knownPhase = switch (phase) {
+            case "FUNCTIONAL" -> index == 0;
+            case "WARM_UP" -> index == 1;
+            case "MEASURED" -> index >= 2;
+            default -> false;
+        };
+        if (!knownPhase || (!phase.equals("FUNCTIONAL") && !Set.of("GET","HEAD","OPTIONS").contains(request.method().name()))) {
+            throw new AgentFailure(PINNED_FORMAT_UNSUPPORTED);
+        }
         ComparisonPolicy policy = policy(fixture.path("policy"));
         JsonNode environment = object(claim, "environment");
         JsonNode redaction = object(claim, "redactionPolicy");

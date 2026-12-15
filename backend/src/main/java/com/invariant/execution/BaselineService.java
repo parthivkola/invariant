@@ -10,10 +10,12 @@ import java.util.UUID;
 
 import com.invariant.api.ApiError;
 import com.invariant.api.ApiInput;
+import com.invariant.security.WorkspaceBoundary;
 import com.invariant.api.EntityTag;
 import com.invariant.api.Pagination;
 import com.invariant.comparison.DeterministicComparator;
 import com.invariant.project.ProjectService;
+import com.invariant.project.WorkspaceLimits;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
@@ -34,20 +36,29 @@ class BaselineService {
                     JOIN invariant.execution_tasks t ON (t.project_id,t.run_case_id)=(c.project_id,c.id)
                     LEFT JOIN invariant.task_results tr ON (tr.project_id,tr.task_id)=(t.project_id,t.id)
                     LEFT JOIN invariant.task_observations o ON (o.project_id,o.task_result_id)=(tr.project_id,tr.id)
-                    WHERE (c.project_id,c.run_id)=(r.project_id,r.id) AND f.is_mandatory
+                    WHERE (c.project_id,c.run_id)=(r.project_id,r.id) AND f.is_mandatory AND t.sample_phase='FUNCTIONAL'
                       AND (t.state <> 'SUCCEEDED' OR tr.evidence_complete IS DISTINCT FROM true OR o.task_result_id IS NULL)
                 ))) AS complete
             FROM invariant.baseline_revisions b JOIN invariant.runs r
               ON (r.project_id,r.baseline_id)=(b.project_id,b.id) AND r.mode='CAPTURE'
             """;
+    void requireWorkspace(UUID project, UUID workspace) {
+        WorkspaceBoundary.requireProject(store.jdbc, workspace, project);
+    }
+
     private final ExecutionStore store;
     private final ProjectService projects;
     private final Pagination pagination;
+    private final DiagnosticEvidence evidence;
+    private final WorkspaceLimits workspaceLimits;
 
-    BaselineService(ExecutionStore store, ProjectService projects, Pagination pagination) {
+    BaselineService(ExecutionStore store, ProjectService projects, Pagination pagination, DiagnosticEvidence evidence,
+                    WorkspaceLimits workspaceLimits) {
         this.store = store;
         this.projects = projects;
         this.pagination = pagination;
+        this.evidence = evidence;
+        this.workspaceLimits = workspaceLimits;
     }
 
     record Baseline(UUID id, OffsetDateTime created, ObjectNode body, String etag) {}
@@ -79,12 +90,9 @@ class BaselineService {
         String principal = ci == null ? member : ci.toString();
         String targetField = replay ? "candidateEnvironmentId" : "environmentId";
         if (replay) {
-            ApiInput.object(input, "", targetField, "baselineRevisionId", "commitSha", "testbed", "evidenceRefs");
-            if (input.has("evidenceRefs") && (!input.path("evidenceRefs").isArray() || !input.path("evidenceRefs").isEmpty())) {
-                throw ApiError.invalid("/evidenceRefs", "P1_EVIDENCE_UNAVAILABLE");
-            }
+            ApiInput.object(input, "", targetField, "baselineRevisionId", "commitSha", "testbed", "evidenceRefs", "measureLatency");
         } else {
-            ApiInput.object(input, "", targetField, "commitSha", "testbed");
+            ApiInput.object(input, "", targetField, "commitSha", "testbed", "measureLatency");
         }
         UUID environment = inputId(input, targetField);
         UUID baseline = replay ? inputId(input, "baselineRevisionId") : UUID.randomUUID();
@@ -95,6 +103,16 @@ class BaselineService {
         ObjectNode conditions = testbed(input.path("testbed"));
         ObjectNode request = JSON.createObjectNode().put(targetField, environment.toString()).put("commitSha", commit);
         request.set("testbed", conditions);
+        boolean measurement = input.has("measureLatency")
+                && ApiInput.flag(input.path("measureLatency"), "/measureLatency");
+        // Preserve receipts issued before measurement was introduced.
+        if (measurement) {
+            request.put("measureLatency", true);
+        }
+        var refs = DiagnosticEvidence.refs(input.path("evidenceRefs"));
+        if (!refs.isEmpty()) {
+            request.set("evidenceRefs",JSON.valueToTree(refs));
+        }
         if (replay) {
             request.put("baselineRevisionId", baseline.toString());
         }
@@ -104,6 +122,7 @@ class BaselineService {
         if (receipt != null) {
             return receipt.body();
         }
+        boolean limitedWorkspace = workspaceLimits.requireRunCapacity(project);
         var settings = projects.read(project).view().settings();
         Environment target = environment(project, environment, replay);
         int concurrency = Math.min(settings.concurrency(), target.concurrency());
@@ -146,16 +165,18 @@ class BaselineService {
                     response_cap_bytes,retention_days,mutations_enabled,latency_gate_enabled,deadline_at)
                 VALUES (:project,:run,:baseline,CAST(:mode AS invariant.execution_mode),:environment,:version,
                    :policy,:engine,:member,:ci,:commit,CAST(:testbed AS jsonb),:timeout,:concurrency,:cap,:retention,
-                   :mutations,false,now()+interval '15 minutes')
+                   :mutations,:gate,now()+interval '15 minutes')
                 """).param("project", project).param("run", run).param("baseline", baseline)
                 .param("mode", replay ? "REPLAY" : "CAPTURE").param("environment", environment)
                 .param("version", target.version()).param("policy", policy).param("engine", engine)
                 .param("member", member).param("ci",ci).param("commit", commit).param("testbed", JSON.writeValueAsString(conditions))
                 .param("timeout", Math.min(settings.timeoutMs(), target.timeout())).param("concurrency", concurrency)
                 .param("cap", settings.responseCapBytes()).param("retention", settings.retentionDays())
-                .param("mutations", settings.mutationsEnabled()).update();
+                .param("mutations", settings.mutationsEnabled()).param("gate", settings.latencyGateEnabled()).update();
 
-        pinCases(project, run, capture, policy, settings.mutationsEnabled(), conditions);
+        pinCases(project, run, capture, policy, settings.mutationsEnabled(), conditions,
+                measurement || settings.latencyGateEnabled(), limitedWorkspace);
+        evidence.attach(project, run, commit, principal, kind, refs);
         ObjectNode response = JSON.createObjectNode().put("runId", run.toString());
         if (!replay) {
             response.put("baselineId", baseline.toString());
@@ -164,7 +185,8 @@ class BaselineService {
         return response;
     }
 
-    private void pinCases(UUID project, UUID run, UUID capture, UUID policy, boolean mutations, JsonNode conditions) {
+    private void pinCases(UUID project, UUID run, UUID capture, UUID policy, boolean mutations, JsonNode conditions,
+                          boolean measurement, boolean limitedWorkspace) {
         // Captures select from current configuration under the project lock. Replays use the frozen manifest.
         if (capture == null) {
             store.jdbc.sql("""
@@ -191,12 +213,15 @@ class BaselineService {
                     """).param("run", run).param("project", project).param("capture", capture).update();
         }
         var suite = store.jdbc.sql("""
-                SELECT count(*) FILTER (WHERE f.is_mandatory), bool_or(f.method NOT IN ('GET','HEAD','OPTIONS'))
+                SELECT count(*) FILTER (WHERE f.is_mandatory), bool_or(f.method NOT IN ('GET','HEAD','OPTIONS')), count(*)
                 FROM invariant.run_cases c JOIN invariant.test_case_revisions f
                   ON (f.project_id,f.id)=(c.project_id,c.fixture_revision_id)
                 WHERE c.project_id=:project AND c.run_id=:run
                 """).param("project", project).param("run", run)
-                .query((rs, n) -> new long[]{rs.getLong(1), rs.getBoolean(2) ? 1 : 0}).single();
+                .query((rs, n) -> new long[]{rs.getLong(1), rs.getBoolean(2) ? 1 : 0, rs.getLong(3)}).single();
+        if (limitedWorkspace && suite[2] > 500) {
+            throw ApiError.invalid("", "WORKSPACE_CASE_LIMIT");
+        }
         if (suite[0] == 0) {
             throw ApiError.invalid("", "MANDATORY_FIXTURE_REQUIRED");
         }
@@ -219,6 +244,18 @@ class BaselineService {
                     AS missing) source
                 WHERE c.project_id=:project AND c.run_id=:run
                 """).param("project", project).param("run", run).param("capture", capture).update();
+        if (measurement) {
+            // Keep the functional observation at index zero for all existing snapshots and clients.
+            store.jdbc.sql("""
+                    INSERT INTO invariant.execution_tasks
+                        (project_id,id,run_id,run_case_id,fixture_revision_id,sample_index,sample_phase,is_mutation)
+                    SELECT t.project_id,gen_random_uuid(),t.run_id,t.run_case_id,t.fixture_revision_id,sample,
+                           (CASE WHEN sample=1 THEN 'WARM_UP' ELSE 'MEASURED' END)::invariant.sample_phase,false
+                    FROM invariant.execution_tasks t CROSS JOIN generate_series(1,:last) sample
+                    WHERE t.project_id=:project AND t.run_id=:run AND t.sample_index=0
+                      AND NOT t.is_mutation AND t.state='PENDING'
+                    """).param("project",project).param("run",run).param("last",LatencyRollups.SAMPLE_COUNT + 1).update();
+        }
         store.jdbc.sql("""
                 INSERT INTO invariant.outbox_events (project_id,id,run_id,kind,task_id)
                 SELECT project_id,gen_random_uuid(),run_id,
@@ -285,7 +322,8 @@ class BaselineService {
                        o.effective_schema,o.observed_testbed,o.evidence_issues
                 FROM invariant.task_results tr JOIN invariant.task_observations o
                   ON (o.project_id,o.task_result_id)=(tr.project_id,tr.id)
-                WHERE tr.project_id=:project AND tr.run_id=:run AND tr.evidence_complete
+                JOIN invariant.execution_tasks t ON (t.project_id,t.id)=(tr.project_id,tr.task_id)
+                WHERE tr.project_id=:project AND tr.run_id=:run AND tr.evidence_complete AND t.sample_phase='FUNCTIONAL'
                 """).param("id", id).param("project", project).param("run", run).update();
         int approvedRows = store.jdbc.sql("""
                 UPDATE invariant.baseline_revisions SET state='APPROVED', row_version=row_version+1,

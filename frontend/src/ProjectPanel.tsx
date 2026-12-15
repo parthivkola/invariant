@@ -15,8 +15,8 @@ const numbers = [
 
 type Draft = { id?: string; etag?: string; name: string; description: string; settings: ProjectSettings };
 
-export function ProjectPanel({ api, projects, onSaved, openEnvironments }: {
-  api: Api; projects: Project[]; onSaved: (project: Project) => void; openEnvironments: (id: string) => void;
+export function ProjectPanel({ api, projects, onSaved, openEnvironments, canManage }: {
+  api: Api; projects: Project[]; canManage: boolean; onSaved: (project: Project) => void; openEnvironments: (id: string) => void;
 }) {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [busy, setBusy] = useState(false);
@@ -30,9 +30,9 @@ export function ProjectPanel({ api, projects, onSaved, openEnvironments }: {
     setError(null);
     try {
       const { data, etag } = await api.request<Project>('/projects/' + id);
-      const { timeoutMs, concurrency, responseCapBytes, retentionDays, mutationsEnabled } = data.settings;
+      const { timeoutMs, concurrency, responseCapBytes, retentionDays, mutationsEnabled, latencyGateEnabled, diagnosisEnabled } = data.settings;
       setDraft({ id, etag, name: data.name, description: data.description,
-        settings: { timeoutMs, concurrency, responseCapBytes, retentionDays, mutationsEnabled } });
+        settings: { timeoutMs, concurrency, responseCapBytes, retentionDays, mutationsEnabled, latencyGateEnabled, diagnosisEnabled } });
     } catch (failure) {
       setError(failure);
     } finally {
@@ -64,11 +64,11 @@ export function ProjectPanel({ api, projects, onSaved, openEnvironments }: {
   return <>
     <div className="section-heading">
       <h1>Projects</h1>
-      <button className="primary" disabled={busy} onClick={() => {
+      {canManage && <button className="primary" disabled={busy} onClick={() => {
         setDraft({ name: '', description: '', settings: defaults });
         setError(null);
         setNotice('');
-      }}>New project</button>
+      }}>New project</button>}
     </div>
     <Failure error={error} />
     {notice && <p role="status" className="message">{notice}</p>}
@@ -87,7 +87,12 @@ export function ProjectPanel({ api, projects, onSaved, openEnvironments }: {
         onChange={event => event.target.checked ? setConfirm(true)
           : setDraft({ ...draft, settings: { ...draft.settings, mutationsEnabled: false } })} />
         Allow mutation fixtures</label>
-      <p className="muted">Latency gating and diagnosis are deployment-managed.</p>
+      <label className="inline"><input type="checkbox" checked={draft.settings.latencyGateEnabled ?? false}
+        onChange={event => setDraft({ ...draft, settings: { ...draft.settings, latencyGateEnabled: event.target.checked } })} />
+        Gate on comparable read-only fixture latency</label>
+      <label className="inline"><input type="checkbox" checked={draft.settings.diagnosisEnabled ?? false}
+        onChange={event => setDraft({ ...draft, settings: { ...draft.settings, diagnosisEnabled: event.target.checked } })} />
+        Allow advisory diagnosis using sanitized evidence</label>
       <div className="actions"><button className="primary" disabled={busy}>Save project</button>
         <button type="button" disabled={busy} onClick={() => setDraft(null)}>Cancel</button></div>
     </form>}
@@ -103,7 +108,7 @@ export function ProjectPanel({ api, projects, onSaved, openEnvironments }: {
         <small>{project.fixtureCount} active fixtures {project.currentApprovedBaselineId ? '· Approved baseline available' : '· No approved baseline'}</small>
         {project.latestVerdict && <p><Status value={project.latestVerdict} /></p>}
       </div>
-      <div className="actions"><button disabled={busy} onClick={() => void edit(project.id)}>Edit {project.name}</button>
+      <div className="actions">{canManage && <button disabled={busy} onClick={() => void edit(project.id)}>Edit {project.name}</button>}
         <button onClick={() => openEnvironments(project.id)}>Environments<span className="sr-only"> for {project.name}</span></button></div>
     </li>)}</ul> : <p className="panel muted">Create a project to configure environments and fixtures.</p>}
   </>;

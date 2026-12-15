@@ -1,0 +1,22 @@
+[
+  {"source":"DIFF","signal":"ENCODER_OMITS_NULLS","label":"SERIALIZATION_CHANGED"},
+  {"source":"LOG","signal":"ENCODER_NAMING_STRATEGY_CHANGED","label":"SERIALIZATION_CHANGED"},
+  {"source":"DIFF","signal":"REQUIRED_PROPERTY_REMOVED_FROM_RESPONSE","label":"FIELD_REMOVED"},
+  {"source":"DIFF","signal":"RESPONSE_FIELD_DELETED","label":"FIELD_REMOVED"},
+  {"source":"LOG","signal":"PARSER_EXPECTED_NUMBER_GOT_TEXT","label":"TYPE_CHANGED"},
+  {"source":"DIFF","signal":"RESPONSE_PROPERTY_CONVERTED_TO_ARRAY","label":"TYPE_CHANGED"},
+  {"source":"LOG","signal":"UNHANDLED_EXCEPTION_IN_REQUEST_HANDLER","label":"HANDLER_EXCEPTION"},
+  {"source":"LOG","signal":"HANDLER_THREW_BEFORE_RESPONSE","label":"HANDLER_EXCEPTION"},
+  {"source":"LOG","signal":"DOWNSTREAM_CONNECTION_REFUSED","label":"DEPENDENCY_ERROR"},
+  {"source":"LOG","signal":"DATABASE_POOL_UNAVAILABLE","label":"DEPENDENCY_ERROR"},
+  {"source":"DIFF","signal":"TOKEN_AUDIENCE_CONFIGURATION_CHANGED","label":"AUTH_CONFIGURATION_CHANGED"},
+  {"source":"LOG","signal":"AUTH_SCOPE_POLICY_REJECTED_REQUEST","label":"AUTH_CONFIGURATION_CHANGED"},
+  {"source":"DIFF","signal":"ROUTE_PREFIX_CHANGED","label":"ROUTE_CHANGED"},
+  {"source":"LOG","signal":"NO_MATCHING_HANDLER_ROUTE","label":"ROUTE_CHANGED"},
+  {"source":"DIFF","signal":"MOCK_RESPONSE_DELAY_ADDED","label":"CONTROLLED_DELAY"},
+  {"source":"LOG","signal":"TEST_DELAY_HOOK_ACTIVATED","label":"CONTROLLED_DELAY"},
+  {"source":"DIFF","signal":"ENUM_MAPPING_TABLE_CHANGED","label":"VALUE_MAPPING_CHANGED"},
+  {"source":"DIFF","signal":"BOOLEAN_MAPPING_REVERSED","label":"VALUE_MAPPING_CHANGED"},
+  {"source":"LOG","signal":"RESPONSE_NOW_USES_TEXT_MEDIA_TYPE","label":"MEDIA_TYPE_CHANGED"},
+  {"source":"DIFF","signal":"RESPONSE_CONTENT_TYPE_SWITCHED_TO_XML","label":"MEDIA_TYPE_CHANGED"}
+]

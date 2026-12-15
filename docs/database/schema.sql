@@ -47,6 +47,20 @@ CREATE TABLE projects (
     diagnosis_enabled boolean NOT NULL DEFAULT false
 );
 
+-- Provider keys are encrypted by the backend before they reach this table.
+CREATE TABLE project_llm_settings (
+    project_id uuid PRIMARY KEY REFERENCES projects (id),
+    provider_name text NOT NULL CHECK (btrim(provider_name) <> ''),
+    endpoint_url text NOT NULL CHECK (btrim(endpoint_url) <> ''),
+    model text NOT NULL CHECK (btrim(model) <> ''),
+    api_key_nonce bytea,
+    api_key_ciphertext bytea,
+    row_version bigint NOT NULL DEFAULT 1 CHECK (row_version > 0),
+    updated_at timestamptz NOT NULL DEFAULT now(),
+    CHECK ((api_key_nonce IS NULL) = (api_key_ciphertext IS NULL)),
+    CHECK (api_key_nonce IS NULL OR octet_length(api_key_nonce) = 12)
+);
+
 CREATE TABLE redaction_policy_revisions (
     project_id uuid NOT NULL REFERENCES projects (id),
     id uuid NOT NULL,

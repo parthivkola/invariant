@@ -88,6 +88,19 @@ export type ProjectSettings = {
   responseCapBytes: number;
   retentionDays: number;
   mutationsEnabled: boolean;
+  latencyGateEnabled?: boolean;
+  diagnosisEnabled?: boolean;
+};
+
+export type ProjectLlmSettings = {
+  projectId: string;
+  providerName: string;
+  endpointUrl: string;
+  model: string;
+  apiKeyConfigured: boolean;
+  encryptionAvailable: boolean;
+  allowedHosts: string[];
+  version: number;
 };
 
 export type Project = {

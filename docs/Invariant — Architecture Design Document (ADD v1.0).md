@@ -1,10 +1,10 @@
 # Invariant
 
-## Architecture Design Document \| ADD v1.1 \| 12 December 2026
+## Architecture Design Document | ADD v1.2 amendment | 15 December 2026
 
-> **Implementation companion.** This design covers the planned deployment and later milestones. See the [implemented architecture](study/architecture.md) and [status before Part 5](implementation-status.md) for the local process boundaries, implemented services, and remaining work. The original design and its figures below are preserved.
+> **Architecture amendment.** The original diagrams and detailed design below were written for a single trusted workspace. The approved [PRD v1.3](Invariant%20%E2%80%94%20Product%20Requirements%20Document%20%28MVP%29.md) changes the product to one centrally operated AWS service with authenticated, tenant-isolated customer workspaces and customer-side agents. Treat the detailed sections and diagrams below as the v1.1 baseline until they are revised for tenant isolation. See the [current system guide](system-guide.md), [pilot runbook](part-5-deployment-guide.md), and [implementation status](implementation-status.md).
 
-Status: Hybrid deployment architecture approved as the target model on 12 December 2026\. Requirements baseline: approved MVP PRD v1.2. Detailed protocol, physical schema and AWS sizing remain subject to implementation review.
+Status: The hybrid control-plane/client-agent boundary was approved on 12 December 2026. On 15 December, PRD v1.3 set the updated requirement: one Invariant-operated service serves multiple isolated customer workspaces; customers authenticate to Invariant and do not deploy AWS infrastructure. The detailed ADD v1.1 content below has not yet been fully updated for identity, tenant-aware schema or authorization. Those are implementation prerequisites, not existing capabilities. Detailed protocol, physical schema and AWS sizing remain subject to review.
 
 [Source: Invariant Product Requirements Document (MVP v1.2)](https://docs.google.com/document/d/1xOEHarXhCQ9WN3mnf6fvWN64Kngt-XxbVl24P7eNtMA/edit?usp=drivesdk)
 
@@ -12,7 +12,7 @@ Status: Hybrid deployment architecture approved as the target model on 12 Decemb
 
 # 1\. Architecture decisions and scope
 
-Invariant is an API regression intelligence platform. It compares candidate HTTP behavior with an approved, immutable reference and provides a deterministic CI gate and optional evidence-based AI diagnosis. The MVP uses a single trusted workspace and a controlled test environment, with a 10–14 day delivery target. The AWS control plane is hosted centrally; HTTP execution and comparison occur on a client-side agent, with credentials retained locally. Re-estimate delivery after hybrid integration.
+Invariant is an API regression intelligence platform. It compares candidate HTTP behavior with an approved, immutable reference and provides a deterministic CI gate and optional evidence-based AI diagnosis. The target product has multiple customer workspaces isolated on one centrally hosted AWS control plane. HTTP execution and target-secret resolution occur on customer-side agents. The earlier single-workspace assumption and 10–14 day delivery estimate are superseded by PRD v1.3; re-estimate around identity, tenant data ownership and isolation tests.
 
 Use an event-driven modular monolith with Spring Boot API, cloud dispatcher and diagnosis runtime profiles; package a lightweight Java client agent sharing fixture/comparison code. React/TypeScript, PostgreSQL, Kafka and Redis are hosted on AWS. Docker Compose emulates the control plane locally. GitHub Actions builds and starts client targets, runs the agent and enforces the gate. No Kubernetes, separate microservices, client application provisioning or production interception.
 
@@ -212,7 +212,7 @@ Diagram: AWS deployment and private client network boundaries.
 
 `AWS diagnosis worker → optional external LLM (sanitized evidence only)`
 
-AWS deployment MVP: one small single-workspace control plane using containerized API/UI, dispatcher, diagnosis, PostgreSQL, Kafka and Redis on an appropriately sized EC2 instance with encrypted persistent volumes and backups; reverse proxy or load balancer terminates TLS, only HTTPS exposed (HTTP redirect optional). This is a proposed low-cost topology, not a sizing commitment or HA SLA. Keep data services private; restrict admin access, manage cloud secrets separately, use health checks and monitor resource usage. Client runs only the agent container on an existing test host or CI runner; no inbound client ports, broker exposure or cloud target provisioning. Docker Compose supports local control-plane development and isolated mock targets. One candidate environment per compatible run; reset/isolate mutations. AWS operator pays control-plane compute/storage/LLM; client pays agent/target compute and CI usage. Managed AWS services and HA are later options.
+AWS deployment MVP (v1.1 baseline): one small control plane using containerized API/UI, dispatcher, diagnosis, PostgreSQL, Kafka and Redis on an appropriately sized EC2 instance with encrypted persistent volumes and backups; reverse proxy or load balancer terminates TLS, only HTTPS exposed (HTTP redirect optional). This is a proposed low-cost topology, not a sizing commitment or HA SLA. Keep data services private; restrict admin access, manage cloud secrets separately, use health checks and monitor resource usage. Client runs only the agent container on an existing test host or CI runner; no inbound client ports, broker exposure or cloud target provisioning. Docker Compose supports local control-plane development and isolated mock targets. One candidate environment per compatible run; reset/isolate mutations. AWS operator pays control-plane compute/storage/LLM; client pays agent/target compute and CI usage. Managed AWS services and HA are later options. PRD v1.3 retains one centrally operated control plane but requires tenant-aware identity and authorization before this service is opened to customers; this legacy paragraph and the earlier single-workspace data model require redesign for safe shared tenancy.
 
 # 11\. CI/CD and release gate
 

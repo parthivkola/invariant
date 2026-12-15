@@ -15,7 +15,7 @@ services:
     environment:
       INVARIANT_PUBLIC_HOST: ${INVARIANT_PUBLIC_HOST:?Set the HTTPS hostname}
     volumes:
-      - ./deployment/ec2/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./deployment/ec2/${INVARIANT_EDGE_CONFIG:-Caddyfile}:/etc/caddy/Caddyfile:ro
       - ./frontend/dist:/srv/invariant:ro
       - caddy_data:/data
       - caddy_config:/config

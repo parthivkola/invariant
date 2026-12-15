@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@Profile("local-workspace")
+@Profile("local-workspace & !hosted")
 class LocalWorkspaceSession {
     private final byte[] secret;
     private final HttpSessionSecurityContextRepository sessions;

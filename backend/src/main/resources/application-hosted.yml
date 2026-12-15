@@ -1,0 +1,27 @@
+invariant:
+  hosted: true
+  retention:
+    enabled: true
+server:
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        secure: true
+        same-site: lax
+spring:
+  security:
+    oauth2:
+      client:
+        registration:
+          cognito:
+            provider: cognito
+            client-id: ${INVARIANT_OIDC_CLIENT_ID}
+            client-secret: ${INVARIANT_OIDC_CLIENT_SECRET}
+            authorization-grant-type: authorization_code
+            client-authentication-method: client_secret_basic
+            scope: openid, email
+        provider:
+          cognito:
+            issuer-uri: ${INVARIANT_OIDC_ISSUER}

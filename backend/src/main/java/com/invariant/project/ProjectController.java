@@ -3,6 +3,7 @@ package com.invariant.project;
 import java.io.IOException;
 
 import com.invariant.api.ApiInput;
+import com.invariant.security.HostedWorkspace;
 import com.invariant.api.Pagination.Page;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -30,8 +31,8 @@ class ProjectController {
 
     @GetMapping
     Page<ProjectService.View> list(@RequestParam(required = false) String limit,
-                                   @RequestParam(required = false) String cursor, HttpSession session) {
-        return projects.list(limit, cursor, session.getId());
+                                   @RequestParam(required = false) String cursor, HttpSession session, HttpServletRequest request) {
+        return projects.list(limit, cursor, session.getId(), HostedWorkspace.projectWorkspace(request));
     }
 
     @GetMapping("/{projectId}")
@@ -41,7 +42,7 @@ class ProjectController {
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<ProjectService.View> create(HttpServletRequest request) throws IOException {
-        return response(201, projects.create(ApiInput.body(request)));
+        return response(201, projects.create(ApiInput.body(request), HostedWorkspace.projectWorkspace(request)));
     }
 
     @PatchMapping(value = "/{projectId}", consumes = MediaType.APPLICATION_JSON_VALUE)

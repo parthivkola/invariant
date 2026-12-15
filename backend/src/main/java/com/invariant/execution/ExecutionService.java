@@ -28,7 +28,7 @@ class ExecutionService {
             "SECRET_REFERENCE_MISSING", "TARGET_POLICY_DENIED", "MUTATION_ISOLATION_MISSING", "PINNED_FORMAT_UNSUPPORTED",
             "REDACTION_FAILED", "RESULT_VALIDATION_FAILED", "TRANSIENT_EXECUTOR_FAILURE", "EXECUTOR_FAILURE");
     private static final String TASK = """
-            SELECT t.id,t.run_case_id,t.is_mutation,t.state,t.attempt_count,t.lease_version,t.lease_owner_id,t.lease_expires_at,
+            SELECT t.id,t.run_case_id,t.sample_index,t.sample_phase,t.is_mutation,t.state,t.attempt_count,t.lease_version,t.lease_owner_id,t.lease_expires_at,
                    t.fixture_revision_id,c.test_case_id,f.revision_no,f.created_at AS fixture_created,f.name,
                    f.method,f.path,f.query_pairs,f.headers,f.request_body,f.comparison_policy,f.explicit_schema,
                    f.comparison_policy_revision_id,f.fixture_format_version,f.is_mandatory
@@ -37,23 +37,34 @@ class ExecutionService {
             JOIN invariant.test_case_revisions f ON (f.project_id,f.id)=(t.project_id,t.fixture_revision_id)
             WHERE t.project_id=:project AND t.run_id=:run
             """;
+    private static final String SAMPLE_ORDER = """
+            AND NOT EXISTS (
+                SELECT 1 FROM invariant.execution_tasks prior
+                WHERE (prior.project_id,prior.run_case_id)=(t.project_id,t.run_case_id)
+                  AND prior.sample_index<t.sample_index AND prior.state NOT IN ('SUCCEEDED','TERMINAL_ERROR')
+            )
+            """;
     private final ExecutionStore store;
+    private final LatencyRollups latency;
     private final ProjectService projects;
 
-    ExecutionService(ExecutionStore store, ProjectService projects) {
+    ExecutionService(ExecutionStore store, ProjectService projects, LatencyRollups latency) {
         this.store = store;
         this.projects = projects;
+        this.latency = latency;
     }
 
     record Run(UUID project, UUID id, UUID baseline, String mode, String status, UUID environment, int envVersion,
                UUID policy, int policyVersion, JsonNode rules, String engine, JsonNode testbed, int timeout, int cap,
-               int concurrency, boolean mutations, OffsetDateTime deadline) {
+               int concurrency, boolean mutations, boolean latencyGate, OffsetDateTime deadline) {
         boolean replay() { return mode.equals("REPLAY"); }
         boolean terminal() { return status.equals("COMPLETED") || status.equals("ERROR"); }
     }
 
     record Task(UUID id, UUID caseId, ObjectNode revision, int format, boolean mutation,
-                String state, int attempt, long version, UUID owner, OffsetDateTime expires) {}
+                String state, int attempt, long version, UUID owner, OffsetDateTime expires, int sample, String phase) {
+        boolean functional() { return phase.equals("FUNCTIONAL"); }
+    }
 
     @Transactional
     public JsonNode claim(UUID id, UUID correlation) {
@@ -71,8 +82,7 @@ class ExecutionService {
         Task task = store.jdbc.sql(TASK + """
                   AND t.state='PENDING' AND NOT EXISTS (SELECT 1 FROM invariant.execution_tasks active
                      WHERE active.project_id=:project AND active.run_id=:run AND active.state='RUNNING')
-                  ORDER BY t.id LIMIT 1
-                """).param("project", project).param("run", id).query(ExecutionService::task)
+                """ + SAMPLE_ORDER + " ORDER BY t.sample_index,t.id LIMIT 1").param("project", project).param("run", id).query(ExecutionService::task)
                 .optional().orElse(null);
         if (task == null) {
             return null;
@@ -114,7 +124,7 @@ class ExecutionService {
         ObjectNode result = JSON.createObjectNode().put("taskId", task.id().toString()).put("runId", id.toString())
                 .put("mode", run.mode()).put("attemptNumber", attempt).put("leaseVersion", fence)
                 .put("leaseExpiresAt", expires.toInstant().toString()).put("deadlineAt", run.deadline().toInstant().toString())
-                .put("sampleIndex", 0).put("samplePhase", "FUNCTIONAL").put("fixtureFormatVersion", task.format())
+                .put("sampleIndex", task.sample()).put("samplePhase", task.phase()).put("fixtureFormatVersion", task.format())
                 .put("comparisonEngineVersion", run.engine()).put("redactionPolicyRevisionId", run.policy().toString())
                 .put("redactionPolicyFormatVersion", run.policyVersion()).put("timeoutMs", run.timeout())
                 .put("responseCapBytes", run.cap()).put("concurrency", run.concurrency()).put("mutationAllowed", run.mutations());
@@ -219,7 +229,7 @@ class ExecutionService {
         if (!run.replay()) {
             bumpBaseline(run);
         }
-        finish(run);
+        finish(run,task.caseId());
         return receipt(taskId, attempt, receiptId, committed, taskState, taskResult);
     }
 
@@ -230,9 +240,8 @@ class ExecutionService {
 
     java.util.List<Task> ready(Run run, int capacity) {
         return store.jdbc.sql(TASK + """
-                AND t.state='PENDING' AND t.dispatch_ready_at IS NOT NULL AND t.sample_phase='FUNCTIONAL'
-                ORDER BY t.created_at,t.id LIMIT :capacity
-                """).param("project",run.project()).param("run",run.id()).param("capacity",capacity)
+                AND t.state='PENDING' AND t.dispatch_ready_at IS NOT NULL
+                """ + SAMPLE_ORDER + " ORDER BY t.sample_index,t.created_at,t.id LIMIT :capacity").param("project",run.project()).param("run",run.id()).param("capacity",capacity)
                 .query(ExecutionService::task).list();
     }
 
@@ -274,7 +283,7 @@ class ExecutionService {
         var issues = JSON.createArrayNode();
         observation.redactedPaths().forEach(path -> issues.addObject().put("code","REMOVED_BODY_PATH").put("path",path));
         observation.redactedHeaders().forEach(name -> issues.addObject().put("code","REMOVED_HEADER").put("path",name));
-        for (Finding finding : evaluation.findings()) {
+        for (Finding finding : task.functional() ? evaluation.findings() : java.util.List.<Finding>of()) {
             saveFinding(run, task, result, finding);
             if (finding.severity() == Finding.Severity.INCONCLUSIVE) {
                 issues.addObject().put("code",finding.ruleId()).put("path",finding.pointer());
@@ -368,34 +377,50 @@ class ExecutionService {
         }
     }
 
-    private void settleCases(Run run) {
+    private void settleCases(Run run, UUID caseId) {
         // Derive a case verdict only after every logical task in that case has settled.
         store.jdbc.sql("""
                 WITH settled AS (
-                    SELECT c.id, bool_or(t.state='TERMINAL_ERROR') AS errored,
-                        bool_and(tr.evidence_complete IS TRUE) AS complete
+                    SELECT c.id, bool_or(t.state='TERMINAL_ERROR') FILTER (WHERE t.sample_phase='FUNCTIONAL') AS errored,
+                        bool_and(tr.evidence_complete IS TRUE) FILTER (WHERE t.sample_phase='FUNCTIONAL') AS complete
                     FROM invariant.run_cases c JOIN invariant.execution_tasks t
                       ON (t.project_id,t.run_id,t.run_case_id)=(c.project_id,c.run_id,c.id)
                     LEFT JOIN invariant.task_results tr ON (tr.project_id,tr.task_id)=(t.project_id,t.id)
                     WHERE c.project_id=:project AND c.run_id=:run AND c.case_verdict IS NULL
+                        AND (CAST(:caseId AS uuid) IS NULL OR c.id=:caseId)
                     GROUP BY c.id HAVING bool_and(t.state IN ('SUCCEEDED','TERMINAL_ERROR'))
                 )
                 UPDATE invariant.run_cases c SET case_verdict=(CASE
                     WHEN EXISTS (SELECT 1 FROM invariant.findings f
                         WHERE (f.project_id,f.run_case_id)=(c.project_id,c.id) AND f.severity='BREAKING') THEN 'FAIL'
-                    WHEN settled.errored THEN 'ERROR' WHEN NOT settled.complete THEN 'INCONCLUSIVE'
+                    WHEN settled.errored THEN 'ERROR'
+                    WHEN NOT settled.complete OR (:gate AND c.latency_summary IS NOT NULL
+                        AND c.latency_summary->>'status'<>'COMPARABLE') THEN 'INCONCLUSIVE'
                     ELSE 'PASS' END)::invariant.verdict
                 FROM settled WHERE c.project_id=:project AND c.run_id=:run AND c.id=settled.id
-                """).param("project",run.project()).param("run",run.id()).update();
+                """).param("project",run.project()).param("run",run.id()).param("gate",run.latencyGate())
+                .param("caseId",caseId).update();
     }
 
     boolean finish(Run run) {
+        return finish(run,null);
+    }
+
+    private boolean finish(Run run, UUID caseId) {
+        // A receipt settles at most its own case. Reconciliation can settle several cases.
+        latency.settle(run,caseId);
         if (run.replay()) {
-            settleCases(run);
+            settleCases(run,caseId);
+        }
+        boolean open = store.jdbc.sql("""
+                SELECT EXISTS(SELECT 1 FROM invariant.execution_tasks
+                    WHERE project_id=:project AND run_id=:run AND state NOT IN ('SUCCEEDED','TERMINAL_ERROR'))
+                """).param("project",run.project()).param("run",run.id()).query(Boolean.class).single();
+        if (open) {
+            return false;
         }
         var counts = store.jdbc.sql("""
-                SELECT count(*) FILTER (WHERE t.state NOT IN ('SUCCEEDED','TERMINAL_ERROR')),
-                       count(*) FILTER (WHERE f.is_mandatory AND t.state='TERMINAL_ERROR'),
+                SELECT count(*) FILTER (WHERE f.is_mandatory AND t.state='TERMINAL_ERROR' AND t.sample_phase='FUNCTIONAL'),
                        count(*) FILTER (WHERE f.is_mandatory AND c.case_verdict IS DISTINCT FROM 'PASS'),
                        count(*) FILTER (WHERE c.case_verdict='FAIL')
                 FROM invariant.execution_tasks t JOIN invariant.run_cases c
@@ -403,13 +428,10 @@ class ExecutionService {
                 JOIN invariant.test_case_revisions f ON (f.project_id,f.id)=(c.project_id,c.fixture_revision_id)
                 WHERE t.project_id=:project AND t.run_id=:run
                 """).param("project",run.project()).param("run",run.id())
-                .query((rs,n) -> new long[]{rs.getLong(1),rs.getLong(2),rs.getLong(3),rs.getLong(4)}).single();
-        if (counts[0] > 0) {
-            return false;
-        }
-        String status = counts[1] > 0 ? "ERROR" : "COMPLETED";
-        String verdict = !run.replay() ? null : counts[3] > 0 ? "FAIL" : counts[1] > 0 ? "ERROR"
-                : counts[2] > 0 ? "INCONCLUSIVE" : "PASS";
+                .query((rs,n) -> new long[]{rs.getLong(1),rs.getLong(2),rs.getLong(3)}).single();
+        String status = counts[0] > 0 ? "ERROR" : "COMPLETED";
+        String verdict = !run.replay() ? null : counts[2] > 0 ? "FAIL" : counts[0] > 0 ? "ERROR"
+                : counts[1] > 0 ? "INCONCLUSIVE" : "PASS";
         store.jdbc.sql("""
                 UPDATE invariant.runs SET status=CAST(:status AS invariant.run_state),
                     verdict=CAST(:verdict AS invariant.verdict),completed_at=clock_timestamp(),
@@ -455,7 +477,7 @@ class ExecutionService {
                 rs.getString("mode"),rs.getString("status"),uuid(rs,"environment_id"),rs.getInt("environment_revision_no"),
                 uuid(rs,"redaction_revision_id"),rs.getInt("format_version"),json(rs,"rules"),
                 rs.getString("comparison_engine_version"),json(rs,"declared_testbed"),rs.getInt("timeout_ms"),
-                rs.getInt("response_cap_bytes"),rs.getInt("concurrency"),rs.getBoolean("mutations_enabled"),
+                rs.getInt("response_cap_bytes"),rs.getInt("concurrency"),rs.getBoolean("mutations_enabled"),rs.getBoolean("latency_gate_enabled"),
                 rs.getObject("deadline_at", OffsetDateTime.class))).single();
     }
 
@@ -512,7 +534,8 @@ class ExecutionService {
         revision.set("policy",json(rs,"comparison_policy"));
         return new Task(uuid(rs,"id"),uuid(rs,"run_case_id"),revision,rs.getInt("fixture_format_version"),
                 rs.getBoolean("is_mutation"),rs.getString("state"),rs.getInt("attempt_count"),
-                rs.getLong("lease_version"),uuid(rs,"lease_owner_id"),rs.getObject("lease_expires_at",OffsetDateTime.class));
+                rs.getLong("lease_version"),uuid(rs,"lease_owner_id"),rs.getObject("lease_expires_at",OffsetDateTime.class),
+                rs.getInt("sample_index"),rs.getString("sample_phase"));
     }
 
     private static void set(ObjectNode node, String key, JsonNode value) {

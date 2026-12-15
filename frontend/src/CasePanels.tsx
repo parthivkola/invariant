@@ -192,9 +192,53 @@ function EvidenceDrawer({ finding, result, close }: { finding: Finding; result: 
         <div><h3>Expected</h3><pre tabIndex={0}>{view.expected === undefined ? 'Unavailable' : JSON.stringify(view.expected, null, 2)}</pre></div>
         <div><h3>Actual</h3><pre tabIndex={0}>{view.actual === undefined ? 'Unavailable' : JSON.stringify(view.actual, null, 2)}</pre></div>
       </div>
-      <p className="muted">Advisory diagnosis is unavailable in this workspace.</p>
     </section>
   </Modal>;
+}
+
+type Diagnosis = {
+  status: string;
+  reasonCode?: string;
+  output?: { suspectedCause: string; confidence: string; evidenceIds: string[]; suggestedChecks: string[] };
+};
+
+function DiagnosisPanel({ api, nav, id }: { api: Api; nav: Navigation; id: string }) {
+  const path = '/results/' + id + '/diagnosis';
+  const [poll, setPoll] = useState(0);
+  const [generation, setGeneration] = useState(0);
+  const diagnosis = useResource<Diagnosis>(api, path, poll);
+  const action = useWrite();
+  const current = diagnosis.data;
+  const pending = current?.status === 'QUEUED' || current?.status === 'RUNNING';
+  useEffect(() => { setPoll(pending ? 1500 : 0); }, [pending]);
+  const citation = nav.params.get('evidence');
+  const evidence = useResource<{ source: string; state: string; content?: unknown }>(
+    api, citation ? '/results/' + id + '/evidence/' + encodeURIComponent(citation) : null);
+  return <section className="panel section-stack"><h2>Advisory diagnosis</h2>
+    <Retry error={diagnosis.error} retry={diagnosis.refresh} />
+    <Failure error={action.error} />
+    {current && <>
+      <p><Status value={current.status} /> {current.reasonCode?.toLowerCase().replaceAll('_', ' ')}</p>
+      {current.output && <>
+        <p>{current.output.suspectedCause.toLowerCase().replaceAll('_', ' ')} · {current.output.confidence.toLowerCase()} confidence</p>
+        <ul>{current.output.evidenceIds.map((item, index) => <li key={item}>
+          <Link nav={nav} to={{ evidence: item }}>Open cited evidence {index + 1}</Link>
+        </li>)}</ul>
+        {current.output.suggestedChecks.map(check => <p key={check}>{check}</p>)}
+      </>}
+      {current.status !== 'DISABLED' && !pending && <button type="button" disabled={action.busy}
+        onClick={() => void action.run(async () => {
+          await api.request(path, { method: 'POST', key: action.key([id, generation]) });
+          setGeneration(value => value + 1);
+          diagnosis.refresh();
+        })}>{current.status === 'NOT_REQUESTED' ? 'Request diagnosis' : 'Retry diagnosis'}</button>}
+    </>}
+    {citation && <Modal title="Cited evidence" drawer close={() => nav.go({ evidence: null }, true)}>
+      <Retry error={evidence.error} retry={evidence.refresh} />
+      {evidence.data && <><p>{evidence.data.source} · <Status value={evidence.data.state} /></p>
+        {evidence.data.content !== undefined && <pre tabIndex={0}>{JSON.stringify(evidence.data.content, null, 2)}</pre>}</>}
+    </Modal>}
+  </section>;
 }
 
 export function CaseDetail({ api, nav, id }: { api: Api; nav: Navigation; id: string }) {
@@ -231,6 +275,16 @@ export function CaseDetail({ api, nav, id }: { api: Api; nav: Navigation; id: st
       {result.evidenceIssues?.map(issue => <p key={issue.code + issue.path}>
         <code>{issue.path || '/'}</code> {issue.code.replaceAll('_', ' ')}</p>)}
     </section>
+    {result.latency?.candidateMedianMs !== undefined && <section className="panel section-stack">
+      <h2>Repeated latency</h2><Status value={result.latency.status} />
+      <dl className="metadata">
+        <div><dt>Observed median</dt><dd>{result.latency.candidateMedianMs} ms</dd></div>
+        <div><dt>Observed p95 (exploratory)</dt><dd>{result.latency.candidateP95Ms} ms · {result.latency.candidateSampleCount} samples</dd></div>
+        {result.latency.baselineMedianMs !== undefined && <div><dt>Reference median</dt>
+          <dd>{result.latency.baselineMedianMs} ms · {result.latency.baselineSampleCount} samples</dd></div>}
+      </dl>
+    </section>}
+    {!baselineId && (result.verdict === 'FAIL' || result.verdict === 'ERROR') && <DiagnosisPanel api={api} nav={nav} id={id} />}
     {previousCase.error && previousCase.error instanceof Error &&
       <p className="muted">The preceding baseline has no available snapshot for this fixture.</p>}
     <JsonChanges reference={reference} actual={result.runObservation} />

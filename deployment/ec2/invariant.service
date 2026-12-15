@@ -7,8 +7,10 @@ Wants=network-online.target
 Type=simple
 User=invariant
 WorkingDirectory=/opt/invariant
+Environment=SPRING_PROFILES_ACTIVE=local-workspace
+Environment=SERVER_FORWARD_HEADERS_STRATEGY=native
 EnvironmentFile=/opt/invariant/.env
-ExecStart=/usr/bin/java -Xms128m -Xmx384m -jar /opt/invariant/backend/target/invariant-backend-0.1.0-SNAPSHOT.jar --spring.profiles.active=local-workspace --server.forward-headers-strategy=native
+ExecStart=/usr/bin/java -Xms128m -Xmx384m -jar /opt/invariant/backend/target/invariant-backend-0.1.0-SNAPSHOT.jar
 Restart=on-failure
 RestartSec=5s
 NoNewPrivileges=true

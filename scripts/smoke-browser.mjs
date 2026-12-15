@@ -104,6 +104,7 @@ try {
   await page.goto(origin);
   await page.getByLabel('Workspace key').fill(workspaceKey);
   await button('Sign in').click();
+  await go('Projects');
   await heading('Projects').waitFor();
 
   console.log('Browser passed', stage);
@@ -339,7 +340,10 @@ try {
   await link('Run results').click();
   assert.equal(await page.getByLabel('Finding severity').inputValue(),'BREAKING');
   assert.equal(new URL(page.url()).searchParams.get('run'),failed);
-  const csrf = await page.evaluate(() => sessionStorage.getItem('invariant-workspace-csrf'));
+  const currentSession = await page.request.get(origin + '/api/v1/session');
+  assert.equal(currentSession.status(), 200);
+  const { csrfToken: csrf } = await currentSession.json();
+  assert.equal(typeof csrf, 'string');
   const body = { baselineRevisionId:baselineId,candidateEnvironmentId:cand,commitSha:'c'.repeat(40),testbed:{
     seedVersion:'seed-1',dependencyVersion:'mock-1',settingsVersion:'settings-1',concurrency:1
   }};

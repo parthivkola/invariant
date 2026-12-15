@@ -15,6 +15,7 @@ import com.invariant.api.ApiError;
 import com.invariant.api.ApiInput;
 import com.invariant.api.EntityTag;
 import com.invariant.project.ProjectService;
+import com.invariant.project.WorkspaceLimits;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -32,12 +33,15 @@ class AgentProtocol {
     private final ProjectService projects;
     private final ExecutionService execution;
     private final ExecutionRedis redis;
+    private final WorkspaceLimits workspaceLimits;
 
-    AgentProtocol(ExecutionStore store, ProjectService projects, ExecutionService execution, ExecutionRedis redis) {
+    AgentProtocol(ExecutionStore store, ProjectService projects, ExecutionService execution, ExecutionRedis redis,
+                  WorkspaceLimits workspaceLimits) {
         this.store = store;
         this.projects = projects;
         this.execution = execution;
         this.redis = redis;
+        this.workspaceLimits = workspaceLimits;
     }
 
     record Binding(UUID project, UUID id, UUID run, UUID environment, OffsetDateTime expires,
@@ -238,7 +242,7 @@ class AgentProtocol {
                    ON (r.project_id,r.id)=(t.project_id,t.run_id)
                 WHERE t.project_id=:project AND r.environment_id=:environment AND t.lease_expires_at > :now
                 """).param("project",agent.project()).param("environment",env).param("now",now).query(Integer.class).single();
-        int slots = Math.min(capacity,10 - occupied);
+        int slots = workspaceLimits.claimCapacity(agent.project(), Math.min(capacity, 10 - occupied));
         if (slots <= 0) {
             return response;
         }
@@ -247,7 +251,7 @@ class AgentProtocol {
                   AND (CAST(:run AS uuid) IS NULL OR r.id=:run)
                   AND r.completed_at IS NULL AND r.deadline_at > :now AND EXISTS (
                     SELECT 1 FROM invariant.execution_tasks t WHERE (t.project_id,t.run_id)=(r.project_id,r.id)
-                    AND t.state='PENDING' AND t.dispatch_ready_at IS NOT NULL AND t.sample_phase='FUNCTIONAL')
+                    AND t.state='PENDING' AND t.dispatch_ready_at IS NOT NULL)
                 ORDER BY r.created_at,r.id LIMIT 64
                 """).param("project",agent.project()).param("environment",env).param("run",runId)
                 .param("now",now).query(UUID.class).list();

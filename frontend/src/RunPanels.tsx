@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Api, type Environment } from './api';
-import { activeRun, type Baseline, type Overview, type Result, type Run, type Testbed } from './execution';
+import { activeRun, type Baseline, type Overview, type Latency, type Result, type Run, type Testbed } from './execution';
 import { changePage, filters, type Navigation } from './navigation';
 import { CaseList } from './CasePanels';
 import { Failure, formatTime, Link, Loading, Pager, Retry, Status, useCollection, usePage, useResource, useWrite, focusIssue, TestbedDetails } from './ui';
@@ -32,9 +32,54 @@ export function OverviewPanel({ api, project, nav }: Context) {
         <p>{overview.data.blockingFindingCount} blocking findings</p>
         <Link nav={nav} to={changePage('run', { run: latest.id })}>Open replay</Link>
       </section> : <p className="panel muted">No replays yet. Approve a baseline to start one.</p>}
+      <TrendPanel api={api} project={project} nav={nav} />
       <RunHistory api={api} project={project} nav={nav} compact />
     </>}
   </>;
+}
+
+type TrendPoint = {
+  resultId: string; name: string; testCaseId: string; runId: string; completedAt: string;
+  baselineId: string; environmentId: string; latency: Latency;
+};
+
+function TrendPanel({ api, project, nav }: Context) {
+  const [fixture, setFixture] = useState('');
+  const [group, setGroup] = useState('');
+  const recent = useResource<{ points: TrendPoint[] }>(api, '/projects/' + project + '/trends');
+  const filtered = useResource<{ points: TrendPoint[] }>(api,
+    fixture ? '/projects/' + project + '/trends?fixtureId=' + encodeURIComponent(fixture) : null);
+  const points = fixture ? filtered.data?.points : recent.data?.points;
+  const matching = group || (points?.[0] ? points[0].baselineId + points[0].environmentId + points[0].testCaseId : '');
+  const groups = new Map(points?.map(point => [
+    point.baselineId + point.environmentId + point.testCaseId,
+    point.name + ' · baseline ' + point.baselineId.slice(0, 8) + ' · environment ' + point.environmentId.slice(0, 8),
+  ]));
+  const series = points?.filter(point => point.baselineId + point.environmentId + point.testCaseId === matching)
+    .slice(0, 12).reverse() ?? [];
+  const peak = Math.max(1, ...series.map(point => point.latency.candidateMedianMs ?? 0));
+  return <section className="panel section-stack"><h2>Latency trends</h2>
+    <Retry error={recent.error ?? filtered.error} retry={fixture ? filtered.refresh : recent.refresh} />
+    {recent.data && !recent.data.points.length && <p className="muted">No comparable repeated measurements yet.</p>}
+    {!!recent.data?.points.length && <div className="field-grid">
+      <label>Fixture<select value={fixture} onChange={event => { setFixture(event.target.value); setGroup(''); }}>
+        <option value="">Recent fixtures</option>
+        {[...new Map(recent.data.points.map(point => [point.testCaseId, point.name]))].map(([id, name]) =>
+          <option key={id} value={id}>{name}</option>)}
+      </select></label>
+      {!!groups.size && <label>Measurement series<select value={matching} onChange={event => setGroup(event.target.value)}>
+        {[...groups].map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+      </select></label>}
+    </div>}
+    {!!series.length && <ol className="record-list">
+      {series.map(point => <li key={point.resultId}>
+        <div><Link nav={nav} to={changePage('case', { run: point.runId, result: point.resultId })}>{formatTime(point.completedAt)}</Link>
+          <p>{point.latency.candidateMedianMs} ms median · reference {point.latency.baselineMedianMs} ms</p>
+          <meter aria-label="Candidate median latency" min={0} max={peak} value={point.latency.candidateMedianMs ?? 0} />
+        </div>
+      </li>)}
+    </ol>}
+  </section>;
 }
 
 export function RunHistory({ api, project, nav, compact = false }: Context & { compact?: boolean }) {
@@ -166,6 +211,7 @@ export function SchedulePanel({ api, project, nav, mode, original }: Context & {
   const [environment, setEnvironment] = useState(original?.environmentId ?? '');
   const [baseline, setBaseline] = useState(original?.baselineId ?? nav.params.get('useBaseline') ?? '');
   const [commit, setCommit] = useState(original?.commitSha ?? '');
+  const [measureLatency, setMeasureLatency] = useState(original?.measureLatency ?? false);
   const [testbed, setTestbed] = useState<Testbed>(original?.testbed ?? { concurrency: 1 });
   const available = environments.items.filter(item => !item.retiredAt && item.role === (replay ? 'CANDIDATE' : 'KNOWN_GOOD'));
   const approved = baselines.items.filter(item => item.approvalStatus === 'APPROVED');
@@ -181,7 +227,7 @@ export function SchedulePanel({ api, project, nav, mode, original }: Context & {
     const form = event.currentTarget;
     const payload = {
       ...(replay ? { baselineRevisionId: baseline, candidateEnvironmentId: environment } : { environmentId: environment }),
-      commitSha: commit.trim(), testbed,
+      commitSha: commit.trim(), testbed, ...(measureLatency ? { measureLatency } : {}),
     };
     void action.run(async () => {
       try {
@@ -224,6 +270,9 @@ export function SchedulePanel({ api, project, nav, mode, original }: Context & {
       {selected && <p className="muted">{selected.caseCount} pinned cases · Reference <code>{selected.commitSha.slice(0, 12)}</code></p>}
       {environment && <p className="muted">{ready ? 'A bound agent is ready.' : 'This run can queue while an agent starts.'}{' '}
         <Link nav={nav} to={changePage('agents')}>Agent routing</Link></p>}
+      <label className="inline"><input type="checkbox" checked={measureLatency}
+        onChange={event => setMeasureLatency(event.target.checked)} />
+        Measure latency on read-only fixtures with 10 samples after warm-up</label>
       <fieldset><legend>Testbed evidence</legend>
         <div className="field-grid">{testbedFields.map(([field, label]) =>
           <label key={field}>{label}<input required data-field={'/testbed/' + field}

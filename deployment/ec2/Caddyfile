@@ -25,7 +25,7 @@
     @ciWrite {
         method POST
         header Authorization "Bearer ivci_*"
-        path_regexp ciWrite ^/api/v1/(runs|runs/[^/]+/agent-enrollments|agents/[^/]+/revoke)$
+        path_regexp ciWrite ^/api/v1/(runs|runs/[^/]+/agent-enrollments|agents/[^/]+/revoke|projects/[^/]+/run-evidence)$
     }
     @ciRead {
         method GET

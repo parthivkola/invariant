@@ -1,0 +1,92 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Customer sign-in for the shared Invariant control plane using Cognito Lite and a confidential OIDC client.",
+  "Metadata": {
+    "AWSToolsMetrics": {"AWSAgentToolkit": "aws-cloudformation@3"},
+    "com.aws.cloudformation.Context": {"ref": ["docs/hosted-customer-runbook.md"]}
+  },
+  "Parameters": {
+    "PublicOrigin": {
+      "Type": "String",
+      "Description": "Stable public HTTPS origin with no trailing slash or path.",
+      "AllowedPattern": "https://[a-zA-Z0-9][a-zA-Z0-9.-]*"
+    },
+    "InvitationOnly": {
+      "Type": "String",
+      "Default": "true",
+      "AllowedValues": ["true", "false"],
+      "Description": "Require an operator to provision Cognito users for the beta."
+    },
+    "LoginDomainPrefix": {
+      "Type": "String",
+      "Description": "Available prefix for the Cognito-hosted sign-in domain.",
+      "AllowedPattern": "[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
+    }
+  },
+  "Conditions": {"InvitationRequired": {"Fn::Equals": [{"Ref": "InvitationOnly"}, "true"]}},
+  "Resources": {
+    "CustomerPool": {
+      "Type": "AWS::Cognito::UserPool",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Use Cognito-managed password and email verification for one shared customer directory.",
+          "must": ["Preserve user subjects and require verified email before Invariant grants access."]
+        }
+      },
+      "Properties": {
+        "UserPoolName": {"Fn::Sub": "${AWS::StackName}-customers"},
+        "UserPoolTier": "LITE",
+        "DeletionProtection": "ACTIVE",
+        "AdminCreateUserConfig": {"AllowAdminCreateUserOnly": {"Fn::If": ["InvitationRequired", true, false]}},
+        "UsernameAttributes": ["email"],
+        "UsernameConfiguration": {"CaseSensitive": false},
+        "AutoVerifiedAttributes": ["email"],
+        "UserAttributeUpdateSettings": {"AttributesRequireVerificationBeforeUpdate": ["email"]},
+        "AccountRecoverySetting": {"RecoveryMechanisms": [{"Name": "verified_email", "Priority": 1}]}
+      }
+    },
+    "LoginDomain": {
+      "Type": "AWS::Cognito::UserPoolDomain",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Use the service-managed sign-in hostname to avoid a dedicated certificate and domain.",
+          "must": ["Keep this prefix available in the deployment Region."]
+        }
+      },
+      "Properties": {
+        "Domain": {"Ref": "LoginDomainPrefix"},
+        "ManagedLoginVersion": 1,
+        "UserPoolId": {"Ref": "CustomerPool"}
+      }
+    },
+    "ControlPlaneClient": {
+      "Type": "AWS::Cognito::UserPoolClient",
+      "Metadata": {
+        "com.aws.cloudformation.Context": {
+          "why": "Keep login token exchange and the client secret on the Spring backend.",
+          "must": ["Register the exact HTTPS callback and keep the generated secret out of public outputs."]
+        }
+      },
+      "Properties": {
+        "UserPoolId": {"Ref": "CustomerPool"},
+        "ClientName": "invariant-control-plane",
+        "GenerateSecret": true,
+        "AllowedOAuthFlowsUserPoolClient": true,
+        "AllowedOAuthFlows": ["code"],
+        "AllowedOAuthScopes": ["openid", "email"],
+        "SupportedIdentityProviders": ["COGNITO"],
+        "CallbackURLs": [{"Fn::Sub": "${PublicOrigin}/login/oauth2/code/cognito"}],
+        "LogoutURLs": [{"Ref": "PublicOrigin"}],
+        "PreventUserExistenceErrors": "ENABLED",
+        "EnableTokenRevocation": true
+      }
+    }
+  },
+  "Outputs": {
+    "UserPoolId": {"Value": {"Ref": "CustomerPool"}},
+    "ClientId": {"Value": {"Ref": "ControlPlaneClient"}},
+    "Issuer": {"Value": {"Fn::Sub": "https://cognito-idp.${AWS::Region}.${AWS::URLSuffix}/${CustomerPool}"}}
+  }
+}

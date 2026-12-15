@@ -7,7 +7,7 @@ import { Failure, formatTime, Link, Loading, Modal, Pager, Retry, Status, useCol
 
 type Enrollment = { enrollmentId: string; enrollmentCredential: string; expiresAt: string };
 
-export function AgentPanel({ api, project, nav }: { api: Api; project: string; nav: Navigation }) {
+export function AgentPanel({ api, project, nav, canManage }: { api: Api; project: string; nav: Navigation; canManage: boolean }) {
   const agentPage = usePage<Agent>(api, '/projects/' + project + '/agents', nav, 'agentCursor', 5000);
   const environments = useCollection<Environment>(api, '/projects/' + project + '/environments');
   const action = useWrite();
@@ -58,10 +58,11 @@ export function AgentPanel({ api, project, nav }: { api: Api; project: string; n
 
   return <>
     <div className="section-heading"><h1>Client agents</h1>
-      <button className="primary" disabled={!options.length} onClick={() => {
+      {canManage && <button className="primary" disabled={!options.length} onClick={() => {
         setName(''); setBindings([]); setIssued(undefined); setMode('enroll');
-      }}>Enroll agent</button></div>
+      }}>Enroll agent</button>}</div>
     <p className="muted">Agents connect over outbound HTTPS. Configure target URLs and credentials on the agent host.</p>
+    {import.meta.env.VITE_INVARIANT_AGENT_RELEASES && <p><a href={import.meta.env.VITE_INVARIANT_AGENT_RELEASES}>Download and verify an agent release</a></p>}
     <Retry error={agentPage.error} retry={agentPage.refresh} first={agentPage.controls.first} />
     <Retry error={environments.error} retry={environments.refresh} />
     {action.notice && !mode && <p role="status" className="message">{action.notice}</p>}
@@ -77,7 +78,7 @@ export function AgentPanel({ api, project, nav }: { api: Api; project: string; n
         return <li key={id}>{environments.items.find(item => item.id === id)?.alias ?? id}
           {check && <small>{check.state}{check.reasonCode && ' · ' + check.reasonCode.replaceAll('_', ' ')}</small>}</li>;
       })}</ul></div>
-      {agent.state !== 'REVOKED' && <div className="actions">
+      {canManage && agent.state !== 'REVOKED' && <div className="actions">
         {!agent.runId && <button onClick={() => { setChosen(agent); setMode('bindings'); }}>Edit bindings</button>}
         <button onClick={() => { setChosen(agent); setMode('revoke'); }}>Revoke agent</button>
       </div>}</li>)}</ul>}

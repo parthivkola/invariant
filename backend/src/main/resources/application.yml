@@ -8,6 +8,8 @@ spring:
     url: "jdbc:postgresql://127.0.0.1:${INVARIANT_DB_PORT:5432}/${INVARIANT_DB_NAME:invariant}"
     username: "${INVARIANT_DB_USER:invariant}"
     password: "${INVARIANT_DB_PASSWORD:invariant_local}"
+    hikari:
+      maximum-pool-size: "${INVARIANT_DB_POOL_SIZE:10}"
   data:
     redis:
       url: "${INVARIANT_REDIS_URL:redis://127.0.0.1:6379}"
@@ -16,6 +18,13 @@ spring:
   flyway:
     # Flyway needs its history table before V1 creates the invariant schema.
     default-schema: public
+
+invariant:
+  diagnosis:
+    # Keep the encryption key stable and outside source control so stored credentials remain readable.
+    encryption-key: "${INVARIANT_LLM_ENCRYPTION_KEY:}"
+    # A server-side allowlist prevents project settings from turning the backend into an arbitrary URL fetcher.
+    allowed-hosts: "${INVARIANT_LLM_ALLOWED_HOSTS:api.groq.com,api.openai.com}"
 
 server:
   address: 127.0.0.1

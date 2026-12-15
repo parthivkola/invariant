@@ -1,0 +1,31 @@
+{
+    default_sni {$INVARIANT_PUBLIC_HOST}
+}
+
+{$INVARIANT_PUBLIC_HOST} {
+    tls {
+        issuer acme https://acme-v02.api.letsencrypt.org/directory {
+            profile shortlived
+        }
+    }
+    @local path /api/v1/local-session /api/v1/local-execution/*
+    handle @local {
+        respond 404
+    }
+    @backend path /api/v1/* /oauth2/authorization/* /login/oauth2/code/* /actuator/health
+    handle @backend {
+        reverse_proxy 127.0.0.1:8080
+    }
+    handle {
+        root * /srv/invariant
+        try_files {path} /index.html
+        file_server
+    }
+
+    header {
+        Strict-Transport-Security "max-age=31536000"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "same-origin"
+        Content-Security-Policy "default-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https:"
+    }
+}

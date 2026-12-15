@@ -60,6 +60,10 @@ final class AgentWorker {
                         System.out.println(AgentJson.MAPPER.writeValueAsString(receipt));
                         return;
                     }
+                    // A completed lease is a signal to claim again. Keep the server delay for empty polls.
+                    if (receipt.path("claimed").asBoolean(true)) {
+                        continue;
+                    }
                 } catch (IOException unavailable) {
                     if (once) {
                         throw unavailable;

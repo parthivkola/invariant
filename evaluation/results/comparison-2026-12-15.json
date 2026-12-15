@@ -1,0 +1,42 @@
+{
+  "counts": {
+    "tp": 20,
+    "tn": 20
+  },
+  "categories": {
+    "status": {
+      "tp": 4
+    },
+    "optional": {
+      "tn": 5
+    },
+    "type": {
+      "tp": 4
+    },
+    "unchanged": {
+      "tn": 5
+    },
+    "ignored": {
+      "tn": 5
+    },
+    "policy": {
+      "tn": 5
+    },
+    "required": {
+      "tp": 4
+    },
+    "values": {
+      "tp": 4
+    },
+    "body": {
+      "tp": 2
+    },
+    "headers": {
+      "tp": 2
+    }
+  },
+  "errors": [],
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0
+}

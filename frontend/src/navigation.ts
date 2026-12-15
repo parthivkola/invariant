@@ -41,7 +41,7 @@ export function useNavigation(): Navigation {
 }
 
 export const changePage = (view: string, params: QueryChange = {}): QueryChange => ({
-  view, run: null, result: null, finding: null, baseline: null, editFixture: null,
+  view, run: null, result: null, finding: null, evidence: null, baseline: null, editFixture: null,
   replayFrom: null, selectedCase: null, useBaseline: null, snapshot: null, reviewFinding: null, ...params,
 });
 

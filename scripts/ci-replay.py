@@ -126,7 +126,7 @@ def run(api, server, temporary, reports):
     run_id = None
     payload = {"baselineRevisionId": baseline, "candidateEnvironmentId": candidate,
                "commitSha": revision, "testbed": conditions}
-    java = ["java", "-jar", "agent/target/invariant-agent-0.1.0-SNAPSHOT.jar"]
+    java = ["java", "-jar", os.environ.get("INVARIANT_AGENT_JAR", "agent/target/invariant-agent-0.1.0-SNAPSHOT.jar")]
     # Give child processes only the credentials they need. The candidate lives in this process.
     agent_env = os.environ.copy()
     agent_env.pop("INVARIANT_CI_TOKEN", None)

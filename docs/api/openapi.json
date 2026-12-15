@@ -3,10 +3,494 @@
   "info": {
     "title": "Invariant control plane",
     "version": "1.0.0-draft",
-    "description": "Design contract for Invariant. The local runtime uses workspace sessions and optional HTTPS agent dispatch. See the REST contract availability section for local session and direct execution routes. Scoped CI credentials are implemented. Operations marked planned are reserved for P1."
+    "description": "Design contract for Invariant. The local runtime uses workspace sessions and optional HTTPS agent dispatch. The EC2 pilot exposes health and machine routes via HTTPS and uses a private tunnel for member routes. See the REST contract availability section for local session and direct execution routes. Scoped CI credentials are implemented. Operations marked planned are reserved for P1."
   },
   "servers": [{"url": "/api/v1"}],
   "paths": {
+    "/session": {
+      "get": {
+        "summary": "Read session mode, CSRF token and workspace selection",
+        "responses": {
+          "200": {
+            "description": "Current session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "hosted": {
+                      "type": "boolean"
+                    },
+                    "csrfToken": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "activeWorkspace": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uuid"
+                    },
+                    "workspaces": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "role": {
+                            "enum": [
+                              "OWNER",
+                              "MEMBER"
+                            ]
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "role",
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "hosted",
+                    "csrfToken",
+                    "activeWorkspace",
+                    "workspaces"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/session/logout": {
+      "post": {
+        "summary": "End the application session",
+        "responses": {
+          "204": {
+            "description": "Signed out"
+          },
+          "401": {
+            "description": "A valid session is required."
+          },
+          "403": {
+            "description": "The session cannot access this workspace or operation."
+          }
+        },
+        "security": [
+          {
+            "browser": [],
+            "csrf": []
+          }
+        ]
+      }
+    },
+    "/workspaces": {
+      "post": {
+        "summary": "Create the signed-in user's workspace",
+        "responses": {
+          "200": {
+            "description": "Selected workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A valid session is required."
+          },
+          "403": {
+            "description": "The session cannot access this workspace or operation."
+          }
+        },
+        "security": [
+          {
+            "browser": [],
+            "csrf": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 100
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/select": {
+      "post": {
+        "summary": "Select a workspace where the signed-in user is an active member",
+        "responses": {
+          "200": {
+            "description": "Selected workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A valid session is required."
+          },
+          "403": {
+            "description": "The session cannot access this workspace or operation."
+          }
+        },
+        "security": [
+          {
+            "browser": [],
+            "csrf": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/invitations/accept": {
+      "post": {
+        "summary": "Accept a one-use invitation for the signed-in email",
+        "responses": {
+          "200": {
+            "description": "Selected workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A valid session is required."
+          },
+          "403": {
+            "description": "The session cannot access this workspace or operation."
+          }
+        },
+        "security": [
+          {
+            "browser": [],
+            "csrf": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "token"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspaces/{id}/invitations": {
+      "post": {
+        "summary": "Issue a 24-hour invitation as a workspace owner",
+        "responses": {
+          "201": {
+            "description": "One-use invitation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "token": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "token"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A valid session is required."
+          },
+          "403": {
+            "description": "The session cannot access this workspace or operation."
+          }
+        },
+        "security": [
+          {
+            "browser": [],
+            "csrf": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  }
+                },
+                "required": [
+                  "email"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/workspaces/{id}/invitations/{invite}": {
+      "delete": {
+        "summary": "Revoke an unused invitation as a workspace owner",
+        "responses": {
+          "204": {
+            "description": "Invitation closed"
+          },
+          "401": {
+            "description": "A valid session is required."
+          },
+          "403": {
+            "description": "The session cannot access this workspace or operation."
+          }
+        },
+        "security": [
+          {
+            "browser": [],
+            "csrf": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "invite",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/workspaces/{id}/members": {
+      "get": {
+        "summary": "List active workspace members as an owner",
+        "responses": {
+          "200": {
+            "description": "Active members",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "role": {
+                        "enum": [
+                          "OWNER",
+                          "MEMBER"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "role"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A valid session is required."
+          },
+          "403": {
+            "description": "The session cannot access this workspace or operation."
+          }
+        },
+        "security": [
+          {
+            "browser": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/workspaces/{id}/members/{member}": {
+      "delete": {
+        "summary": "Revoke workspace membership as an owner",
+        "responses": {
+          "204": {
+            "description": "Membership revoked"
+          },
+          "401": {
+            "description": "A valid session is required."
+          },
+          "403": {
+            "description": "The session cannot access this workspace or operation."
+          }
+        },
+        "security": [
+          {
+            "browser": [],
+            "csrf": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "member",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
     "/projects": {
       "get": {
         "operationId": "listProjects",
@@ -198,6 +682,44 @@
           "403": {"$ref": "#/components/responses/Error403"},
           "404": {"$ref": "#/components/responses/Error404"},
           "429": {"$ref": "#/components/responses/Error429"},
+          "503": {"$ref": "#/components/responses/Error503"}
+        }
+      }
+    },
+    "/projects/{projectId}/llm-settings": {
+      "get": {
+        "operationId": "readProjectLlmSettings",
+        "summary": "Read project model-provider settings without credentials",
+        "security": [{"browser": []}],
+        "parameters": [{"name": "projectId", "in": "path", "required": true,
+          "schema": {"type": "string", "format": "uuid"}}],
+        "responses": {
+          "200": {"description": "Current provider settings and whether a key is stored.",
+            "headers": {"ETag": {"description": "Current settings version.", "schema": {"type": "string"}}},
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ProjectLlmSettings"}}}},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "404": {"$ref": "#/components/responses/Error404"}
+        }
+      },
+      "put": {
+        "operationId": "updateProjectLlmSettings",
+        "summary": "Configure an OpenAI-compatible model provider and project-owned API key",
+        "security": [{"browser": [], "csrf": []}],
+        "parameters": [
+          {"name": "projectId", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}},
+          {"name": "If-Match", "in": "header", "required": true, "schema": {"type": "string"}}
+        ],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ProjectLlmSettingsWrite"}}}},
+        "responses": {
+          "200": {"description": "Saved settings. The API key is never returned.",
+            "headers": {"ETag": {"description": "Updated settings version.", "schema": {"type": "string"}}},
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ProjectLlmSettings"}}}},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "412": {"$ref": "#/components/responses/Error412"},
+          "422": {"$ref": "#/components/responses/Error422"},
+          "428": {"$ref": "#/components/responses/Error428"},
           "503": {"$ref": "#/components/responses/Error503"}
         }
       }
@@ -2012,13 +2534,30 @@
         }
       }
     },
+    "/projects/{projectId}/trends": {
+      "get": {
+        "operationId": "listLatencyTrends",
+        "summary": "List recent comparable fixture latency rollups",
+        "security": [{"browser": []}],
+        "parameters": [
+          {"name": "projectId", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}},
+          {"name": "fixtureId", "in": "query", "schema": {"type": "string", "format": "uuid"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "Latest 50 comparable case results, newest first",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LatencyTrends"}}}
+          },
+          "404": {"$ref": "#/components/responses/Error404"}
+        }
+      }
+    },
     "/projects/{projectId}/run-evidence": {
       "post": {
         "operationId": "registerRunEvidence",
-        "x-invariant-availability": "planned",
         "summary": "Register run evidence",
         "security": [{"browser": [], "csrf": []}, {"ci": []}],
-        "description": "P1. CI scope runs:submit.",
+        "description": "CI scope runs:submit. Register one allowlisted diagnostic event for a fixture and commit.",
         "parameters": [
           {
             "name": "projectId",
@@ -2092,7 +2631,8 @@
       "get": {
         "operationId": "listCaseResults",
         "summary": "List case results",
-        "security": [{"browser": []}],
+        "security": [{"browser": []}, {"ci": []}],
+        "description": "CI scope runs:read. CI callers may read cases from replays they own.",
         "parameters": [
           {"name": "runId", "in": "path", "required": true, "schema": {"type": "string", "minLength": 1}},
           {
@@ -2138,7 +2678,8 @@
       "get": {
         "operationId": "readCaseResult",
         "summary": "Read case result",
-        "security": [{"browser": []}],
+        "security": [{"browser": []}, {"ci": []}],
+        "description": "CI scope runs:read. CI callers may read cases from replays they own.",
         "parameters": [
           {
             "name": "resultId",
@@ -2209,10 +2750,9 @@
     "/results/{resultId}/diagnosis": {
       "get": {
         "operationId": "readDiagnosis",
-        "x-invariant-availability": "planned",
         "summary": "Read diagnosis",
         "security": [{"browser": []}],
-        "description": "P1.",
+        "description": "Advisory, separate from the deterministic gate.",
         "parameters": [
           {
             "name": "resultId",
@@ -2242,10 +2782,9 @@
       },
       "post": {
         "operationId": "requestDiagnosis",
-        "x-invariant-availability": "planned",
         "summary": "Request diagnosis",
         "security": [{"browser": [], "csrf": []}],
-        "description": "P1.",
+        "description": "Advisory, separate from the deterministic gate.",
         "parameters": [
           {
             "name": "resultId",
@@ -2285,10 +2824,9 @@
     "/results/{resultId}/evidence/{evidenceId}": {
       "get": {
         "operationId": "readEvidence",
-        "x-invariant-availability": "planned",
         "summary": "Read evidence",
         "security": [{"browser": []}],
-        "description": "P1.",
+        "description": "Advisory, separate from the deterministic gate.",
         "parameters": [
           {
             "name": "resultId",
@@ -2759,6 +3297,34 @@
           "currentApprovedBaselineId"
         ]
       },
+      "ProjectLlmSettingsWrite": {
+        "type": "object",
+        "properties": {
+          "providerName": {"type": "string", "minLength": 1, "maxLength": 80},
+          "endpointUrl": {"type": "string", "format": "uri", "maxLength": 2048},
+          "model": {"type": "string", "minLength": 1, "maxLength": 160},
+          "apiKey": {"type": "string", "minLength": 1, "maxLength": 4096, "writeOnly": true},
+          "clearApiKey": {"type": "boolean"}
+        },
+        "required": ["providerName", "endpointUrl", "model"],
+        "additionalProperties": false
+      },
+      "ProjectLlmSettings": {
+        "type": "object",
+        "properties": {
+          "projectId": {"type": "string", "format": "uuid"},
+          "providerName": {"type": "string"},
+          "endpointUrl": {"type": "string"},
+          "model": {"type": "string"},
+          "apiKeyConfigured": {"type": "boolean"},
+          "encryptionAvailable": {"type": "boolean"},
+          "allowedHosts": {"type": "array", "items": {"type": "string"}},
+          "version": {"type": "integer", "minimum": 0}
+        },
+        "required": ["projectId", "providerName", "endpointUrl", "model", "apiKeyConfigured",
+          "encryptionAvailable", "allowedHosts", "version"],
+        "additionalProperties": false
+      },
       "EnvironmentWrite": {
         "type": "object",
         "properties": {
@@ -3178,6 +3744,7 @@
         "properties": {
           "environmentId": {"type": "string", "minLength": 1},
           "commitSha": {"type": "string", "pattern": "^[a-fA-F0-9]{40}([a-fA-F0-9]{24})?$"},
+          "measureLatency": {"type": "boolean", "default": false},
           "testbed": {"$ref": "#/components/schemas/Testbed"}
         },
         "required": ["environmentId", "commitSha", "testbed"],
@@ -3189,6 +3756,7 @@
           "baselineRevisionId": {"type": "string", "minLength": 1},
           "candidateEnvironmentId": {"type": "string", "minLength": 1},
           "commitSha": {"type": "string", "pattern": "^[a-fA-F0-9]{40}([a-fA-F0-9]{24})?$"},
+          "measureLatency": {"type": "boolean", "default": false},
           "testbed": {"$ref": "#/components/schemas/Testbed"},
           "evidenceRefs": {
             "type": "array",
@@ -3204,10 +3772,11 @@
         "type": "object",
         "properties": {
           "commitSha": {"type": "string", "pattern": "^[a-fA-F0-9]{40}([a-fA-F0-9]{24})?$"},
+          "fixtureId": {"type": "string", "format": "uuid"},
           "source": {"type": "string", "enum": ["LOG", "DIFF"]},
-          "excerpt": {"type": "string", "minLength": 1, "maxLength": 16384}
+          "excerpt": {"type": "string", "minLength": 1, "maxLength": 64, "description": "Allowlisted diagnostic event code. Raw logs and diffs are rejected."}
         },
-        "required": ["commitSha", "source", "excerpt"],
+        "required": ["commitSha", "fixtureId", "source", "excerpt"],
         "additionalProperties": false
       },
       "RunEvidenceCreated": {
@@ -3370,19 +3939,45 @@
         "required": ["cases", "tasks"],
         "additionalProperties": false
       },
+      "LatencyTrends": {
+        "type": "object",
+        "required": ["points"],
+        "properties": {
+          "points": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "properties": {
+                "resultId": {"type": "string", "format": "uuid"},
+                "testCaseId": {"type": "string", "format": "uuid"},
+                "fixtureRevisionId": {"type": "string", "format": "uuid"},
+                "runId": {"type": "string", "format": "uuid"},
+                "environmentId": {"type": "string", "format": "uuid"},
+                "baselineId": {"type": "string", "format": "uuid"},
+                "name": {"type": "string"},
+                "completedAt": {"type": "string", "format": "date-time"},
+                "latency": {"$ref": "#/components/schemas/LatencySummary"}
+              }
+            }
+          }
+        }
+      },
       "LatencySummary": {
         "type": "object",
         "properties": {
           "status": {"type": "string", "enum": ["BASIC", "COMPARABLE", "INCOMPARABLE", "UNAVAILABLE"]},
           "baselineSampleCount": {"type": "integer", "minimum": 0},
           "candidateSampleCount": {"type": "integer", "minimum": 0},
-          "baselineMedianMs": {"type": "integer", "minimum": 0},
-          "candidateMedianMs": {"type": "integer", "minimum": 0},
+          "baselineMedianMs": {"type": "number", "minimum": 0},
+          "candidateMedianMs": {"type": "number", "minimum": 0},
           "deltaMs": {"type": "number"},
           "deltaPercent": {"type": "number"},
           "baselineP95Ms": {"type": "integer", "minimum": 0},
           "candidateP95Ms": {"type": "integer", "minimum": 0},
-          "exploratory": {"type": "boolean"}
+          "exploratory": {"type": "boolean"},
+          "measuredCaseCount": {"type": "integer", "minimum": 0},
+          "comparableCaseCount": {"type": "integer", "minimum": 0}
         },
         "required": ["status", "baselineSampleCount", "candidateSampleCount"],
         "additionalProperties": false
@@ -3415,6 +4010,7 @@
           "environmentVersion": {"type": "integer", "minimum": 1},
           "commitSha": {"type": "string", "pattern": "^[a-fA-F0-9]{40}([a-fA-F0-9]{24})?$"},
           "testbed": {"$ref": "#/components/schemas/Testbed"},
+          "measureLatency": {"type": "boolean"},
           "latency": {"$ref": "#/components/schemas/LatencySummary"},
           "progress": {"$ref": "#/components/schemas/Progress"},
           "agents": {"type": "array", "items": {"$ref": "#/components/schemas/RunAgentView"}},
@@ -3629,7 +4225,8 @@
             ]
           },
           "output": {"$ref": "#/components/schemas/DiagnosisOutput"},
-          "reasonCode": {"type": "string", "minLength": 1}
+          "reasonCode": {"type": "string", "minLength": 1},
+          "modelMetadata": {"type": "object"}
         },
         "required": ["resultId", "status"]
       },

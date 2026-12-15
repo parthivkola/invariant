@@ -2,9 +2,25 @@
 
 The pilot runs the Spring Boot control plane, PostgreSQL, Kafka and Caddy on one Amazon Elastic Compute Cloud (EC2) instance. Redis is optional. The public HTTPS edge serves the agent protocol, scoped CI endpoints and health. The React operator workspace runs through an authenticated AWS Systems Manager (SSM) tunnel. CI runs its candidate and Java agent together on the GitHub runner. No cloud network route to the candidate is needed. This topology uses SSM and the loopback workspace key for operator access. It leaves multi-user public browser sign-in for a later deployment.
 
-## 1. Create the account and verify eligibility
+## Use the existing Sydney pilot
 
-Choose the **Free Plan** and enable multi-factor authentication on the account. Open the AWS Console's **Cost and Usage** widget and verify that the account is on the Free Plan and has credits. AWS documents USD 100 in initial credits, up to USD 100 in additional activity credits, and a Free Plan ending after six months or when the credits are exhausted. Eligibility depends on your account. AWS lists `t3.small` as eligible for newer accounts. Select it only if the EC2 launch screen shows that eligibility in your chosen region. A 2 GiB burstable host with the included Java/Kafka heap settings is a starting point for this pilot. Review memory and credit use during the demo before deciding how long to leave it running. [Free Plan limits](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier.html) · [EC2 eligible types](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-free-tier-usage.html)
+The pilot was paused on 15 December 2026 with its disks and CloudFormation stack retained. The last recorded state is stack `invariant-pilot` with instance `i-09bde2f0529f35511` in `ap-southeast-2` stopped, no current public IP, and a retained encrypted disk. The prior health check returned `UP` before shutdown. These are the last recorded deployment facts; they are not a live status check. Current repository changes have not been deployed there. Start the instance and verify its current public IP, certificate, code version and health before using the tunnel or workflow. [Restart procedure](#6-recovery-and-teardown)
+
+Open the operator tunnel from a workstation with the AWS CLI profile `invariant` and the Session Manager plugin. If the tunnel is already open, use the existing local address.
+
+```sh
+aws ssm start-session --profile invariant --region ap-southeast-2 \
+  --target i-09bde2f0529f35511 --document-name AWS-StartPortForwardingSession \
+  --parameters '{"portNumber":["8081"],"localPortNumber":["18081"]}'
+```
+
+Open [the private UI](http://127.0.0.1:18081) and sign in with the pilot workspace key. On the original operator workstation the key is in `$HOME/.local/share/invariant/pilot/workspace-key`. On another workstation, use an authorized SSM shell and read the key from `/opt/invariant/.env` on the host. Keep it in private storage.
+
+The existing GitHub pilot already has an approved baseline and candidate. Go to [Invariant release gate](https://github.com/parthivkola/invariant/actions/workflows/invariant-gate.yml), select **Run workflow**, and choose a scenario. The staging CI token was set to expire on **16 December 2026 at 07:44 UTC**. Rotate it before another run after that time. The setup sections below are for a new installation or a replacement credential.
+
+## 1. Create the project and verify eligibility
+
+Choose the **Free Plan** and enable multi-factor authentication on your sign-in. In AWS Settings, check **Billing** for the project plan and remaining credits. Confirm the selected Region under **View all projects → Overview → Additional Info → Region**. AWS documents USD 100 in initial credits, up to USD 100 in additional activity credits, and a Free Plan ending after six months or when the credits are exhausted. Eligibility depends on your account. AWS lists `t3.small` as eligible for newer accounts. Select it only if the EC2 launch screen shows that eligibility in your chosen region. A 2 GiB burstable host with the included Java/Kafka heap settings is a starting point for this pilot. Review memory and credit use during the demo before deciding how long to leave it running. [Free Plan limits](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier.html) · [EC2 eligible types](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-free-tier-usage.html)
 
 Use a test subdomain you already control, or use the EC2 public IPv4 directly. Caddy requests the Let’s Encrypt short-lived profile, which issues IP certificates without a domain. The configured default TLS server name also lets clients that omit server name indication select that certificate. If the address changes after a stop/start, update `INVARIANT_PUBLIC_HOST` on EC2, recreate the edge service, wait for its replacement certificate, and update the GitHub variable before another run. [Let’s Encrypt IP certificates](https://letsencrypt.org/2026/01/15/6day-and-ip-general-availability) Check account availability and pricing before adding DNS hosting, public addresses or storage. The configuration needs one instance, an encrypted Elastic Block Store (EBS) volume, its public address, and optionally temporary private object storage to transfer the build. No load balancer, managed data services or NAT gateway is needed for this topology. GitHub Actions usage is separate. Check the AWS credit balance and any cost estimate before creating resources. [AWS EC2 estimates](https://docs.aws.amazon.com/pricing-calculator/latest/userguide/ec2-estimates.html) · [GitHub Actions billing](https://docs.github.com/en/actions/concepts/billing-and-usage)
 
@@ -48,18 +64,18 @@ Transfer the bundle using an approved private path. For example, upload to a pri
 sudo apt-get update
 sudo apt-get install -y docker.io docker-compose-v2 openjdk-21-jre-headless openssl
 sudo systemctl enable --now docker
-sudo useradd --system --no-create-home --shell /usr/sbin/nologin invariant
+getent passwd invariant >/dev/null || sudo useradd --system --no-create-home --shell /usr/sbin/nologin invariant
 sudo install -d -m 0755 /opt/invariant /opt/invariant/backend /opt/invariant/backend/target
 sudo tar --no-same-owner -xzf /tmp/invariant-pilot.tar.gz -C /opt/invariant
 sudo chmod 0755 /opt/invariant/backend /opt/invariant/backend/target
 sudo chmod 0644 /opt/invariant/backend/target/invariant-backend-0.1.0-SNAPSHOT.jar
 sudo -u invariant test -r /opt/invariant/backend/target/invariant-backend-0.1.0-SNAPSHOT.jar
 cd /opt/invariant
-sudo install -m 0600 deployment/ec2/env.example .env
+if ! sudo test -f .env; then sudo install -m 0600 deployment/ec2/env.example .env; fi
 sudoedit .env
 ```
 
-In `.env`, set `INVARIANT_PUBLIC_HOST` to the public IPv4 address or DNS hostname without a scheme. Set unique values for `INVARIANT_DB_PASSWORD` and `INVARIANT_LOCAL_WORKSPACE_KEY` using separate outputs from `openssl rand -hex 24`. Keep the workspace key in your password manager for operator sign-in. The systemd manager reads the protected environment file.
+In `.env`, set `INVARIANT_PUBLIC_HOST` to the public IPv4 address or DNS hostname without a scheme. Set unique values for `INVARIANT_DB_PASSWORD` and `INVARIANT_LOCAL_WORKSPACE_KEY` using separate outputs from `openssl rand -hex 24`. Keep the workspace key in your password manager for operator sign-in. The systemd manager reads the protected environment file. To enable project-owned diagnosis credentials, set a stable `INVARIANT_LLM_ENCRYPTION_KEY` (32 random bytes encoded as Base64) and add only approved provider hostnames to `INVARIANT_LLM_ALLOWED_HOSTS`. Do not regenerate the encryption key while PostgreSQL contains encrypted provider credentials.
 
 ```sh
 cd /opt/invariant
@@ -131,27 +147,35 @@ Keep the session open and open `http://127.0.0.1:18081` in the browser. The loca
    ```
 
 6. Capture with the full Git commit SHA for reference, seed `gate-1`, dependency `demo-1`, settings `demo-1` and concurrency 1. Review the body and approve with a rationale. Record the approved baseline ID and candidate environment ID.
-7. Issue the short-lived CI credential using the tunneled member API. In a workstation shell with the tunnel active, export the local workspace key and set the project ID. Supply the resulting credential only to GitHub's `INVARIANT_CI_TOKEN` secret.
+7. Issue the short-lived CI credential using the tunneled member API. In a workstation shell with the tunnel active, export the local workspace key and set the project ID. The GitHub CLI must be signed in with permission to manage the repository secret. For a new token, leave `old_token_id` unset. For rotation, set it to the token ID returned by the member token list or the previous issuance.
 
    ```sh
-   operator=http://127.0.0.1:18081/api/v1
-   cookies=$(mktemp)
-   csrf=$(printf '%s' "$INVARIANT_LOCAL_WORKSPACE_KEY" | jq -Rs '{key:.}' |
-     curl -fsS -c "$cookies" -H 'Content-Type: application/json' --data-binary @- "$operator/local-session" |
-     jq -er .csrfToken)
-   jq -n --arg expiry "$(date -u -d '24 hours' +%FT%TZ)" \
-     '{name:"GitHub demo",scopes:["runs:submit","runs:read","agents:bootstrap"],expiresAt:$expiry}' |
-     curl -fsS -b "$cookies" -H "X-CSRF-Token: $csrf" -H 'Content-Type: application/json' \
-       --data-binary @- "$operator/projects/$project_id/ci-tokens"
-   rm -f "$cookies"
-   unset csrf
+   (
+     set -euo pipefail
+     umask 077
+     operator=http://127.0.0.1:18081/api/v1
+     repo=parthivkola/invariant
+     credentials=$(mktemp -d)
+     trap 'rm -r -- "$credentials"' EXIT
+     csrf=$(printf '%s' "$INVARIANT_LOCAL_WORKSPACE_KEY" | jq -Rs '{key:.}' |
+       curl -fsS -c "$credentials/cookies" -H 'Content-Type: application/json' \
+         --data-binary @- "$operator/local-session" | jq -er .csrfToken)
+     jq -n --arg expiry "$(date -u -d '24 hours' +%FT%TZ)" --arg old "${old_token_id:-}" \
+       '{name:"GitHub demo",scopes:["runs:submit","runs:read","agents:bootstrap"],expiresAt:$expiry}
+        + (if $old != "" then {replacesTokenId:$old} else {} end)' |
+       curl -fsS -b "$credentials/cookies" -H "X-CSRF-Token: $csrf" \
+         -H 'Content-Type: application/json' --data-binary @- "$operator/projects/$project_id/ci-tokens" \
+         > "$credentials/token.json"
+     jq -er .credential "$credentials/token.json" | gh secret set INVARIANT_CI_TOKEN --repo "$repo"
+     jq '{id:.token.id,expiresAt:.token.expiresAt}' "$credentials/token.json"
+   )
    ```
 
-   Save the token ID for revocation. To revoke later use the same login flow and `POST /api/v1/ci-tokens/{tokenId}/revoke` with the refreshed cookie and CSRF header.
+   Save the replacement ID and verify a gate run. Then use the same sign-in flow and `POST /api/v1/ci-tokens/{tokenId}/revoke` with the cookie and CSRF header to revoke the previous token. Rotation with `replacesTokenId` preserves the CI identity and ownership of its runs. Replacing the GitHub secret alone leaves the old token active until revocation or expiry.
 
 ## 5. Run the GitHub Actions workflow
 
-Push the reviewed Part 5 changes to your repository's default branch. In GitHub **Settings → Secrets and variables → Actions**, create the secret `INVARIANT_CI_TOKEN` and variables `INVARIANT_BACKEND_URL`, `INVARIANT_BASELINE_ID` and `INVARIANT_CANDIDATE_ID`. Use the HTTPS public origin. Run **Actions → Invariant release gate → Run workflow** on a trusted revision. Keep repository/workflow access limited to code trusted with its CI secret. [GitHub Actions secure use](https://docs.github.com/en/actions/reference/security/secure-use)
+Push the reviewed Part 5 changes to your repository's default branch. In GitHub **Settings → Secrets and variables → Actions**, create the secret `INVARIANT_CI_TOKEN` and variables `INVARIANT_BACKEND_URL`, `INVARIANT_BASELINE_ID` and `INVARIANT_CANDIDATE_ID`. Set `INVARIANT_BACKEND_URL` to the public origin without `/api/v1`, `INVARIANT_BASELINE_ID` to the approved snapshot ID, and `INVARIANT_CANDIDATE_ID` to the candidate environment ID. Run **Actions → Invariant release gate → Run workflow** on a trusted revision. Keep repository/workflow access limited to code trusted with its CI secret. [GitHub Actions secure use](https://docs.github.com/en/actions/reference/security/secure-use)
 
 - Choose **clean / start**. The runner starts and seeds the candidate on a random loopback port, submits the pinned replay, starts the scoped worker, and passes only on a terminal PASS. Check the JSON and JUnit XML artifact.
 - Choose **breaking / start**. The synthetic candidate omits `active`. Expect FAIL at `/active`, a failed workflow and both reports. These two seed modes exercise opposite gate outcomes using the demo target. For a release pipeline exercise two actual candidate commits and make the release job depend on the gate.
@@ -188,4 +212,4 @@ The local pilot was tested with real PostgreSQL, Kafka, Caddy HTTPS and the Java
 | [Breaking seeded candidate](https://github.com/parthivkola/invariant/actions/runs/49490802596) | FAIL at `/active`, JSON and JUnit XML still uploaded and checked. |
 | [Unavailable worker](https://github.com/parthivkola/invariant/actions/runs/49490809913) | ERROR at the 15-minute deadline with zero attempts. The gate failed and uploaded both reports. JUnit recorded one error. |
 
-The pilot remains running at the operator’s request. For this deployment, the [public health endpoint](https://52.62.163.180/actuator/health) serves the EC2 IP, and SSM targets `i-09bde2f0529f35511` in `ap-southeast-2`. The temporary GitHub CI credential was configured to expire on 16 December 2026 at 07:44 UTC. Rotate it before running the gate after that time. Approximate Sydney list cost for 730 hours is USD 19.27 for compute, USD 1.92 for 20 GiB of gp3 disk, and USD 3.65 for one public IPv4 address, about USD 25 before applicable credits, data transfer, backups or tax. The AWS Free Plan credit balance was USD 100 at preflight. Cloud and GitHub usage are tracked separately. [Sydney instance and storage estimate](https://cloud-credits.org/prices/ec2/t3-small/ap-southeast-2) · [EC2 billing lifecycle](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html)
+The pilot was paused at the operator’s request after the hosted acceptance. The public health check used `52.62.163.180`, and SSM targets `i-09bde2f0529f35511` in `ap-southeast-2`. The temporary GitHub CI credential was configured to expire on 16 December 2026 at 07:44 UTC. Rotate it before running the gate after that time. Approximate Sydney list cost for 730 hours is USD 19.27 for compute, USD 1.92 for 20 GiB of gp3 disk, and USD 3.65 for one public IPv4 address, about USD 25 before applicable credits, data transfer, backups or tax. The AWS Free Plan credit balance was USD 100 at preflight. Cloud and GitHub usage are tracked separately. [Sydney instance and storage estimate](https://cloud-credits.org/prices/ec2/t3-small/ap-southeast-2) · [EC2 billing lifecycle](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html)

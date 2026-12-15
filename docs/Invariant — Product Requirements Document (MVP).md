@@ -1,12 +1,12 @@
 # Invariant
 
-## Product Requirements Document \| MVP v1.2 \| 12 December 2026
+## Product Requirements Document | MVP v1.3 | 15 December 2026
 
-Status: Hybrid deployment approved on 12 December 2026 (v1.2). The v1.1 functional scope and evaluation targets remain unless amended here. Target: 10–14 development days is an aggressive planning estimate, not a commitment; prioritize a secure single-workspace hybrid vertical slice and re-estimate after integration.
+Status: v1.3 updates the hosting and customer-access requirement: one cost-conscious Invariant-operated AWS control plane serves multiple customer workspaces; customers authenticate to Invariant and run agents in their own network or CI. Use an Amazon Cognito user pool as the OIDC identity provider, with a server-side authorization-code flow and secure application session; do not create an identity pool because clients do not need direct AWS credentials. This supersedes v1.2's single-trusted-workspace assumption and deferral of tenant isolation. Other functional requirements and evaluation targets remain unless amended here. The earlier 10–14 day estimate is no longer valid; re-estimate after the identity and tenant model are designed.
 
 # 1\. Product overview
 
-Invariant is an API regression intelligence platform that replays saved HTTP requests against a candidate application version, compares its behavior with an approved baseline, identifies breaking changes and explains likely causes using relevant logs and code changes. It integrates with CI/CD so regressions are detected before deployment, rather than after users encounter them. The hosted AWS control plane manages configuration, scheduling and reports; a client-side execution agent captures and replays APIs inside the client's network.
+Invariant is an API regression intelligence platform that replays saved HTTP requests against a candidate application version, compares its behavior with an approved baseline, identifies breaking changes and explains likely causes using relevant logs and code changes. It integrates with CI/CD so regressions are detected before deployment, rather than after users encounter them. Invariant operates one public HTTPS control plane on AWS for all customers. Each customer signs in to that service and runs one or more client-side execution agents inside their own network or CI. Customers do not deploy an Invariant control plane or AWS data services.
 
 ## Problem and opportunity
 
@@ -14,31 +14,31 @@ Conventional tests often miss response-contract drift, unexpected value changes 
 
 ## Target users
 
-Backend and full-stack engineers: validate changes before merge. QA engineers: curate repeatable API scenarios and investigate failures. DevOps/SRE engineers: enforce release gates and examine latency trends. MVP uses a single trusted workspace with developer access and a scoped CI token; enterprise role administration is deferred.
+Backend and full-stack engineers validate changes before merge. QA engineers curate repeatable API scenarios and investigate failures. DevOps/SRE engineers enforce release gates and examine latency trends. Each customer organization has an isolated workspace, authenticated team members, projects, environments, fixtures, agents and CI credentials. Fine-grained enterprise role administration and organization-wide policy controls are deferred; basic workspace membership and owner/member permissions are required.
 
 ## Goals and non-goals
 
-Goals: reproduce API behavior consistently; detect meaningful schema, response and latency regressions; make evidence actionable; automate a deterministic CI gate; demonstrate reliable job handling and measurable evaluation.
+Goals: reproduce API behavior consistently; detect meaningful schema, response and latency regressions; make evidence actionable; automate a deterministic CI gate; provide one centrally operated service with authenticated, isolated customer workspaces; demonstrate reliable job handling and measurable evaluation.
 
-Non-goals: production traffic interception, hosting or provisioning client applications, distributed tracing, autonomous repair, general multi-tenant SaaS, production-scale load testing, automatic baseline approval, GraphQL/gRPC/WebSockets and arbitrary multi-step dependency graphs.
+Non-goals: production traffic interception, hosting or provisioning client applications, distributed tracing, autonomous repair, enterprise-customizable role hierarchies, production-scale load testing, automatic baseline approval, GraphQL/gRPC/WebSockets and arbitrary multi-step dependency graphs. Customer workspace isolation is in scope; enterprise governance and a customer's application hosting are not.
 
 # 2\. MVP scope and priorities
 
-P0 (release-blocking): project/environment configuration, manual JSON/HTTP fixture import, baseline capture and approval, replay engine, deterministic comparator, asynchronous Kafka tasks, retry and idempotency controls, persistent run history, dashboard, and GitHub Actions release gate. Hybrid P0 also requires an AWS-hosted single-workspace control plane, project-scoped agent enrollment, outbound HTTPS task claiming, local credentials, sanitized result submission and agent failure recovery.
+P0 (release-blocking): authenticated customer identity and workspace membership; tenant isolation across APIs, database access, background work, reports and exports; secure customer onboarding; project/environment configuration; manual JSON/HTTP fixture import; baseline capture and approval; replay engine; deterministic comparator; asynchronous Kafka tasks; retry and idempotency controls; persistent run history; dashboard; and GitHub Actions release gate. The service is one AWS-hosted control plane. Customer agents run in customer-controlled compute, enroll with project/environment scope, claim work over outbound HTTPS, use local credentials, submit sanitized results and recover safely from failures. Customers do not need AWS accounts or AWS deployments to use Invariant.
 
 P1 (required for the full 14-day MVP; thin vertical slice): AI diagnosis with sanitized log excerpts and commit diff, evidence links, uncertainty and fallback; latency checks with repeated samples; basic run trend chart. Implement after P0 is stable. If the schedule compresses to 10 days, reduce AI polish and dashboard breadth, not correctness of comparison or CI.
 
-P2 (post-MVP): intelligent test generation, simultaneous two-target differential execution, OpenAPI import, proxy recording, production shadow traffic, advanced contract policies, multi-step scenarios, trace ingestion, GitHub App, Slack notifications, RBAC, multi-tenant isolation, enterprise agent fleet management and managed client application provisioning.
+P2 (post-MVP): intelligent test generation, simultaneous two-target differential execution, OpenAPI import, proxy recording, production shadow traffic, advanced contract policies, multi-step scenarios, trace ingestion, GitHub App, Slack notifications, fine-grained RBAC, enterprise agent fleet management and managed client application provisioning.
 
 # 3\. End-to-end user workflow
 
-1\. Create a project, register reference/candidate environment aliases and allowlists, enroll a project-scoped client agent, and configure target URLs and secret references locally. Client or CI starts and seeds target applications; Invariant does not provision them.
+1\. A customer visits the public Invariant site, creates or accepts an organization/workspace invitation, verifies identity, and signs in. The workspace owner creates a project and reference/candidate environments. They download an Invariant-published, versioned and verifiable agent package or use a documented CI action/container. The owner creates a short-lived enrollment secret scoped to the project and selected environments, then delivers it securely to the agent host. The customer configures target URLs and secret references locally. Client or CI starts and seeds target applications; Invariant does not provision them. The customer does not create an AWS account or deploy Invariant infrastructure.
 
 2\. Add test cases using a method, relative path, query, headers, JSON body and comparison policy. Validate input and run a baseline capture against the known-good version.
 
 3\. Review captured status, schema, body and latency samples. Approve a named, immutable baseline revision.
 
-4\. Start replay from UI or GitHub Actions with baseline revision, candidate environment ID and commit SHA; return a run ID. CI starts the candidate and its dependencies before submission, then launches an authorized agent in the same network.
+4\. Start replay from UI or GitHub Actions with baseline revision, candidate environment ID and commit SHA; return a run ID. CI starts the candidate and its dependencies before submission, then launches an authorized agent in the same network. Credentials and agent permissions are limited to the customer's workspace, project, environment bindings and (for CI agents) the submitted run.
 
 5\. Cloud dispatch consumes Kafka events and makes durable tasks available. Client agent claims tasks over outbound HTTPS, resolves local target configuration and credentials, executes and compares using pinned policies, redacts results and submits them to the control plane. Dashboard displays progress and terminal verdict.
 
@@ -48,9 +48,17 @@ P2 (post-MVP): intelligent test generation, simultaneous two-target differential
 
 # 4\. Functional requirements and acceptance criteria
 
+## FR-00 \| Customer identity, workspace access and tenant isolation (P0)
+
+Provide a public HTTPS sign-in and onboarding path using an Amazon Cognito user pool and OpenID Connect (OIDC) authorization-code flow. Keep the browser on a secure, server-managed application session; the backend validates the identity-provider response and maps its stable subject to an Invariant user. Do not put a Cognito app-client secret in browser code or give browsers AWS credentials. A customer identity belongs to an organization/workspace through an explicit membership record. Define at least `OWNER` and `MEMBER`: owners can invite/revoke members, manage workspace projects, issue/revoke project agent enrollments and CI credentials; members can use only the workspace operations granted by the product. Require verified identity before granting workspace access. Support invitation expiry, acceptance, revocation, and owner recovery without exposing another tenant's records.
+
+Every tenant-owned row and operation must be scoped to the authenticated workspace. Enforce ownership in API authorization and data access, including nested resources, pagination/counts, import previews, idempotency receipts, background tasks, evidence, reports, downloads, diagnosis and audit events. Do not trust a workspace/project ID supplied by the browser as proof of access. Separate system operators from customer members; operator access must be audited and use a private administrative path.
+
+Acceptance: two independent customer workspaces cannot read, infer through counts, mutate, enroll agents against, or download each other's data. Repeat these checks for browser, CI token, agent, report/export, import commit, background execution and retry paths. A missing or revoked membership denies access. No customer can create or manage AWS infrastructure through this product.
+
 ## FR-01 \| Project, environments and test cases (P0)
 
-Create/list/edit projects and test cases; register environment aliases, agent routing, timeouts, allowed hosts and secret reference names. Actual target URLs may be mapped locally (including localhost); target credentials never enter the hosted control plane. GET by default; mutations require isolated/resettable test data. Store immutable fixture revisions.
+Within the authenticated workspace, create/list/edit projects and test cases; register environment aliases, agent routing, timeouts, allowed hosts and secret reference names. Actual target URLs may be mapped locally (including localhost); target credentials never enter the hosted control plane. GET by default; mutations require isolated/resettable test data. Store immutable fixture revisions. Every resource belongs to exactly one customer workspace and cannot be transferred by changing a request ID.
 
 Acceptance: a user can create a project and at least 10 valid test cases, reject malformed URLs and unsupported methods, import valid JSON fixtures, and execute them without exposing credentials in stored results.
 
@@ -86,7 +94,7 @@ Acceptance: each seeded regression has a traceable rule; optional additions do n
 
 ## FR-06 \| Task management and reliability (P0)
 
-PostgreSQL is authoritative for runs, attempts, results and tasks. Transactional outbox publishes Kafka events; cloud dispatcher durably marks tasks dispatchable before acknowledging offsets. Client agents never connect to Kafka, Redis or PostgreSQL: authenticated outbound HTTPS claim/heartbeat/result endpoints manage atomic leases and fencing. Redis caches progress and rate limits; it is not canonical state.
+PostgreSQL is authoritative for runs, attempts, results and tasks. Every tenant-owned record has an enforced workspace/project owner. Transactional outbox publishes Kafka events; cloud dispatcher durably marks tasks dispatchable before acknowledging offsets. Client agents never connect to Kafka, Redis or PostgreSQL: authenticated outbound HTTPS claim/heartbeat/result endpoints manage atomic leases and fencing and derive workspace/project/environment scope from the agent credential. Redis caches progress and rate limits; it is not canonical state.
 
 Use unique task key (runId, testCaseRevisionId, sampleIndex); unique result constraints and conditional writes prevent duplicate results. Recover expired leases through a scheduled reconciliation task. Retry transient infrastructure errors at most twice with backoff; persist every attempt. Do not retry schema/status mismatches or mutation calls with uncertain outcomes. Default to no automatic retry on target HTTP errors to preserve regression evidence. Exhausted tasks enter a terminal error/dead-letter workflow.
 
@@ -98,7 +106,9 @@ For a failed case, assemble a bounded evidence bundle containing comparator find
 
 Diagnosis is advisory and asynchronous; never changes the deterministic verdict, edits code, approves baselines or gates deployment. If evidence is unavailable, return insufficient evidence. If the LLM fails, preserve deterministic findings and surface diagnosis status. Redact credentials and sensitive payloads before sending anything to the model; disable external analysis when prohibited.
 
-Acceptance: for seeded failures, diagnosis cites existing evidence IDs, distinguishes hypothesis from confirmed observation and can abstain; invalid evidence references are rejected; unavailable AI does not delay or change CI outcomes.
+Customers may configure their own provider credentials per workspace/project. The backend must use a provider adapter boundary rather than assume one vendor's wire protocol. Support native adapters for the explicitly documented providers and an OpenAI-compatible custom endpoint where applicable. Store keys encrypted at rest, never return them from read APIs, constrain endpoint destinations to the service's configured allowlist, and show the saved-key state without revealing the key. Provider choice, endpoint and model are workspace-owned settings; credentials must never be shared across tenants. Adding a provider requires a bounded request/response adapter and contract tests. A provider with no adapter must be clearly reported as unsupported rather than silently treated as compatible.
+
+Acceptance: for seeded failures, diagnosis cites existing evidence IDs, distinguishes hypothesis from confirmed observation and can abstain; invalid evidence references are rejected; unavailable AI does not delay or change CI outcomes. Verify each supported provider adapter using stubbed protocol responses, key-redaction checks, malformed/provider-error responses and at least one live opt-in evaluation per provider before claiming support.
 
 ## FR-08 \| CI/CD integration (P0)
 
@@ -133,13 +143,13 @@ Baselines: revision list, capture action, preview of expected response and sampl
 
 Run detail: progress indicator, commit and baseline metadata, severity filters, case table, final verdict, report export. Case detail: side-by-side normalized JSON, highlighted pointers, status and timing comparison, attempts and AI diagnosis evidence drawer.
 
-Settings: scoped CI token and agent enrollment/revocation, agent online/last-seen status, environment routing and host allowlists, timeout/concurrency defaults and LLM opt-in. Show agent offline/misconfigured states. Actual target secrets are managed locally, never entered in hosted UI.
+Settings: workspace membership/invitations and ownership; scoped CI token and agent enrollment/revocation; agent online/last-seen status; environment routing and host allowlists; timeout/concurrency defaults; and LLM opt-in. Show agent offline/misconfigured states. Actual target secrets are managed locally, never entered in hosted UI. UI and APIs must derive accessible workspace from signed-in identity, not a client-selected tenant ID alone.
 
 # 6\. Approved system architecture
 
-AWS control plane: React UI → Spring Boot REST API → PostgreSQL (canonical state/outbox) → Kafka → cloud dispatcher; Redis caches progress and rate limits; cloud diagnosis worker consumes sanitized evidence only. Client execution plane: lightweight Java agent → local reference/candidate HTTP services. Agent initiates HTTPS claims, heartbeats and result submission to the API; no direct access to cloud databases or broker. CI triggers runs and consumes final verdict.
+Shared AWS-hosted control plane: public HTTPS edge → React UI and Spring Boot REST API → identity provider for sign-in → PostgreSQL (canonical state/outbox) → Kafka → cloud dispatcher; Redis caches progress and rate limits; cloud diagnosis worker consumes sanitized evidence only. Customer data is partitioned by workspace and every API/worker/database operation enforces that boundary. Customer execution plane: versioned Invariant Java agent → local reference/candidate HTTP services. Agent initiates HTTPS enrollment, heartbeats, claims and result submission to the API; it has no direct access to cloud databases or broker. CI triggers runs and consumes final verdict. Customers access one Invariant service; they do not deploy its AWS control plane.
 
-Use a modular monolith with API and cloud dispatcher/diagnosis profiles, plus a separately packaged client agent sharing fixture/comparison libraries but no database or Kafka credentials. Docker Compose supports local development; AWS hosts the control plane. Client/CI provides target and agent compute. No Kubernetes or separate microservices required.
+Use a modular monolith with API and cloud dispatcher/diagnosis profiles, plus a separately packaged client agent sharing fixture/comparison libraries but no database or Kafka credentials. Docker Compose supports local development; one AWS deployment hosts the multi-workspace control plane. Amazon Cognito user pools provide identity only; the application database owns workspace membership and authorization. Client/CI provides target and agent compute. No per-customer AWS deployment, Kubernetes or separate product microservices are required.
 
 ## Technology responsibilities
 
@@ -161,15 +171,17 @@ Run: QUEUED → RUNNING → COMPLETED or ERROR; final verdict PASS/FAIL/INCONCLU
 
 # 7\. Non-functional requirements
 
-Security: single trusted workspace, authenticated UI/API, distinct scoped hashed CI and agent tokens, enrollment/revocation, TLS and authorization on every claim/result. Agent resolves target secrets from local environment or secret manager only; no target credentials in cloud fixtures, logs or reports. Enforce local target allowlists, DNS/IP validation, disabled redirects, payload and concurrency limits; block metadata/link-local and unapproved hosts. Explicitly allow approved localhost/private test targets only in the client agent. Redact before upload; cloud revalidates. Treat agent results as trusted-workspace evidence, not cryptographic proof of correct execution.
+Security: public customer authentication over HTTPS; organization/workspace membership; strict tenant isolation for every user, CI, agent and operator path; separate audited operator access; and distinct scoped hashed CI and agent credentials with expiry/revocation. Use standard OIDC authentication, secure session handling and CSRF protection for browser writes. Agent resolves target secrets from local environment or secret manager only; no target credentials in cloud fixtures, logs or reports. Enforce local target allowlists, DNS/IP validation, disabled redirects, payload and concurrency limits; block metadata/link-local and unapproved hosts. Explicitly allow approved localhost/private test targets only in the client agent. Redact before upload; cloud revalidates. Treat agent results as customer-submitted evidence, not cryptographic proof of correct execution. Never use the local shared workspace key as a public authentication mechanism.
 
 Reliability: bounded concurrency, durable outcomes, idempotent database writes, retry budgets and recovery leases. Run creation and status reads continue independently of LLM availability. Avoid unbounded queue growth via run and case limits.
 
 Observability: structured logs with run/task/correlation IDs; counters for runs, task retries, errors and queue backlog; histograms for request durations and processing overhead. Expose health checks for service and dependency readiness.
 
+Cost efficiency: optimize the shared service for low idle and predictable pilot costs. Start with the smallest topology that meets security and measured reliability needs; keep PostgreSQL, Kafka and Redis private and avoid a NAT gateway or per-customer control-plane stack. Prefer client/CI compute for target execution. Make Redis optional, scale worker capacity from measured queue/latency data, enforce per-workspace run/case/concurrency quotas, and set spend alerts before enabling hosted customers. Document compute, storage, public IPv4, backups, logs, data transfer, Cognito and optional LLM cost drivers. Do not promise free-tier eligibility or production availability from a pilot-sized instance. Retain enough redundancy and backup for customer data; lower cost must not bypass tenant isolation, TLS, secret protection or recovery requirements.
+
 Privacy and retention: use synthetic/staging fixtures; default retention 30 days for execution payloads/logs, configurable; keep approved baseline revisions until explicitly retired. Limit response body to 1 MiB, redact secrets at ingestion, and avoid logging complete payloads.
 
-Usability: accessible controls, errors, progress polling and diffs. Deployment: local Docker Compose for development and an AWS-hosted HTTPS control plane for the hybrid demo; client installs only the agent or runs its container in CI. No provisioning of client applications.
+Usability: accessible public sign-in, workspace onboarding/invitation, clear agent installation/enrollment instructions, errors, progress polling and diffs. Deployment: local Docker Compose for development and one AWS-hosted HTTPS control plane for all customer workspaces; client installs only the agent or runs it in CI. No per-customer Invariant deployment and no provisioning of client applications.
 
 # 8\. Evaluation plan and release targets
 
@@ -201,7 +213,7 @@ Days 5–6: implement Kafka/outbox, cloud dispatch, agent claim/heartbeat/result
 
 Days 7–8: build dashboard, project/fixture/baseline forms, run details, diff viewer and report export; connect UI to real API. Exit: full baseline-to-report workflow works.
 
-Days 9–10: deploy single-workspace AWS control plane over HTTPS, integrate GitHub Actions client agent and private candidate, security hardening and integration tests. Exit: clean and breaking builds behave correctly; no external target secrets cross the boundary.
+The original day-by-day schedule is superseded by v1.3's hosted identity and tenant-isolation requirement. Re-plan around the customer identity/workspace boundary first, then tenant-aware persistence and tests, secure agent distribution/onboarding, and only then reconnect the existing execution workflow and deploy the shared control plane. Do not expose customer signup before cross-tenant acceptance tests pass.
 
 Days 11–12: integrate evidence ingestion and structured LLM diagnosis, repeated latency checks and optional trend chart. Exit: diagnosis cites evidence and fails gracefully.
 
@@ -209,15 +221,15 @@ Days 13–14: run benchmark/evaluation suite, fix defects, record results, prepa
 
 # 10\. Risks, dependencies and implementation decisions
 
-Schedule: Kafka, UI and AI integration can overrun a solo 14-day window. Keep one modular backend and limit AWS infrastructure to a single-workspace demo; hybrid authentication, redaction and connectivity add risk, so re-estimate rather than remove security or gate correctness. False positives: use explicit field policies and reviewed baselines; avoid automatically accepting candidate responses. Replay side effects: use read-only cases or isolated resettable environments. Flaky latency: compare under matching conditions and keep default latency findings advisory. LLM hallucinations/privacy: evidence IDs, bounded sanitized context, abstention and no AI-dependent gate.
+Schedule: hosted identity and tenant boundaries are foundational and make the original solo 10–14 day estimate obsolete. Keep one modular backend and one AWS service; do not solve customer onboarding by asking every customer to deploy AWS. Choose an identity provider, threat-model organization/workspace ownership, and test tenant isolation before public launch. Hybrid authentication, redaction and connectivity add risk, so re-estimate rather than remove security or gate correctness. False positives: use explicit field policies and reviewed baselines; avoid automatically accepting candidate responses. Replay side effects: use read-only cases or isolated resettable environments. Flaky latency: compare under matching conditions and keep default latency findings advisory. LLM hallucinations/privacy: evidence IDs, bounded sanitized context, abstention and no AI-dependent gate.
 
-Dependencies: AWS account/budget and HTTPS endpoint; GitHub runner; client-controlled known-good/candidate services, local test credentials and reproducible data; Docker; optional LLM provider. Locked: hybrid AWS control plane \+ client agent, single trusted workspace, local Compose development, default latency/severity policies and 30-day configurable retention. Open: AWS service sizing, exact agent packaging/enrollment protocol, physical schema, JSON Schema dialect and LLM budget. Enterprise multi-tenancy and client application provisioning are deferred.
+Dependencies: one AWS deployment and public HTTPS hostname operated by Invariant; Amazon Cognito user pool; GitHub runner; customer-controlled known-good/candidate services, local test credentials and reproducible data; Docker; optional LLM provider. Locked: centrally hosted control plane \+ customer-side agent, customer workspace isolation, cost-conscious shared infrastructure, local Compose development, default latency/severity policies and 30-day configurable retention. Open: AWS service sizing, exact signed agent distribution channel, physical tenant schema, JSON Schema dialect and LLM budget. Customers are not expected to provision Invariant on AWS; client application provisioning remains out of scope.
 
 # 11\. Definition of done and demonstration
 
-Release only when a reviewer can configure a project, capture and approve a baseline, run a candidate replay, see a correct deterministic verdict and field-level diff, recover from duplicate/retried tasks, and exercise both CI outcomes. P1 release additionally requires an evidence-linked diagnosis with failure fallback and repeated latency comparison. Deliver source repository, README, Docker Compose, architecture/data diagrams, API contract, sample fixtures, CI workflow, automated tests, evaluation report with actual measurements, and known limitations. Release also requires AWS control plane communicating with a CI-side agent against a private candidate, successful agent revocation/recovery, local credential canary tests, and documented deployment/teardown and cost boundaries.
+Release only when a customer can sign in to the shared public service, create or join an isolated workspace, configure a project, securely download/enroll/revoke an agent, capture and approve a baseline, run a candidate replay, see a correct deterministic verdict and field-level diff, recover from duplicate/retried tasks, and exercise both CI outcomes. Automated tests must prove one tenant cannot access another tenant's records through browser, CI, agent, history, exports, evidence, imports or background processing. P1 release additionally requires an evidence-linked diagnosis with failure fallback and repeated latency comparison. Deliver source repository, README, Docker Compose, architecture/data diagrams, API contract, sample fixtures, CI workflow, automated tests, evaluation report with actual measurements, and known limitations. Release also requires one AWS control plane communicating with customer-side agents against private candidates, successful agent revocation/recovery, local credential canary tests, and documented deployment/teardown and cost boundaries.
 
 Demo script: run a clean candidate against the baseline; introduce a missing required field and a controlled delay; trigger GitHub Actions; observe the blocking schema finding and latency warning; inspect the case diff and correlated diagnosis; fix the change and rerun to PASS. No automatic baseline replacement.
 
-Approval checkpoint: v1.0 approved 10 December; v1.1 testing/baseline amendment 11 December; v1.2 hybrid architecture explicitly approved 12 December 2026\. Proceed with updated ADD, agent protocol/API contracts, physical schema and UI changes. Preserve previous evaluation targets; report actual measurements and limitations.
+Approval checkpoint: v1.0 approved 10 December; v1.1 testing/baseline amendment 11 December; v1.2 hybrid architecture explicitly approved 12 December 2026; v1.3 changes the hosting/customer model to one shared Invariant-operated control plane with authenticated, tenant-isolated customer workspaces and client-side agents. This v1.3 change requires the architecture, identity/tenant schema, API contracts, onboarding UI and deployment plan to be reconciled before implementation. Preserve previous evaluation targets; report actual measurements and limitations.
 

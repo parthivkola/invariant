@@ -1,0 +1,58 @@
+name: Publish signed agent
+
+on:
+  push:
+    tags: ['agent-v*']
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@0f481fcb613427c0f801b606911222b5b6f3083a # v5.5.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build the versioned agent
+        run: |
+          version="${GITHUB_REF_NAME#agent-v}"
+          [[ "$GITHUB_REF_NAME" == agent-v* && "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          # Set the version in the release checkout without changing development builds.
+          python3 - "$version" <<'PY_VERSION'
+          from pathlib import Path
+          import re
+          import sys
+
+          version = sys.argv[1]
+          for filename in ("pom.xml", "agent/pom.xml", "backend/pom.xml", "comparison/pom.xml"):
+              path = Path(filename)
+              pom, changes = re.subn(
+                  r"(<artifactId>invariant</artifactId>\s*<version>)[^<]+",
+                  lambda match: match[1] + version,
+                  path.read_text(),
+              )
+              if changes != 1:
+                  raise SystemExit("Expected one reactor version in " + filename)
+              path.write_text(pom)
+          PY_VERSION
+          ./mvnw -B -pl agent -am clean package
+          mkdir release
+          cp "agent/target/invariant-agent-$version.jar" release/invariant-agent.jar
+          java -jar release/invariant-agent.jar --version
+      - name: Sign build provenance
+        uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
+        with:
+          subject-path: release/invariant-agent.jar
+      - name: Publish the attested release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" release/invariant-agent.jar --verify-tag --generate-notes

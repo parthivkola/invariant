@@ -1,12 +1,12 @@
 # Invariant REST contract
 
-## Availability in the local implementation
+## Runtime availability
 
 The API uses `/api/v1`. Health is exposed at `/actuator/health`. Start the backend with the `local-workspace` profile for `POST /api/v1/local-session` and then send its session cookie and `X-CSRF-Token` on member writes. That profile authenticates one development workspace member. With dispatch disabled, the local test harness can use `POST /api/v1/local-execution/runs/{runId}/claim` and `POST /api/v1/local-execution/runs/{runId}/tasks/{taskId}/result`. Enable dispatch for agent enrollment, routing writes and the HTTPS bearer protocol. The project agent inventory reads are available through `ExecutionController`.
 
-Configuration, import, baseline, review, replay, run/result history and reports are implemented locally. CI credentials are issued by workspace members and restrict replay submission, run/report reads and run-scoped agent bootstrap and revocation. Supporting evidence uploads, diagnosis and diagnostic evidence links remain prospective. Ordinary evidence expiry is enforced on reads. Physical purge is pending. See the [runtime route inventory](../study/runbook.md#api-route-map) and [verification status](../implementation-status.md).
+The Sydney edge was designed to expose health, the agent protocol, and scoped CI operations. The member UI and member endpoints are reached through the Systems Manager tunnel. Configuration, import, baseline, review, replay, run history and reports also work in the local workspace. CI credentials are issued by workspace members and restrict replay submission, run/report reads and run-scoped agent bootstrap and revocation. The current checkout adds scoped evidence upload, diagnosis and latency trends. These P1 routes have local evaluation coverage. The pilot is currently recorded as stopped and runs an earlier Part 5 release when started. Ordinary evidence expiry is enforced on reads. The hosted profile purges ordinary expired run payloads and old import previews. It preserves approved baseline copies and durable result identities. See the [system guide](../system-guide.md) and [verification status](../implementation-status.md).
 
-This design contract follows PRD v1.2 (FR-01–10), ADD v1.1 (§§4–9, 11–14), and the UI/UX freeze. This draft defines the proposed wire interface and operational defaults. [PRD](../Invariant%20%E2%80%94%20Product%20Requirements%20Document%20%28MVP%29.md) · [ADD](../Invariant%20%E2%80%94%20Architecture%20Design%20Document%20%28ADD%20v1.0%29.md) · [UI/UX freeze](../../design/stitch_invariant_api_platform_ui/UI-UX-Freeze.md)
+This contract follows PRD v1.3 (FR-00–10), ADD v1.1 (§§4–9, 11–14), and the UI/UX freeze. This draft defines the proposed wire interface and operational defaults. [PRD](../Invariant%20%E2%80%94%20Product%20Requirements%20Document%20%28MVP%29.md) · [ADD](../Invariant%20%E2%80%94%20Architecture%20Design%20Document%20%28ADD%20v1.0%29.md) · [UI/UX freeze](../../design/stitch_invariant_api_platform_ui/UI-UX-Freeze.md)
 
 [OpenAPI draft](openapi.json) · [Agent protocol](agent-contract.md) · [State transitions](../contracts/state-transitions.md) · [Redaction rules](../contracts/redaction-rules.md)
 
@@ -25,7 +25,29 @@ This design contract follows PRD v1.2 (FR-01–10), ADD v1.1 (§§4–9, 11–14
 | 401 / 403 / 404 | `INVALID_CREDENTIAL` / `FORBIDDEN` / `RESOURCE_NOT_FOUND` |
 | 409 | `IDEMPOTENCY_CONFLICT`, `IMPORT_PREVIEW_STALE`, `BASELINE_NOT_APPROVABLE`, `BASELINE_UNAVAILABLE`, `ENVIRONMENT_ALIAS_CONFLICT`, `ENVIRONMENT_INELIGIBLE`, `RUN_NOT_TERMINAL`, `RUN_CLOSED`, `DIAGNOSIS_UNAVAILABLE`, `AGENT_PROTOCOL_UNSUPPORTED`, `STALE_LEASE`, `RESULT_CONFLICT` |
 | 412 / 428 | `STALE_RESOURCE` / `PRECONDITION_REQUIRED` |
-| 413 / 415 / 429 / 503 | `PAYLOAD_TOO_LARGE` / `UNSUPPORTED_MEDIA_TYPE` / `RATE_LIMITED` / `SERVICE_UNAVAILABLE` |
+| 413 / 415 / 429 / 503 | `PAYLOAD_TOO_LARGE` / `UNSUPPORTED_MEDIA_TYPE` / `RATE_LIMITED` / `SERVICE_UNAVAILABLE`, `LLM_SECRET_STORAGE_UNAVAILABLE` |
+
+## Hosted workspace sessions
+
+The `hosted` profile delegates verified sign-in to Cognito. Start the authorization code flow at
+`/oauth2/authorization/cognito`. The callback sets the same application session cookie used by browser routes.
+The server derives project visibility from current membership. The browser cannot authorize itself by submitting a workspace ID.
+See the [hosted customer runbook](../hosted-customer-runbook.md).
+
+| Method and path | Behavior |
+| --- | --- |
+| GET /session | Returns hosted mode, the CSRF token for an authenticated session, workspace memberships and the selected workspace. |
+| POST /session/logout | Ends the application session. |
+| POST /workspaces | Creates one workspace per verified creator. The creator becomes its owner. |
+| POST /workspaces/select | Selects an active workspace membership by ID. |
+| POST /workspaces/{id}/invitations | Owner issues a single-use code for a verified email. The code expires in 24 hours. |
+| POST /workspaces/invitations/accept | Grants member access if the code matches the signed-in email and remains unused and valid. |
+| DELETE /workspaces/{id}/invitations/{invite} | Owner revokes an unused invitation. |
+| GET /workspaces/{id}/members | Owner lists active memberships. |
+| DELETE /workspaces/{id}/members/{member} | Owner revokes a member. Access ends on the next authorized request. |
+
+Hosted browser resource routes return 404 for an ID outside the active workspace. A missing or revoked workspace membership
+returns 403. CI and agent access retain their separate project-scoped credentials. Browser writes require `X-CSRF-Token`.
 
 ## Project, environment and credential management
 
@@ -35,7 +57,9 @@ Browser session required unless indicated.
 | --- | --- |
 | GET /projects · GET /projects/{projectId} | List or read projects with fixture count, latest verdict and current approved baseline ID when present. |
 | POST /projects · PATCH /projects/{projectId} | Create (201) or edit (200, ETag) name, description and project settings. |
-| GET /projects/{projectId}/overview | Latest replay, verdict counts, blocking finding count, progress and latency summary; recent runs use the run list. P1 trends use the filtered run history. |
+| GET/PUT /projects/{projectId}/llm-settings | Read or update the project's OpenAI-compatible diagnosis provider. GET never returns the key. PUT requires the current ETag and accepts a new write-only `apiKey` or `clearApiKey: true`. |
+| GET /projects/{projectId}/overview | Latest replay, verdict counts, blocking finding count, progress and latency summary; recent runs use the run list. Fixture-level rollups are available from the trends route. |
+| GET /projects/{projectId}/trends | Browser session. Latest 50 comparable fixture rollups with optional `fixtureId`, newest first. Separate series by fixture, baseline and environment. |
 | GET/POST /projects/{projectId}/environments | List or create (201) a versioned environment. |
 | GET/PATCH/DELETE /environments/{environmentId} | Read, edit (ETag), or retire (ETag, 204) an environment. Retired environments are unavailable for new submissions. Existing execution metadata stays pinned. |
 | GET /projects/{projectId}/agents · GET /agents/{agentId} | Agent state and last seen, protocol/build version, run scope and environment bindings. |
@@ -50,7 +74,9 @@ A project settings response exposes editable settings and the names of deploymen
 
 Configuration PATCH accepts partial updates. Omitted fields retain their current values. An explicit null clears only a nullable setting. When creating a project, save its initial environment aliases and allowlists through the environment routes before capture or replay.
 
-Project creation initializes the first redaction policy revision. Project updates can select a revision owned by that project. The current backend marks latency gating and diagnosis as managed until those features are available. Environment aliases are unique within a project after trimming and case normalization. Allowlist entries are hostnames or IP literals. Optional base URLs use HTTP(S), match an allowlisted host, and exclude user info, query and fragment. An environment edit appends a revision. Retirement updates eligibility and the ETag while preserving the latest revision and its read and list visibility.
+Project creation initializes the first redaction policy revision. Project updates can select a revision owned by that project. A member can opt in to `settings.latencyGateEnabled` and `settings.diagnosisEnabled`. Both default to false. Environment aliases are unique within a project after trimming and case normalization. Allowlist entries are hostnames or IP literals. Optional base URLs use HTTP(S), match an allowlisted host, and exclude user info, query and fragment. An environment edit appends a revision. Retirement updates eligibility and the ETag while preserving the latest revision and its read and list visibility.
+
+Diagnosis uses a project-owned OpenAI-compatible Chat Completions provider setting. The client supplies a provider label, HTTPS endpoint base URL, model name and API key. The endpoint hostname must be in the backend's `INVARIANT_LLM_ALLOWED_HOSTS` list. The backend encrypts keys with AES-GCM using the deployment-only `INVARIANT_LLM_ENCRYPTION_KEY`; plaintext keys are never returned by the API or placed in logs. A changed endpoint requires a new key. Missing or invalid encryption configuration returns `503 LLM_SECRET_STORAGE_UNAVAILABLE`. Non-OpenAI-compatible APIs need a provider adapter. Enabling `diagnosisEnabled` without saved credentials leaves diagnosis unavailable and does not affect deterministic replay verdicts.
 
 ## Fixtures and import
 
@@ -79,19 +105,21 @@ Import previews are principal/project-bound, accept 1–100 rows, expire after 1
 | POST /baselines/{baselineId}/approve | Explicit human approval (200, ETag, **key**) with unique `name`, `rationale`, and `confirmed: true`. |
 | POST /baselines/{baselineId}/retire | Retire an approved revision (204, ETag). Existing runs and their snapshot references are preserved. |
 | GET/POST /baselines/{baselineId}/reviews · GET/POST /results/{resultId}/reviews | List or append audit decisions (201, **key**). Input is disposition, rationale and optional finding ID on a result. |
-| GET /runs | History filters `projectId`, `mode`, `status`, `verdict` and `commitSha`. |
-| POST /projects/{projectId}/run-evidence | P1. Register a bounded sanitized log or diff excerpt (201, **key**) with its candidate commit SHA. Browser or CI with `runs:submit`. Returns an evidence ID for a subsequent submission. |
+| GET /runs | Browser session. History filters `projectId`, `mode`, `status`, `verdict` and `commitSha`. |
+| POST /projects/{projectId}/run-evidence | Register one allowlisted log or diff event code as `excerpt` (201, **key**) with `fixtureId`, `source` and the candidate `commitSha`. Browser or CI with `runs:submit`. Returns an evidence ID for a subsequent submission. |
 | POST /runs | Schedule replay (202, **key**) with `baselineRevisionId`, `candidateEnvironmentId`, `commitSha`, testbed metadata, and optional sanitized `evidenceRefs`. Browser or CI with `runs:submit`. |
 | GET /runs/{runId} | Canonical polling view. Browser or owning CI identity with `runs:read`. |
-| GET /runs/{runId}/results · GET /results/{resultId} | Case list and evidence detail, including attempts and findings. List filters by `severity`. Browser session. |
+| GET /runs/{runId}/results · GET /results/{resultId} | Case list and evidence detail, including attempts and findings. List filters by `severity`. Browser or owning CI identity with `runs:read`. |
 | GET /runs/{runId}/report | Browser or owning CI identity with `runs:read`. `format=json\|junit` selects redacted JSON or JUnit-compatible XML. Returns `409 RUN_NOT_TERMINAL` until terminal. |
-| GET/POST /results/{resultId}/diagnosis · GET /results/{resultId}/evidence/{evidenceId} | P1. Read diagnosis, request/retry (202, **key**) an advisory diagnosis for a failed case, or read a verified sanitized evidence excerpt. Browser session. |
+| GET/POST /results/{resultId}/diagnosis · GET /results/{resultId}/evidence/{evidenceId} | Read diagnosis, request/retry (202, **key**, no body) advisory diagnosis for a failed case in a settled replay, or read its cited evidence by ID. Browser session. |
 
 Capture pins all active validated fixture revisions and their policies against a registered known-good environment. Require at least one mandatory case and a known-good commit. Persist a linked draft, execution, tasks and outbox rows atomically. Approval checks complete mandatory evidence and current draft version, records authenticated reviewer/time/rationale, freezes the snapshot, and makes the draft ID usable as the `baselineRevisionId`. Drafts with failed or missing required evidence return `409 BASELINE_NOT_APPROVABLE`. A concurrent approval or retirement can win only once. The project's current approved baseline is the latest nonretired approval. CI continues to name a specific baseline.
 
 Review dispositions are `REJECT_UNINTENDED_REGRESSION`, `ACCEPT_INTENTIONAL_CHANGE`, `IGNORE_DOCUMENTED_DIFFERENCE` and `INVESTIGATE`. The service records reviewer, timestamp, rationale and affected revision IDs derived from the subject. A disposition records audit intent. An intentional change requires the separate approval operation, and an ignored difference requires a new policy revision and capture before gating.
 
-Replay validates that the baseline is approved and available and that the candidate is registered to the same project. It pins the baseline's entire suite, fixture/comparison/redaction revisions and settings, candidate configuration version, testbed context, and task plan. No fixture subset is accepted. Testbed metadata carries safe seed/dependency/settings version IDs, execution concurrency and isolation/reset confirmation as applicable. An absent or unverified prerequisite is visible in evidence and can prevent PASS. P1 evidence references identify previously sanitized uploads with the same project and commit, visible to the caller. The control plane validates the content before persistence. Capture and replay can queue for offline or yet-to-bootstrap agents until the server deadline. A state conflict such as a retired baseline or ineligible environment returns 409 and a cross-project reference returns 404.
+The hosted edge returns 404 for routes outside its allowlist. Within an allowed CI route, application authorization checks token expiry, revocation, scope, project, and ownership. A replacement token issued with `replacesTokenId` inherits the CI identity and can recover its original submission receipt. Revoke the previous token after replacing the GitHub secret.
+
+Replay validates that the baseline is approved and available and that the candidate is registered to the same project. It pins the baseline's entire suite, fixture/comparison/redaction revisions and settings, candidate configuration version, testbed context, and task plan. No fixture subset is accepted. Testbed metadata carries safe seed/dependency/settings version IDs, execution concurrency and isolation/reset confirmation as applicable. An absent or unverified prerequisite is visible in evidence and can prevent PASS. Link up to 20 unexpired evidence uploads by `evidenceRefs`. Each must match the project, commit, submitting identity and a fixture in the pinned suite. The control plane validates the content before persistence. Capture and replay can queue for offline or yet-to-bootstrap agents until the server deadline. A state conflict such as a retired baseline or ineligible environment returns 409 and a cross-project reference returns 404.
 
 The 202 response carries `runId` and an initial polling URL via `Location`. For capture, it also carries `baselineId`. Use the polling resource for subsequent state. Browser and CI may start with a two-second polling interval, respect `Retry-After` and stop at the deadline. CI starts and seeds the candidate before submission, starts the run-scoped agent after submission, and uploads the terminal redacted report when available. Only a terminal PASS allows release. Polling timeout, API unavailability and all other terminal verdicts block release.
 
@@ -115,7 +143,7 @@ Finalize the run after all planned work settles or when the deadline closes outs
 
 Case detail exposes pinned revision IDs, the sanitized normalized reference and captured or candidate observations, exact JSON Pointer findings, schema source, HTTP metadata, timing and attempts with an execution, target or control-plane source, attempt number, lease version, attempt state, request certainty, duration, reason and correlation ID. Finding severities are `BREAKING`, `WARNING`, `INFO` and `INCONCLUSIVE`. An available case may carry an empty findings array. Evidence state is explicit (`AVAILABLE`, `MISSING`, `EXPIRED`) and expired data is omitted from reports. Preserve summary, stable finding pointers, attempts' non-payload metadata and canonical verdict after payload expiry. Keep approved reference evidence until explicitly retired. Retirement makes it eligible for collection only after protecting the pinned references required by retained or active runs. Default execution payload/log retention is 30 days. A report still exposes the verdict after expiry. A replay's JUnit-compatible output includes one case per fixture and a synthetic gate failure/error if required to reflect a non-PASS verdict that case entries have not represented.
 
-P0 records timing per observation and exposes basic summaries. Repeated latency comparison and gating follow the implementation plan's proposed P1 interpretation pending review. P1 warns only if the median increase exceeds both 30% and 50 ms under comparable conditions, includes sample counts with any p95, and requires explicit opt-in to block. Diagnosis uses bounded sanitized evidence IDs and reports `NOT_REQUESTED`, `QUEUED`, `RUNNING`, `COMPLETED`, `INSUFFICIENT_EVIDENCE`, `ERROR` or presentation state `DISABLED`. Diagnosis has no effect on the gate.
+P0 records timing per observation and exposes basic summaries. On capture and replay, opt in with `measureLatency: true`. A project latency gate automatically schedules measurement for safe fixtures. Existing snapshots without a usable sample set need a new measured capture. Measurement warns only if the median increase exceeds both 30% and 50 ms under comparable conditions, includes sample counts with any p95, and requires explicit opt-in to block. Diagnosis uses bounded sanitized evidence IDs and reports `NOT_REQUESTED`, `QUEUED`, `RUNNING`, `COMPLETED`, `INSUFFICIENT_EVIDENCE`, `ERROR` or presentation state `DISABLED`. Diagnosis has no effect on the gate. Evidence identifiers remain stable and the evidence route returns a state without expired content. [P1 implementation and examples](../p1-runbook.md)
 
 ## Review and acceptance
 

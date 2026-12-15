@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Api, type Project } from './api';
 import { AgentPanel } from './AgentPanel';
+import { WorkspaceMembers } from './WorkspaceMembers';
 import { BaselineDetail, Baselines } from './BaselinePanels';
 import { CaseDetail } from './CasePanels';
+import { CiCredentials } from './CiCredentials';
 import { EnvironmentPanel } from './EnvironmentPanel';
 import { FixturePanel } from './FixturePanel';
 import { HealthPanel } from './HealthPanel';
 import { ImportPanel } from './ImportPanel';
+import { LlmSettingsPanel } from './LlmSettingsPanel';
 import { changePage, useNavigation } from './navigation';
 import { ProjectPanel } from './ProjectPanel';
 import { OverviewPanel, ReplayAgain, RunDetail, RunHistory, SchedulePanel } from './RunPanels';
@@ -22,22 +25,94 @@ const sectionFor: Record<string, string> = {
 };
 const sessionKey = 'invariant-workspace-csrf';
 
+type Session = {
+  hosted: boolean;
+  csrfToken: string | null;
+  activeWorkspace: string | null;
+  workspaces: { id: string; name: string; role: string }[];
+};
+
 export function App() {
-  const [csrf, setCsrf] = useState<string | null>(() => sessionStorage.getItem(sessionKey));
+  const [session, setSession] = useState<Session>();
+  const [error, setError] = useState<unknown>(null);
   const [expired, setExpired] = useState(false);
-  const signOut = useCallback((reason = false) => {
+  const refresh = useCallback(async () => {
+    try {
+      const { data } = await new Api().request<Session>('/session');
+      setSession(data);
+      setError(null);
+    } catch (failure) { setError(failure); }
+  }, []);
+  useEffect(() => { void refresh(); }, [refresh]);
+  const signOut = useCallback(async (reason = false) => {
+    if (!reason && session?.csrfToken) {
+      try { await new Api(session.csrfToken).request('/session/logout', { method: 'POST' }); }
+      catch (failure) { setError(failure); return; }
+    }
     sessionStorage.removeItem(sessionKey);
     setExpired(reason);
-    setCsrf(null);
-  }, []);
-  return csrf ? <Workspace csrf={csrf} signOut={signOut} /> : <>
+    setSession(current => current ? { ...current, csrfToken: null, activeWorkspace: null, workspaces: [] } : current);
+  }, [session?.csrfToken]);
+
+  const [choosing, setChoosing] = useState(false);
+  if (session?.csrfToken && (!session.hosted || (session.activeWorkspace && !choosing))) {
+    return <Workspace key={session.activeWorkspace ?? 'local'} csrf={session.csrfToken}
+      signOut={signOut} membership={session.workspaces.find(item => item.id === session.activeWorkspace)} switchWorkspace={session.hosted ? () => setChoosing(true) : undefined} />;
+  }
+  return <>
     <header className="site-header"><div className="content wordmark"><span className="mark" aria-hidden="true" />Invariant</div></header>
-    <main className="content workspace"><SignIn expired={expired} onSignIn={token => {
-      sessionStorage.setItem(sessionKey, token);
-      setExpired(false);
-      setCsrf(token);
-    }} /></main>
+    <main className="content workspace">
+      <Retry error={error} retry={refresh} />
+      {!session && !error && <Loading label="Loading session" />}
+      {session?.hosted && (session.csrfToken && !expired ? <WorkspacePicker session={session} onChange={async () => {
+        await refresh();
+        setChoosing(false);
+        const clean = new URL(window.location.href);
+        clean.search = '';
+        history.replaceState(null, '', clean.pathname);
+      }} signOut={() => { void signOut(); }} /> :
+        <div className="login"><h1>Sign in to Invariant</h1>
+          {(expired || new URLSearchParams(location.search).has('signInFailed')) &&
+            <p role="status">Sign in again with your verified email to continue.</p>}
+          <a className="primary" href="/oauth2/authorization/cognito">Continue to sign in</a>
+        </div>)}
+      {session && !session.hosted && <SignIn expired={expired} onSignIn={token => {
+        setExpired(false);
+        setSession({ ...session, csrfToken: token });
+      }} />}
+    </main>
   </>;
+}
+
+function WorkspacePicker({ session, onChange, signOut }: {
+  session: Session; onChange: () => Promise<void>; signOut: () => void;
+}) {
+  const [name, setName] = useState('');
+  const [invitation, setInvitation] = useState('');
+  const [error, setError] = useState<unknown>(null);
+  const [busy, setBusy] = useState(false);
+  async function submit(path: string, json: unknown) {
+    setBusy(true);
+    setError(null);
+    try {
+      await new Api(session.csrfToken ?? undefined).request(path, { method: 'POST', json });
+      await onChange();
+    } catch (failure) { setError(failure); }
+    finally { setBusy(false); }
+  }
+  return <div className="login section-stack"><h1>Choose a workspace</h1><Failure error={error} />
+    {session.workspaces.map(workspace => <button key={workspace.id} disabled={busy}
+      onClick={() => void submit('/workspaces/select', { id: workspace.id })}>{workspace.name}</button>)}
+    <form className="panel form" onSubmit={event => { event.preventDefault(); void submit('/workspaces', { name }); }}>
+      <label>Workspace name<input required maxLength={100} value={name} onChange={event => setName(event.target.value)} /></label>
+      <button disabled={busy}>Create workspace</button>
+    </form>
+    <form className="panel form" onSubmit={event => { event.preventDefault(); void submit('/workspaces/invitations/accept', { token: invitation }); }}>
+      <label>Invitation code<input required type="password" value={invitation} onChange={event => setInvitation(event.target.value)} /></label>
+      <button disabled={busy}>Accept invitation</button>
+    </form>
+    <button onClick={signOut}>Sign out</button>
+  </div>;
 }
 
 function SignIn({ onSignIn, expired }: { onSignIn: (token: string) => void; expired: boolean }) {
@@ -70,7 +145,10 @@ function SignIn({ onSignIn, expired }: { onSignIn: (token: string) => void; expi
   </div>;
 }
 
-function Workspace({ csrf, signOut }: { csrf: string; signOut: (expired?: boolean) => void }) {
+function Workspace({ csrf, signOut, switchWorkspace, membership }: {
+  csrf: string; signOut: (expired?: boolean) => void; switchWorkspace?: () => void;
+  membership?: Session['workspaces'][number];
+}) {
   const api = useMemo(() => new Api(csrf, () => signOut(true)), [csrf, signOut]);
   const nav = useNavigation();
   const { items, error, loading, refresh } = useCollection<Project>(api, '/projects');
@@ -120,6 +198,7 @@ function Workspace({ csrf, signOut }: { csrf: string; signOut: (expired?: boolea
     setNotice('');
   }
 
+  const canManage = !membership || membership.role === 'OWNER';
   const context = current ? { api, project: current.id, nav } : undefined;
   return <div className="app-shell">
     <a className="skip-link" href="#workspace-main">Skip to content</a>
@@ -137,13 +216,14 @@ function Workspace({ csrf, signOut }: { csrf: string; signOut: (expired?: boolea
           <select id="active-project" value={current.id} onChange={event => selectProject(event.target.value)}>
             {projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}
           </select></label>}
-        <button type="button" onClick={() => signOut()}>Switch session</button>
+        {switchWorkspace && <button type="button" onClick={switchWorkspace}>Switch workspace</button>}
+        <button type="button" onClick={() => signOut()}>{switchWorkspace ? 'Sign out' : 'Switch session'}</button>
       </div></header>
     <main id="workspace-main" ref={main} className="workspace shell-main">
       <Retry error={error} retry={refresh} />
       {notice && <p role="status" className="message">{notice}</p>}
       {loading && projects.length === 0 && <Loading label="Loading projects…" />}
-      {view === 'projects' ? <ProjectPanel api={api} projects={projects} onSaved={value => {
+      {loading && projects.length === 0 && !nav.params.has('view') ? null : view === 'projects' ? <ProjectPanel api={api} projects={projects} canManage={canManage} onSaved={value => {
         setSaved(value); selectProject(value.id); refresh();
       }} openEnvironments={id => nav.go(changePage('environments', { project: id }))} />
         : !context ? <><h1>{sections.find(([name]) => name === section)?.[1] ?? 'Workspace'}</h1>
@@ -163,15 +243,16 @@ function Workspace({ csrf, signOut }: { csrf: string; signOut: (expired?: boolea
             {view === 'case' && <CaseDetail api={api} nav={nav} id={nav.params.get('result') ?? ''} />}
             {view === 'replay' && (nav.params.get('replayFrom')
               ? <ReplayAgain {...context} run={nav.params.get('replayFrom')!} /> : <SchedulePanel {...context} mode="replay" />)}
-            {view === 'agents' && <AgentPanel {...context} />}
+            {view === 'agents' && <AgentPanel {...context} canManage={canManage} />}
             {view === 'settings' && <>
+              {membership?.role === 'OWNER' && <WorkspaceMembers api={api} workspace={membership.id} />}
               <h1>Settings</h1><div className="panel section-stack">
                 <div className="section-heading"><h2>Client agents</h2>
                   <Link nav={nav} to={changePage('agents')} className="button">Manage agents</Link></div>
                 <div className="section-heading"><h2>Project configuration</h2>
                   <Link nav={nav} to={changePage('environments')} className="button">Configure environments</Link></div>
-                <div><h2>CI release gate</h2><p className="muted">Hosted CI credentials and diagnosis are unavailable in this workspace.
-                  Export redacted JSON or JUnit from a terminal run.</p></div>
+                {canManage && <LlmSettingsPanel api={api} projectId={context.project} />}
+                {canManage && <CiCredentials api={api} project={context.project} />}
                 <HealthPanel />
               </div></>}
           </div>}

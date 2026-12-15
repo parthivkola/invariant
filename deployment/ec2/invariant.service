@@ -1,0 +1,18 @@
+[Unit]
+Description=Invariant control plane
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=invariant
+WorkingDirectory=/opt/invariant
+EnvironmentFile=/opt/invariant/.env
+ExecStart=/usr/bin/java -Xms128m -Xmx384m -jar /opt/invariant/backend/target/invariant-backend-0.1.0-SNAPSHOT.jar --spring.profiles.active=local-workspace --server.forward-headers-strategy=native
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

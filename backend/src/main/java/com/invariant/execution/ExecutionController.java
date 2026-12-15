@@ -27,12 +27,14 @@ class ExecutionController {
     private final RunReadService runs;
     private final ReviewService reviews;
     private final AgentReadService agentRead;
+    private final CiTokens ci;
 
-    ExecutionController(BaselineService baselines, RunReadService runs, ReviewService reviews, AgentReadService agentRead) {
+    ExecutionController(BaselineService baselines, RunReadService runs, ReviewService reviews, AgentReadService agentRead, CiTokens ci) {
         this.baselines = baselines;
         this.runs = runs;
         this.reviews = reviews;
         this.agentRead = agentRead;
+        this.ci = ci;
     }
 
     @GetMapping("/projects/{projectId}/agents")
@@ -56,7 +58,7 @@ class ExecutionController {
     ResponseEntity<JsonNode> capture(@PathVariable String projectId,
             @RequestHeader(value="Idempotency-Key",required=false) String key, HttpServletRequest request, Principal member)
             throws IOException {
-        return accepted(baselines.schedule(ApiInput.id(projectId),member.getName(),key,ApiInput.body(request),false));
+        return accepted(baselines.schedule(ApiInput.id(projectId),member.getName(),key,ApiInput.body(request),false,null));
     }
 
     @GetMapping("/baselines/{id}")
@@ -99,8 +101,14 @@ class ExecutionController {
     ResponseEntity<JsonNode> replay(@RequestHeader(value="Idempotency-Key",required=false) String key,
                                     HttpServletRequest request, Principal member) throws IOException {
         JsonNode input = ApiInput.body(request);
-        var project = baselines.read(ExecutionStore.inputId(input,"baselineRevisionId")).body().path("projectId").asString();
-        return accepted(baselines.schedule(ApiInput.id(project),member.getName(),key,input,true));
+        var actor = ci.authorize(request,"runs:submit");
+        var baseline = baselines.read(ExecutionStore.inputId(input,"baselineRevisionId"));
+        var project = ApiInput.id(baseline.body().path("projectId").asString());
+        if (actor != null && !project.equals(actor.project())) {
+            throw ApiError.notFound();
+        }
+        return accepted(baselines.schedule(project,actor == null ? member.getName() : null,
+                key,input,true,actor == null ? null : actor.id()));
     }
 
     @GetMapping("/runs")
@@ -117,11 +125,12 @@ class ExecutionController {
     }
 
     @GetMapping("/runs/{id}/report")
-    ResponseEntity<byte[]> report(@PathVariable String id, @RequestParam(defaultValue="json") String format) {
+    ResponseEntity<byte[]> report(@PathVariable String id, @RequestParam(defaultValue="json") String format, HttpServletRequest request) {
         if (!format.equals("json") && !format.equals("junit")) {
             throw ApiError.invalid("/format","UNSUPPORTED_REPORT_FORMAT");
         }
         var runId = ApiInput.id(id);
+        ci.requireOwned(ci.authorize(request,"runs:read"),runId,"run");
         JsonNode report = runs.report(runId);
         boolean junit = format.equals("junit");
         byte[] body = junit ? RunReport.junit(report) : ExecutionStore.JSON.writeValueAsBytes(report);
@@ -132,19 +141,27 @@ class ExecutionController {
     }
 
     @GetMapping("/runs/{id}")
-    JsonNode run(@PathVariable String id) {
-        return runs.run(ApiInput.id(id));
+    JsonNode run(@PathVariable String id, HttpServletRequest request) {
+        var run = ApiInput.id(id);
+        ci.requireOwned(ci.authorize(request,"runs:read"),run,"run");
+        return runs.run(run);
     }
 
     @GetMapping("/runs/{id}/results")
     Pagination.Page<JsonNode> results(@PathVariable String id, @RequestParam(required=false) String limit,
-            @RequestParam(required=false) String cursor, @RequestParam(required=false) String severity, HttpSession session) {
-        return runs.results(ApiInput.id(id),limit,cursor,session.getId(),severity);
+            @RequestParam(required=false) String cursor, @RequestParam(required=false) String severity, HttpServletRequest request) {
+        var run = ApiInput.id(id);
+        var actor = ci.authorize(request,"runs:read");
+        ci.requireOwned(actor,run,"run");
+        String caller = actor == null ? request.getSession().getId() : "ci:" + actor.id();
+        return runs.results(run,limit,cursor,caller,severity);
     }
 
     @GetMapping("/results/{id}")
-    JsonNode result(@PathVariable String id) {
-        return runs.result(ApiInput.id(id));
+    JsonNode result(@PathVariable String id, HttpServletRequest request) {
+        var result = ApiInput.id(id);
+        ci.requireOwned(ci.authorize(request,"runs:read"),result,"result");
+        return runs.result(result);
     }
 
     @GetMapping("/{collection:baselines|results}/{id}/reviews")

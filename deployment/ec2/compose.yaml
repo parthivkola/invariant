@@ -1,0 +1,26 @@
+services:
+  postgres:
+    restart: unless-stopped
+  kafka:
+    restart: unless-stopped
+    environment:
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx384m"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+  edge:
+    image: caddy:2.11-alpine
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      INVARIANT_PUBLIC_HOST: ${INVARIANT_PUBLIC_HOST:?Set the HTTPS hostname}
+    volumes:
+      - ./deployment/ec2/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./frontend/dist:/srv/invariant:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  kafka_data:
+  caddy_data:
+  caddy_config:

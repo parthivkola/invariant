@@ -39,13 +39,17 @@ class ExecutionStore {
     }
 
     Receipt receipt(UUID project, String member, String operation, String key, JsonNode request) {
+        return receipt(project, member, "MEMBER", operation, key, request);
+    }
+
+    Receipt receipt(UUID project, String member, String kind, String operation, String key, JsonNode request) {
         checkKey(key);
         return scope("""
                 SELECT request_digest, response_identifiers, response_etag
                 FROM invariant.api_idempotency_receipts
-                WHERE project_id=:project AND principal_kind='MEMBER' AND principal_key=:member
+                WHERE project_id=:project AND principal_kind=CAST(:kind AS invariant.actor_kind) AND principal_key=:member
                   AND operation_scope=:operation AND idempotency_key=:key
-                """, project, member, operation, key).query((rs, index) -> {
+                """, project, member, operation, key).param("kind",kind).query((rs, index) -> {
             if (!MessageDigest.isEqual(rs.getBytes("request_digest"), digest(JSON.writeValueAsString(request)))) {
                 throw conflict("IDEMPOTENCY_CONFLICT", "That key was used with a different request.");
             }
@@ -55,13 +59,18 @@ class ExecutionStore {
 
     void save(UUID project, String member, String operation, String key, JsonNode request,
               int status, JsonNode response, String etag, UUID run) {
+        save(project, member, "MEMBER", operation, key, request, status, response, etag, run);
+    }
+
+    void save(UUID project, String member, String kind, String operation, String key, JsonNode request,
+              int status, JsonNode response, String etag, UUID run) {
         scope("""
                 INSERT INTO invariant.api_idempotency_receipts
                   (project_id, principal_kind, principal_key, operation_scope, idempotency_key, request_digest,
                    http_status, response_identifiers, response_etag, run_id)
-                VALUES (:project,'MEMBER',:member,:operation,:key,:digest,:status,CAST(:response AS jsonb),:etag,:run)
+                VALUES (:project,CAST(:kind AS invariant.actor_kind),:member,:operation,:key,:digest,:status,CAST(:response AS jsonb),:etag,:run)
                 """, project, member, operation, key)
-                .param("digest", digest(JSON.writeValueAsString(request))).param("status", status)
+                .param("kind",kind).param("digest", digest(JSON.writeValueAsString(request))).param("status", status)
                 .param("response", JSON.writeValueAsString(response)).param("etag", etag).param("run", run).update();
     }
 

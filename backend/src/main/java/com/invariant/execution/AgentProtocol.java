@@ -45,7 +45,7 @@ class AgentProtocol {
     record TaskScope(UUID run, UUID environment) {}
 
     @Transactional
-    public JsonNode issue(UUID addressed, boolean runScoped, String member, UUID correlation, JsonNode input) {
+    public JsonNode issue(UUID addressed, boolean runScoped, String kind, String member, UUID correlation, JsonNode input) {
         UUID project = runScoped ? store.projectOf("run",addressed) : addressed;
         projects.lock(project);
         if (runScoped) {
@@ -70,7 +70,7 @@ class AgentProtocol {
             run = addressed;
             environment = chosen.environment();
             expires = earlier(expires,chosen.deadline());
-            invalidateRunEnrollment(project,run,member,correlation);
+            invalidateRunEnrollment(project,run,kind,member,correlation);
             if (execution.run(project,run).terminal()) {
                 throw conflict("RUN_CLOSED","Replacing the active agent would close this run.");
             }
@@ -108,7 +108,7 @@ class AgentProtocol {
                     VALUES (:project,:id,:environment)
                     """).param("project",project).param("id",id).param("environment",binding).update();
         }
-        audit(project,"MEMBER",member,"AGENT_ENROLLMENT_ISSUED",id,correlation);
+        audit(project,kind,member,"AGENT_ENROLLMENT_ISSUED",id,correlation);
         return JSON.createObjectNode().put("enrollmentId",id.toString()).put("enrollmentCredential",secret)
                 .put("expiresAt",timestamp(expires));
     }
@@ -420,19 +420,19 @@ class AgentProtocol {
     }
 
     @Transactional
-    public void revoke(UUID agent, String member, UUID correlation) {
+    public void revoke(UUID agent, String kind, String member, UUID correlation) {
         UUID project = agentProject(agent);
         projects.lock(project);
-        revokeLocked(project,agent,member,correlation);
+        revokeLocked(project,agent,kind,member,correlation);
     }
 
-    private void revokeLocked(UUID project, UUID agent, String member, UUID correlation) {
+    private void revokeLocked(UUID project, UUID agent, String kind, String member, UUID correlation) {
         int changed = store.jdbc.sql("""
                 UPDATE invariant.execution_agents SET revoked_at=clock_timestamp()
                 WHERE project_id=:project AND id=:id AND revoked_at IS NULL
                 """).param("project",project).param("id",agent).update();
         if (changed != 0) {
-            audit(project,"MEMBER",member,"AGENT_REVOKED",agent,correlation);
+            audit(project,kind,member,"AGENT_REVOKED",agent,correlation);
             reconcileOwnedRuns(project,agent);
         }
     }
@@ -450,7 +450,7 @@ class AgentProtocol {
         }
     }
 
-    private void invalidateRunEnrollment(UUID project, UUID run, String member, UUID correlation) {
+    private void invalidateRunEnrollment(UUID project, UUID run, String kind, String member, UUID correlation) {
         record Previous(UUID id, UUID agent) {}
         var previous = store.jdbc.sql("""
                 UPDATE invariant.agent_enrollments SET invalidated_at=clock_timestamp()
@@ -459,9 +459,9 @@ class AgentProtocol {
                 """).param("project",project).param("run",run)
                 .query((rs,n) -> new Previous(uuid(rs,"id"),uuid(rs,"issued_agent_id"))).optional().orElse(null);
         if (previous != null) {
-            audit(project,"MEMBER",member,"AGENT_ENROLLMENT_INVALIDATED",previous.id(),correlation);
+            audit(project,kind,member,"AGENT_ENROLLMENT_INVALIDATED",previous.id(),correlation);
             if (previous.agent() != null) {
-                revokeLocked(project,previous.agent(),member,correlation);
+                revokeLocked(project,previous.agent(),kind,member,correlation);
             }
         }
     }

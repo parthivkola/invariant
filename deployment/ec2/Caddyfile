@@ -1,0 +1,73 @@
+(public_certificate) {
+    tls {
+        issuer acme https://acme-v02.api.letsencrypt.org/directory {
+            profile shortlived
+        }
+    }
+}
+
+{$INVARIANT_PUBLIC_HOST} {
+    import public_certificate
+    # The public edge exposes only the worker protocol, scoped CI routes and health.
+    @worker {
+        method POST
+        path /api/v1/agents/enroll /api/v1/agents/heartbeat /api/v1/agents/tasks/claim
+    }
+    @workerTask {
+        method POST
+        path_regexp workerTask ^/api/v1/agents/tasks/[^/]+/(heartbeat|result)$
+    }
+    @ciWrite {
+        method POST
+        header Authorization "Bearer ivci_*"
+        path_regexp ciWrite ^/api/v1/(runs|runs/[^/]+/agent-enrollments|agents/[^/]+/revoke)$
+    }
+    @ciRead {
+        method GET
+        header Authorization "Bearer ivci_*"
+        path_regexp ciRead ^/api/v1/(runs/[^/]+(/report|/results)?|results/[^/]+)$
+    }
+    @health {
+        method GET
+        path /actuator/health
+    }
+    handle @worker {
+        reverse_proxy 127.0.0.1:8080
+    }
+    handle @workerTask {
+        reverse_proxy 127.0.0.1:8080
+    }
+    handle @ciWrite {
+        reverse_proxy 127.0.0.1:8080
+    }
+    handle @ciRead {
+        reverse_proxy 127.0.0.1:8080
+    }
+    handle @health {
+        reverse_proxy 127.0.0.1:8080
+    }
+    handle {
+        respond 404
+    }
+}
+
+# Operators reach this loopback listener through an authenticated SSM tunnel.
+http://:8081 {
+    bind 127.0.0.1
+    @agentAdmin path_regexp agentAdmin ^/api/v1/(projects/[^/]+/agent-enrollments|runs/[^/]+/agent-enrollments|agent-enrollments/[^/]+|agents/[^/]+/(environments|revoke))$
+    handle @agentAdmin {
+        reverse_proxy 127.0.0.1:8080 {
+            # These management calls use the authenticated SSM tunnel and require a secure scheme.
+            header_up X-Forwarded-Proto https
+        }
+    }
+    @api path /api/v1/* /actuator/health
+    handle @api {
+        reverse_proxy 127.0.0.1:8080
+    }
+    handle {
+        root * /srv/invariant
+        try_files {path} /index.html
+        file_server
+    }
+}

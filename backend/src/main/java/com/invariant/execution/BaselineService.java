@@ -74,7 +74,9 @@ class BaselineService {
     }
 
     @Transactional
-    public JsonNode schedule(UUID project, String member, String key, JsonNode input, boolean replay) {
+    public JsonNode schedule(UUID project, String member, String key, JsonNode input, boolean replay, UUID ci) {
+        String kind = ci == null ? "MEMBER" : "CI";
+        String principal = ci == null ? member : ci.toString();
         String targetField = replay ? "candidateEnvironmentId" : "environmentId";
         if (replay) {
             ApiInput.object(input, "", targetField, "baselineRevisionId", "commitSha", "testbed", "evidenceRefs");
@@ -98,7 +100,7 @@ class BaselineService {
         }
         projects.lock(project);
         String operation = replay ? "schedule-replay" : "schedule-capture";
-        Receipt receipt = store.receipt(project, member, operation, key, request);
+        Receipt receipt = store.receipt(project, principal, kind, operation, key, request);
         if (receipt != null) {
             return receipt.body();
         }
@@ -140,15 +142,15 @@ class BaselineService {
         store.jdbc.sql("""
                 INSERT INTO invariant.runs
                    (project_id,id,baseline_id,mode,environment_id,environment_revision_no,redaction_revision_id,
-                    comparison_engine_version,member_subject,commit_sha,declared_testbed,timeout_ms,concurrency,
+                    comparison_engine_version,member_subject,ci_identity_id,commit_sha,declared_testbed,timeout_ms,concurrency,
                     response_cap_bytes,retention_days,mutations_enabled,latency_gate_enabled,deadline_at)
                 VALUES (:project,:run,:baseline,CAST(:mode AS invariant.execution_mode),:environment,:version,
-                   :policy,:engine,:member,:commit,CAST(:testbed AS jsonb),:timeout,:concurrency,:cap,:retention,
+                   :policy,:engine,:member,:ci,:commit,CAST(:testbed AS jsonb),:timeout,:concurrency,:cap,:retention,
                    :mutations,false,now()+interval '15 minutes')
                 """).param("project", project).param("run", run).param("baseline", baseline)
                 .param("mode", replay ? "REPLAY" : "CAPTURE").param("environment", environment)
                 .param("version", target.version()).param("policy", policy).param("engine", engine)
-                .param("member", member).param("commit", commit).param("testbed", JSON.writeValueAsString(conditions))
+                .param("member", member).param("ci",ci).param("commit", commit).param("testbed", JSON.writeValueAsString(conditions))
                 .param("timeout", Math.min(settings.timeoutMs(), target.timeout())).param("concurrency", concurrency)
                 .param("cap", settings.responseCapBytes()).param("retention", settings.retentionDays())
                 .param("mutations", settings.mutationsEnabled()).update();
@@ -158,7 +160,7 @@ class BaselineService {
         if (!replay) {
             response.put("baselineId", baseline.toString());
         }
-        store.save(project, member, operation, key, request, 202, response, null, run);
+        store.save(project, principal, kind, operation, key, request, 202, response, null, run);
         return response;
     }
 

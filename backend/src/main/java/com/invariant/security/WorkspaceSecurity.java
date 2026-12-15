@@ -48,6 +48,26 @@ class WorkspaceSecurity {
     }
 
     @Bean
+    @Order(2)
+    SecurityFilterChain ciRoutes(HttpSecurity http) throws Exception {
+        // Only the controllers below accept CI. They authenticate and check scope on every request.
+        return http.securityMatcher(request -> {
+            String authorization = request.getHeader("Authorization");
+            if (authorization == null || !authorization.regionMatches(true,0,"Bearer ",0,7)) {
+                return false;
+            }
+            String path = request.getServletPath();
+            return switch (request.getMethod()) {
+                case "GET" -> path.matches("/api/v1/(runs/[^/]+(?:/report|/results)?|results/[^/]+)");
+                case "POST" -> path.matches("/api/v1/(runs|runs/[^/]+/agent-enrollments|agents/[^/]+/revoke)");
+                default -> false;
+            };
+        }).sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+          .csrf(csrf -> csrf.disable()).requestCache(cache -> cache.disable())
+          .authorizeHttpRequests(routes -> routes.anyRequest().permitAll()).build();
+    }
+
+    @Bean
     SecurityFilterChain workspaceRoutes(HttpSecurity http, HttpSessionSecurityContextRepository sessions,
                                        HttpSessionCsrfTokenRepository csrfTokens, JsonMapper mapper) throws Exception {
         return http

@@ -25,22 +25,29 @@ import tools.jackson.databind.JsonNode;
 class AgentController {
     private final AgentProtocol agents;
 
-    AgentController(AgentProtocol agents) {
+    private final CiTokens ci;
+
+    AgentController(AgentProtocol agents, CiTokens ci) {
         this.agents = agents;
+        this.ci = ci;
     }
 
     @PostMapping(value="/projects/{id}/agent-enrollments",consumes="application/json")
     ResponseEntity<JsonNode> projectEnrollment(@PathVariable String id, Principal member, HttpServletRequest request)
             throws IOException {
         secure(request);
-        return secret(agents.issue(ApiInput.id(id),false,member.getName(),correlation(request),ApiInput.body(request)));
+        return secret(agents.issue(ApiInput.id(id),false,"MEMBER",member.getName(),correlation(request),ApiInput.body(request)));
     }
 
     @PostMapping(value="/runs/{id}/agent-enrollments",consumes="application/json")
     ResponseEntity<JsonNode> runEnrollment(@PathVariable String id, Principal member, HttpServletRequest request)
             throws IOException {
         secure(request);
-        return secret(agents.issue(ApiInput.id(id),true,member.getName(),correlation(request),ApiInput.body(request)));
+        UUID run = ApiInput.id(id);
+        var actor = ci.authorize(request,"agents:bootstrap");
+        ci.requireOwned(actor,run,"run");
+        return secret(agents.issue(run,true,actor == null ? "MEMBER" : "CI",
+                actor == null ? member.getName() : actor.id().toString(),correlation(request),ApiInput.body(request)));
     }
 
     @DeleteMapping("/agent-enrollments/{id}")
@@ -69,7 +76,11 @@ class AgentController {
     @PostMapping("/agents/{id}/revoke")
     ResponseEntity<Void> revoke(@PathVariable String id, Principal member, HttpServletRequest request) {
         secure(request);
-        agents.revoke(ApiInput.id(id),member.getName(),correlation(request));
+        UUID agent = ApiInput.id(id);
+        var actor = ci.authorize(request,"agents:bootstrap");
+        ci.requireOwned(actor,agent,"agent");
+        agents.revoke(agent,actor == null ? "MEMBER" : "CI",
+                actor == null ? member.getName() : actor.id().toString(),correlation(request));
         return ResponseEntity.noContent().build();
     }
 

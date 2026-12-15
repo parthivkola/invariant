@@ -1,0 +1,165 @@
+# Part 5 · AWS Free Plan pilot and release gate
+
+The pilot runs the Spring Boot control plane, PostgreSQL, Kafka and Caddy on one Amazon Elastic Compute Cloud (EC2) instance. Redis is optional. The public HTTPS edge serves the agent protocol, scoped CI endpoints and health. The React operator workspace runs through an authenticated AWS Systems Manager (SSM) tunnel. CI runs its candidate and Java agent together on the GitHub runner. No cloud network route to the candidate is needed. This topology uses SSM and the loopback workspace key for operator access. It leaves multi-user public browser sign-in for a later deployment.
+
+## 1. Create the account and verify eligibility
+
+Choose the **Free Plan** and enable multi-factor authentication on the account. Open the AWS Console's **Cost and Usage** widget and verify that the account is on the Free Plan and has credits. AWS documents USD 100 in initial credits, up to USD 100 in additional activity credits, and a Free Plan ending after six months or when the credits are exhausted. Eligibility depends on your account. AWS lists `t3.small` as eligible for newer accounts. Select it only if the EC2 launch screen shows that eligibility in your chosen region. A 2 GiB burstable host with the included Java/Kafka heap settings is a starting point for this pilot. Review memory and credit use during the demo before deciding how long to leave it running. [Free Plan limits](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier.html) · [EC2 eligible types](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-free-tier-usage.html)
+
+Use a test subdomain you already control, or use the EC2 public IPv4 directly. Caddy requests the Let’s Encrypt short-lived profile, which issues IP certificates without a domain. If the address changes after a stop/start, update `INVARIANT_PUBLIC_HOST` on EC2, recreate the edge service, wait for its replacement certificate, and update the GitHub variable before another run. [Let’s Encrypt IP certificates](https://letsencrypt.org/2026/01/15/6day-and-ip-general-availability) Check account availability and pricing before adding DNS hosting, public addresses or storage. The configuration needs one instance, an encrypted Elastic Block Store (EBS) volume, its public address, and optionally temporary private object storage to transfer the build. No load balancer, managed data services or NAT gateway is needed for this topology. GitHub Actions usage is separate. Check the AWS credit balance and any cost estimate before creating resources. [AWS EC2 estimates](https://docs.aws.amazon.com/pricing-calculator/latest/userguide/ec2-estimates.html) · [GitHub Actions billing](https://docs.github.com/en/actions/concepts/billing-and-usage)
+
+## 2. Launch and connect
+
+In the AWS Console, launch one **official Ubuntu Server 24.04 LTS x86_64** instance on an eligible `t3.small` or equivalent. Choose a subnet with public connectivity for the HTTPS edge and outbound HTTPS for SSM. Start with one encrypted 20 GiB gp3 root volume for the demo. Verify the volume's delete-on-termination setting and keep a backup off-host before termination. For a `t3` pilot, use Standard CPU credits to avoid Unlimited surplus-credit charges on a paid account. Attach an EC2 instance role with `AmazonSSMManagedInstanceCore`. Allow inbound 443 and 80 for Caddy's certificate issuance and redirects. Leave SSH, backend, database and broker ports closed to public traffic. Verify Session Manager connects before proceeding. [SSM Agent availability](https://docs.aws.amazon.com/systems-manager/latest/userguide/ami-preinstalled-agent.html) · [Session Manager prerequisites](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-prerequisites.html) · [Security group rules](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-rules-reference.html) · [CPU credit modes](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances-how-to.html)
+
+Record the instance’s public IPv4 address. If you use a domain, point its DNS record at that address. A dynamically assigned public IPv4 address can change on stop/start. Note your region and instance ID. Install the AWS CLI and Session Manager plugin on the operator workstation for the tunnel.
+
+## 3. Build and install the application
+
+**Workstation, repository root.** Build and bundle files. Record the exact Git commit and bundle checksum when deploying a committed version.
+
+```sh
+./mvnw -B verify
+npm --prefix frontend ci
+npm --prefix frontend run build
+tar -czf /tmp/invariant-pilot.tar.gz compose.yaml deployment/ec2 frontend/dist \
+  backend/target/invariant-backend-0.1.0-SNAPSHOT.jar
+sha256sum /tmp/invariant-pilot.tar.gz
+```
+
+Transfer the bundle using an approved private path. For example, upload to a private S3 bucket under your account and create a short-lived presigned GET URL using `aws s3 presign s3://YOUR_PRIVATE_BUCKET/invariant-pilot.tar.gz --expires-in 600`. Fetch it in the SSM shell using `curl -fL "$bundle_url" -o /tmp/invariant-pilot.tar.gz`. Keep the URL private and compare the checksum on EC2. Remove the temporary S3 object after the transfer if it is disposable.
+
+**EC2 Session Manager shell.** Install runtime dependencies, then unpack and configure.
+
+```sh
+sudo apt-get update
+sudo apt-get install -y docker.io docker-compose-v2 openjdk-21-jre-headless openssl
+sudo systemctl enable --now docker
+sudo useradd --system --no-create-home --shell /usr/sbin/nologin invariant
+sudo install -d -m 0755 /opt/invariant
+sudo tar -xzf /tmp/invariant-pilot.tar.gz -C /opt/invariant
+cd /opt/invariant
+sudo install -m 0600 deployment/ec2/env.example .env
+sudoedit .env
+```
+
+In `.env`, set `INVARIANT_PUBLIC_HOST` to the public IPv4 address or DNS hostname without a scheme. Set unique values for `INVARIANT_DB_PASSWORD` and `INVARIANT_LOCAL_WORKSPACE_KEY` using separate outputs from `openssl rand -hex 24`. Keep the workspace key in your password manager for operator sign-in. The systemd manager reads the protected environment file.
+
+```sh
+cd /opt/invariant
+sudo docker compose -f compose.yaml -f deployment/ec2/compose.yaml \
+  --profile messaging up -d --wait postgres kafka edge
+sudo install -m 0644 deployment/ec2/invariant.service /etc/systemd/system/invariant.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now invariant
+sudo journalctl -u invariant -n 80 --no-pager
+```
+
+PostgreSQL and Kafka ports are published only to loopback for the backend JVM. Kafka and Caddy have named volumes alongside the PostgreSQL volume. Redis can remain disabled on the first run. If required later, start it explicitly and enable `INVARIANT_EXECUTION_REDIS_ENABLED`. Check the EC2 security group as well as the process listeners. Caddy terminates Transport Layer Security (TLS) and proxies HTTPS indication to Spring over loopback. [Caddy certificates](https://caddyserver.com/docs/automatic-https)
+
+**Workstation.** Replace the example site name with your public IPv4 address or domain. Replace the example instance ID. Health should return UP. Public workspace login should return 404.
+
+```sh
+curl -fsS https://invariant.example.com/actuator/health
+curl -sS -o /dev/null -w '%{http_code}\n' -X POST https://invariant.example.com/api/v1/local-session
+aws ssm start-session --profile invariant --region ap-southeast-2 \
+  --target i-REPLACE_ME --document-name AWS-StartPortForwardingSession \
+  --parameters '{"portNumber":["8081"],"localPortNumber":["18081"]}'
+```
+
+Keep the session open and open `http://127.0.0.1:18081` in the browser. The local UI connection is carried inside the authenticated SSM tunnel. Sign in using the workspace key configured on EC2. The public edge denies the React login and workspace API paths. [SSM port forwarding](https://docs.aws.amazon.com/systems-manager/latest/userguide/getting-started-specify-session-document.html)
+
+## 4. Capture a known-good fixture and issue the CI credential
+
+1. In the tunneled UI create a project with known-good and candidate environments. In both environments enter `127.0.0.1` as an allowed host and `INVARIANT_DEMO_AUTH` as a secret reference.
+2. Add this mandatory fixture. The named secret resolves on the machine that runs the agent.
+
+   ```json
+   {
+     "name": "Health contract",
+     "request": {
+       "method": "GET",
+       "path": "/health",
+       "headers": {"authorization": {"secretRef": "INVARIANT_DEMO_AUTH"}}
+     },
+     "schema": {"type": "object", "required": ["active"], "properties": {"active": {"type": "boolean"}}}
+   }
+   ```
+
+3. On the workstation, start the known-good target from the repository root. Use a local synthetic secret and place the same value in the worker shell.
+
+   ```sh
+   export INVARIANT_DEMO_AUTH="Bearer $(openssl rand -hex 24)"
+   python3 scripts/ci-replay.py --serve-reference
+   ```
+
+4. With the known-good environment UUID, create `targets.json` outside the repository and replace `KNOWN_ENVIRONMENT_UUID`. Save the target secret separately in the worker's environment.
+
+   ```json
+   {"targets":{"KNOWN_ENVIRONMENT_UUID":{
+     "baseUrl":"http://127.0.0.1:8089","allowPrivate":true,
+     "testbed":{"seedVersion":"gate-1","dependencyVersion":"demo-1","settingsVersion":"demo-1"}
+   }}}
+   ```
+
+5. In Settings → Client agents create a project enrollment for the known-good environment. In a second workstation shell set `INVARIANT_ENROLLMENT_CREDENTIAL` to that enrollment, `INVARIANT_DEMO_AUTH` to the same complete header used by the target, and use the actual environment ID. Use a private temporary directory for the journal. Copy the agent credential privately from the enroll output into `INVARIANT_AGENT_CREDENTIAL` in that shell.
+
+   ```sh
+   export INVARIANT_BACKEND_URL=https://invariant.example.com
+   agent_jar=agent/target/invariant-agent-0.1.0-SNAPSHOT.jar
+   journal_dir=$(mktemp -d)
+   java -jar "$agent_jar" enroll "$INVARIANT_BACKEND_URL"
+   unset INVARIANT_ENROLLMENT_CREDENTIAL
+   java -jar "$agent_jar" work "$INVARIANT_BACKEND_URL" "$known_environment_id" "$mapping_path" \
+     "$journal_dir/result.json"
+   ```
+
+6. Capture with the full Git commit SHA for reference, seed `gate-1`, dependency `demo-1`, settings `demo-1` and concurrency 1. Review the body and approve with a rationale. Record the approved baseline ID and candidate environment ID.
+7. Issue the short-lived CI credential using the tunneled member API. In a workstation shell with the tunnel active, export the local workspace key and set the project ID. Supply the resulting credential only to GitHub's `INVARIANT_CI_TOKEN` secret.
+
+   ```sh
+   operator=http://127.0.0.1:18081/api/v1
+   cookies=$(mktemp)
+   csrf=$(printf '%s' "$INVARIANT_LOCAL_WORKSPACE_KEY" | jq -Rs '{key:.}' |
+     curl -fsS -c "$cookies" -H 'Content-Type: application/json' --data-binary @- "$operator/local-session" |
+     jq -er .csrfToken)
+   jq -n --arg expiry "$(date -u -d '24 hours' +%FT%TZ)" \
+     '{name:"GitHub demo",scopes:["runs:submit","runs:read","agents:bootstrap"],expiresAt:$expiry}' |
+     curl -fsS -b "$cookies" -H "X-CSRF-Token: $csrf" -H 'Content-Type: application/json' \
+       --data-binary @- "$operator/projects/$project_id/ci-tokens"
+   rm -f "$cookies"
+   unset csrf
+   ```
+
+   Save the token ID for revocation. To revoke later use the same login flow and `POST /api/v1/ci-tokens/{tokenId}/revoke` with the refreshed cookie and CSRF header.
+
+## 5. Run the GitHub Actions workflow
+
+Push the reviewed Part 5 changes to your repository's default branch. In GitHub **Settings → Secrets and variables → Actions**, create the secret `INVARIANT_CI_TOKEN` and variables `INVARIANT_BACKEND_URL`, `INVARIANT_BASELINE_ID` and `INVARIANT_CANDIDATE_ID`. Use the HTTPS public origin. Run **Actions → Invariant release gate → Run workflow** on a trusted revision. Keep repository/workflow access limited to code trusted with its CI secret. [GitHub Actions secure use](https://docs.github.com/en/actions/reference/security/secure-use)
+
+- Choose **clean / start**. The runner starts and seeds the candidate on a random loopback port, submits the pinned replay, starts the scoped worker, and passes only on a terminal PASS. Check the JSON and JUnit XML artifact.
+- Choose **breaking / start**. The synthetic candidate omits `active`. Expect FAIL at `/active`, a failed workflow and both reports. These two seed modes exercise opposite gate outcomes using the demo target. For a release pipeline exercise two actual candidate commits and make the release job depend on the gate.
+- Choose **clean / unavailable** to omit the worker. Expect ERROR or gate timeout. An actual timeout can occur without downloadable reports when no terminal run exists.
+- Verify the credential canary. The target requires the header and echoes its value in a protected cookie. The gate checks both reports for the canary. Use the private operator views and GitHub logs to inspect the demo evidence without printing secrets.
+
+## 6. Recovery and teardown
+
+Use `sudo journalctl -u invariant -n 100` and the deployment Compose command with `logs --tail 80 postgres kafka edge`. For a queued run, inspect broker readiness, authorization, scope, heartbeat and lease deadline. Check both the public HTTPS health endpoint and the loopback Spring health endpoint. If agents get `HTTPS_REQUIRED` through Caddy, inspect trusted forwarded-scheme processing.
+
+Back up from `/opt/invariant` and copy the dump off-host. To verify the dump, restore into a **different** scratch database and inspect Flyway history and the pinned reference before disposing of it. The commands below assume the default user and database. To restore operational service, pause the gate and start a fresh stack with its own Kafka topic and group. Restore the database before starting the backend, and verify the application/migration version matches the backup.
+
+```sh
+sudo docker compose -f compose.yaml -f deployment/ec2/compose.yaml \
+  exec -T postgres pg_dump -U invariant -d invariant -Fc > invariant-pilot.dump
+sudo docker compose -f compose.yaml -f deployment/ec2/compose.yaml \
+  exec -T postgres createdb -U invariant invariant_restore
+sudo docker compose -f compose.yaml -f deployment/ec2/compose.yaml \
+  exec -T postgres pg_restore --exit-on-error -U invariant -d invariant_restore < invariant-pilot.dump
+```
+
+When done, disable the workflow or remove its credential, revoke issued staging credentials, and stop the operator tunnel. Use `sudo systemctl stop invariant` then `sudo docker compose -f compose.yaml -f deployment/ec2/compose.yaml --profile messaging down` from `/opt/invariant` to stop app services and retain named volumes. Before terminating, confirm the backup is off-host and restorable. Remove staging DNS and any disposable EBS volumes, snapshots, temporary objects and public IP allocations. Stopped instances can still incur storage and IP charges or consume credits. Check remaining credits and resources after cleanup. [EC2 lifecycle and charges](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html)
+
+
+## Staging verification record
+
+The local pilot was tested with real PostgreSQL, Kafka, Caddy HTTPS and the Java worker using a temporary certificate and isolated data. The public edge rejected workspace sign-in, and the local operator could create, capture and approve. Scoped CI listing, project/run restrictions, key reuse after token rotation and revocation passed. The runner produced PASS for the clean seed and FAIL at `/active` for the breaking seed, with redacted JSON and JUnit files in both cases. A separate PostgreSQL restore contained the approved baseline and both terminal replays. Public certificate issuance, the AWS sizing assumption, actual SSM port forwarding and the GitHub-hosted run still need the target account and repository.

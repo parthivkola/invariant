@@ -1,6 +1,13 @@
 # Invariant
 
-Invariant is an API regression testing platform. The local workspace supports project and environment setup, fixture authoring, immutable revision history, retirement, and two-step JSON import. The local agent can execute functional capture and replay claims and emit sanitized evidence. Local capture review, explicit approval, and revision-pinned replay use PostgreSQL-backed API endpoints. [Implementation plan](docs/implementation-plan.md)
+Invariant is an API regression testing platform. In the local workspace you can configure environments, version or import fixtures, capture a known-good response, explicitly approve it, replay the pinned suite, and inspect redacted field-level evidence. PostgreSQL is the system of record. Optional Kafka dispatch and HTTPS connect the control plane to the Java agent. [Current status and known limitations](docs/implementation-status.md)
+
+- [Technical study guide](docs/study/README.md) for Parts 1–4.
+- [AWS Free Plan and CI pilot guide](docs/part-5-deployment-guide.md) for Part 5.
+- [Setup, environment variables and troubleshooting](docs/study/runbook.md) for a fresh clone.
+- [Implemented architecture and execution flows](docs/study/architecture.md) and the [implementation sequence](docs/implementation-plan.md#implementation-sequence).
+
+The commands below use Java 21 and the Maven Wrapper, an npm-supported Node version (`^20.19.0 || >=22.12.0`), Docker Compose, Bash and OpenSSL. Python 3, curl and jq run the smoke checks. Browser acceptance uses an installed Chromium-based browser. Compose runs infrastructure. Start the backend, Vite and Java agent separately on the host.
 
 ## Run the local workspace
 

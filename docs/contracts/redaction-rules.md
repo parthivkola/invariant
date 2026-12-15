@@ -1,5 +1,7 @@
 # Invariant redaction and evidence rules
 
+The functional baseline and replay path implements local target credential resolution and agent evidence shaping in `TargetRequest` and `ResponseRedactor`. `RunEvidence` validates the received shape, and `ExecutionService.saveObservation` recomputes comparison from the sanitized evidence. Rules involving CI excerpts or diagnosis apply to future components. See the [comparison walkthrough](../study/parts-1-4.md#4-part-2--capture-approval-and-comparison) and [verification status](../implementation-status.md).
+
 Version 1 draft for implementation review. The agent sanitizes target observations before comparison, local retry storage or upload. The control plane validates the uploaded representation before persistence and restricts each later use to authorized sanitized evidence. [Fixture and policy formats](../formats/README.md#redaction-policy) · [Observation and result schemas](../api/openapi.json) · [State transitions](state-transitions.md)
 
 ## Where data can cross

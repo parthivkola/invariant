@@ -1,5 +1,7 @@
 # Invariant execution agent contract
 
+The local runtime uses the functional claim at sample index 0. The `work` and `poll` commands use one slot and renew before target execution. The 10-second renewal cadence is a protocol design for work requiring ongoing renewal. The current target execution limit is five seconds. Use the [configuration and smoke runbook](../study/runbook.md) to run the real HTTPS path. The EC2 pilot uses scoped CI credentials for run-owned bootstrap and revocation. P1 repeated sampling remains planned.
+
 Draft for implementation review. The agent initiates outbound HTTPS to the control plane, executes fixtures against registered client-side test targets and returns sanitized evidence. PostgreSQL owns dispatch readiness, leases, attempt receipts and canonical outcomes. PRD v1.2 FR-03/05/06/08/10 and ADD v1.1 §§5–7 and 9–13 govern the protocol. [REST conventions](rest-contract.md) · [OpenAPI draft](openapi.json) · [State transitions](../contracts/state-transitions.md) · [Redaction rules](../contracts/redaction-rules.md)
 
 ## Enrollment and authorization

@@ -1,5 +1,7 @@
 # Invariant state transitions
 
+The transitions below describe the lifecycle contract across milestones. The current functional scheduler creates one task per case and never enables the latency gate. Read-time expiry is implemented. Physical evidence purge, hosted CI execution and advisory diagnosis remain planned. See the [execution flow](../study/architecture.md#dispatch-retries-and-the-canonical-verdict) and [audit](../implementation-status.md).
+
 Draft for implementation review. PostgreSQL owns lifecycle state and the canonical verdict. A state change applies only after its transaction commits. Use the API's existing status names and fields. [REST contract](../api/rest-contract.md) · [Agent protocol](../api/agent-contract.md) · [PostgreSQL schema](../database/README.md)
 
 ## Transition rules

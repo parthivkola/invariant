@@ -2,6 +2,8 @@
 
 ## Architecture Design Document \| ADD v1.1 \| 12 December 2026
 
+> **Implementation companion.** This design covers the planned deployment and later milestones. See the [implemented architecture](study/architecture.md) and [status before Part 5](implementation-status.md) for the local process boundaries, implemented services, and remaining work. The original design and its figures below are preserved.
+
 Status: Hybrid deployment architecture approved as the target model on 12 December 2026\. Requirements baseline: approved MVP PRD v1.2. Detailed protocol, physical schema and AWS sizing remain subject to implementation review.
 
 [Source: Invariant Product Requirements Document (MVP v1.2)](https://docs.google.com/document/d/1xOEHarXhCQ9WN3mnf6fvWN64Kngt-XxbVl24P7eNtMA/edit?usp=drivesdk)

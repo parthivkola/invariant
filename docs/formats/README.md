@@ -1,5 +1,7 @@
 # Invariant fixture and policy formats
 
+The authoring format below is used by fixture validation, writes and JSON import. The agent and control plane consume the pinned version during functional execution. Creating a project seeds a redaction revision. The project API can reference an existing revision for that project. This checkout has no standalone redaction-policy creation/editor route. See the [current implementation audit](../implementation-status.md).
+
 Version 1 draft for implementation review. The formats cover fixture authoring, response comparison and the redaction policy carried in an agent claim. [REST contract](../api/rest-contract.md) · [Agent contract](../api/agent-contract.md) · [OpenAPI schemas](../api/openapi.json) · [PostgreSQL schema](../database/README.md)
 
 ## Fixture and import format

@@ -3,7 +3,7 @@
   "info": {
     "title": "Invariant control plane",
     "version": "1.0.0-draft",
-    "description": "Draft for implementation review. Read the REST and agent contracts for lifecycle, authorization and recovery semantics."
+    "description": "Design contract for Invariant. The local runtime uses workspace sessions and optional HTTPS agent dispatch. See the REST contract availability section for local session and direct execution routes. Scoped CI credentials are implemented. Operations marked planned are reserved for P1."
   },
   "servers": [{"url": "/api/v1"}],
   "paths": {
@@ -2015,6 +2015,7 @@
     "/projects/{projectId}/run-evidence": {
       "post": {
         "operationId": "registerRunEvidence",
+        "x-invariant-availability": "planned",
         "summary": "Register run evidence",
         "security": [{"browser": [], "csrf": []}, {"ci": []}],
         "description": "P1. CI scope runs:submit.",
@@ -2208,6 +2209,7 @@
     "/results/{resultId}/diagnosis": {
       "get": {
         "operationId": "readDiagnosis",
+        "x-invariant-availability": "planned",
         "summary": "Read diagnosis",
         "security": [{"browser": []}],
         "description": "P1.",
@@ -2240,6 +2242,7 @@
       },
       "post": {
         "operationId": "requestDiagnosis",
+        "x-invariant-availability": "planned",
         "summary": "Request diagnosis",
         "security": [{"browser": [], "csrf": []}],
         "description": "P1.",
@@ -2282,6 +2285,7 @@
     "/results/{resultId}/evidence/{evidenceId}": {
       "get": {
         "operationId": "readEvidence",
+        "x-invariant-availability": "planned",
         "summary": "Read evidence",
         "security": [{"browser": []}],
         "description": "P1.",

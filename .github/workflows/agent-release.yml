@@ -4,13 +4,24 @@ on:
   push:
     tags: ['agent-v*']
 
-permissions:
-  contents: write
-  id-token: write
-  attestations: write
+permissions: {}
 
 jobs:
+  invariant-gate:
+    uses: ./.github/workflows/invariant-gate.yml
+    permissions:
+      contents: read
+      attestations: read
+    secrets:
+      INVARIANT_CI_TOKEN: ${{ secrets.INVARIANT_CI_TOKEN }}
+
   publish:
+    needs: invariant-gate
+    if: ${{ needs.invariant-gate.result == 'success' && needs.invariant-gate.outputs.verdict == 'PASS' }}
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

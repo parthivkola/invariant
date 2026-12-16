@@ -182,9 +182,11 @@ Keep the session open and open `http://127.0.0.1:18081` in the browser. The loca
 Push the reviewed Part 5 changes to your repository's default branch. In GitHub **Settings → Secrets and variables → Actions**, create the secret `INVARIANT_CI_TOKEN` and variables `INVARIANT_BACKEND_URL`, `INVARIANT_BASELINE_ID` and `INVARIANT_CANDIDATE_ID`. Set `INVARIANT_BACKEND_URL` to the public origin without `/api/v1`, `INVARIANT_BASELINE_ID` to the approved snapshot ID, and `INVARIANT_CANDIDATE_ID` to the candidate environment ID. Run **Actions → Invariant release gate → Run workflow** on a trusted revision. Keep repository/workflow access limited to code trusted with its CI secret. [GitHub Actions secure use](https://docs.github.com/en/actions/reference/security/secure-use)
 
 - Choose **clean / start**. The runner starts and seeds the candidate on a random loopback port, submits the pinned replay, starts the scoped worker, and passes only on a terminal PASS. Check the JSON and JUnit XML artifact.
-- Choose **breaking / start**. The synthetic candidate omits `active`. Expect FAIL at `/active`, a failed workflow and both reports. These two seed modes exercise opposite gate outcomes using the demo target. For a release pipeline exercise two actual candidate commits and make the release job depend on the gate.
+- Choose **breaking / start** on a different trusted commit. The synthetic candidate omits `active`. Expect FAIL at `/active`, a failed workflow and both reports. The two seed modes exercise opposite gate outcomes using the demo target; record the commit SHA and run URL for each.
 - Choose **clean / unavailable** to omit the worker. Expect ERROR or gate timeout. An actual timeout can occur without downloadable reports when no terminal run exists.
 - Verify the credential canary. The target requires the header and echoes its value in a protected cookie. The gate checks both reports for the canary. Use the private operator views and GitHub logs to inspect the demo evidence without printing secrets.
+
+The signed agent release calls the gate on the tagged commit with the clean seed and a real worker. The publishing job requires both a successful gate job and its explicit terminal `PASS` output. A failure, timeout, cancellation, or missing output cannot publish. Start the Sydney beta and configure a valid CI token before tagging a release.
 
 ## 6. Recovery and teardown
 

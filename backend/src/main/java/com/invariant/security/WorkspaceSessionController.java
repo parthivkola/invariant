@@ -18,16 +18,20 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 class WorkspaceSessionController {
-    record Session(boolean hosted, String csrfToken, UUID activeWorkspace, List<WorkspaceDirectory.Workspace> workspaces) {}
+    record Session(boolean hosted, boolean publicRegistration, String csrfToken, UUID activeWorkspace,
+                   List<WorkspaceDirectory.Workspace> workspaces) {}
     record Selection(UUID id) {}
 
     private final boolean hosted;
+    private final boolean publicRegistration;
     private final HttpSessionCsrfTokenRepository csrf;
     private final ObjectProvider<WorkspaceDirectory> directory;
 
     WorkspaceSessionController(@Value("${invariant.hosted:false}") boolean hosted,
+                               @Value("${invariant.public-registration:false}") boolean publicRegistration,
                                HttpSessionCsrfTokenRepository csrf, ObjectProvider<WorkspaceDirectory> directory) {
         this.hosted = hosted;
+        this.publicRegistration = hosted && publicRegistration;
         this.csrf = csrf;
         this.directory = directory;
     }
@@ -35,22 +39,22 @@ class WorkspaceSessionController {
     @GetMapping("/api/v1/session")
     Session session(Authentication auth, HttpServletRequest request, HttpServletResponse response) {
         response.setHeader("Cache-Control", "no-store");
-        if (auth == null) return new Session(hosted, null, null, List.of());
-        if (!hosted) return new Session(false, csrf.loadDeferredToken(request, response).get().getToken(), null, List.of());
+        if (auth == null) return new Session(hosted, publicRegistration, null, null, List.of());
+        if (!hosted) return new Session(false, false, csrf.loadDeferredToken(request, response).get().getToken(), null, List.of());
 
         org.springframework.security.oauth2.core.oidc.user.OidcUser user;
         try {
             user = HostedWorkspace.verified(auth.getPrincipal());
         } catch (ApiError invalid) {
             request.getSession().invalidate();
-            return new Session(true, null, null, List.of());
+            return new Session(true, publicRegistration, null, null, List.of());
         }
         var workspaces = directory.getObject().list(user);
         Object selection = request.getSession().getAttribute(HostedWorkspace.SELECTED);
         UUID selected = workspaces.stream().map(WorkspaceDirectory.Workspace::id).filter(id -> id.equals(selection))
                 .findFirst().orElse(workspaces.size() == 1 ? workspaces.getFirst().id() : null);
         request.getSession().setAttribute(HostedWorkspace.SELECTED, selected);
-        return new Session(true, csrf.loadDeferredToken(request, response).get().getToken(), selected, workspaces);
+        return new Session(true, publicRegistration, csrf.loadDeferredToken(request, response).get().getToken(), selected, workspaces);
     }
 
     @PostMapping(value="/api/v1/workspaces", consumes="application/json")

@@ -1,0 +1,33 @@
+{
+  "fixtures": [
+    {
+      "name": "Shop health requires active",
+      "request": {"method": "GET", "path": "/health"},
+      "schema": {
+        "type": "object",
+        "required": ["active", "service"],
+        "properties": {"active": {"type": "boolean"}, "service": {"type": "string"}}
+      }
+    },
+    {
+      "name": "Desk lamp price",
+      "request": {"method": "GET", "path": "/products/desk-lamp"},
+      "schema": {
+        "type": "object",
+        "required": ["sku", "priceCents"],
+        "properties": {"sku": {"type": "string"}, "priceCents": {"type": "integer"}}
+      },
+      "policy": {"valueSeverity": "WARNING"}
+    },
+    {
+      "name": "Shipped order ignores request ID",
+      "request": {"method": "GET", "path": "/orders/demo-100"},
+      "schema": {
+        "type": "object",
+        "required": ["id", "status"],
+        "properties": {"id": {"type": "string"}, "status": {"type": "string"}}
+      },
+      "policy": {"ignoredPaths": ["/requestId"]}
+    }
+  ]
+}

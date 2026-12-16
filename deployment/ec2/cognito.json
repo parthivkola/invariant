@@ -15,7 +15,7 @@
       "Type": "String",
       "Default": "true",
       "AllowedValues": ["true", "false"],
-      "Description": "Require an operator to provision Cognito users for the beta."
+      "Description": "Require operator-provisioned accounts. Set false along with INVARIANT_PUBLIC_REGISTRATION=true for self-registration."
     },
     "LoginDomainPrefix": {
       "Type": "String",
@@ -81,6 +81,15 @@
         "LogoutURLs": [{"Ref": "PublicOrigin"}],
         "PreventUserExistenceErrors": "ENABLED",
         "EnableTokenRevocation": true
+      }
+    },
+    "ControlPlaneSignInStyle": {
+      "Type": "AWS::Cognito::UserPoolUICustomizationAttachment",
+      "DependsOn": "LoginDomain",
+      "Properties": {
+        "UserPoolId": {"Ref": "CustomerPool"},
+        "ClientId": {"Ref": "ControlPlaneClient"},
+        "CSS": ".background-customizable { background-color: #ffffff; }\n.banner-customizable { background-color: #f4f4f5; }\n.label-customizable { color: #27272a; font-weight: 600; }\n.textDescription-customizable { color: #3f3f46; }\n.inputField-customizable { color: #18181b; background-color: #ffffff; border: 1px solid #71717a; }\n.inputField-customizable:focus { border-color: #18181b; }\n.submitButton-customizable { color: #ffffff; background-color: #18181b; }\n.submitButton-customizable:hover { color: #ffffff; background-color: #3f3f46; }\n.errorMessage-customizable { color: #7f1d1d; background: #fef2f2; }"
       }
     }
   },

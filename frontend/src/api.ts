@@ -8,7 +8,8 @@ export class ApiError extends Error {
 }
 
 export class Api {
-  constructor(private readonly csrf?: string, private readonly expired?: () => void) {}
+  constructor(private readonly csrf?: string, private readonly expired?: () => void,
+              private readonly workspaceId?: string) {}
 
   async request<T>(path: string, options: {
     method?: string;
@@ -36,6 +37,7 @@ export class Api {
     return {
       data: (response.status === 204 ? undefined : await response.json()) as T,
       etag: response.headers.get('ETag') ?? undefined,
+      providerLogoutUrl: response.headers.get('X-Invariant-Logout-Url') ?? undefined,
     };
   }
 
@@ -56,8 +58,10 @@ export class Api {
   }
 
   private async fetchWorkspace(path: string, init: RequestInit) {
+    const headers = new Headers(init.headers);
+    if (this.workspaceId) headers.set('X-Invariant-Workspace', this.workspaceId);
     try {
-      return await fetch('/api/v1' + path, init);
+      return await fetch('/api/v1' + path, { ...init, headers });
     } catch (failure) {
       if (init.signal?.aborted) throw failure;
       if (!navigator.onLine) {

@@ -11,6 +11,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -44,15 +45,24 @@ public class WorkspaceBoundary implements WebMvcConfigurer {
                 var access = new HostedWorkspace.Access(HostedWorkspace.LOCAL, true);
                 if (principal instanceof OAuth2AuthenticationToken oauth) {
                     var user = HostedWorkspace.verified(oauth.getPrincipal());
-                    var selected = request.getSession().getAttribute(HostedWorkspace.SELECTED);
-                    if (!(selected instanceof UUID workspace)) throw ApiError.forbidden();
-                    access = directory.getObject().access(user, workspace);
+                    access = browserAccess(request, user);
                 }
                 request.setAttribute(HostedWorkspace.ACCESS, access);
                 authorize(path, request.getMethod(), access);
                 return true;
             }
         }).addPathPatterns("/api/v1/**").excludePathPatterns("/api/v1/local-session");
+    }
+
+    private HostedWorkspace.Access browserAccess(HttpServletRequest request, OidcUser user) {
+        String displayedWorkspace = request.getHeader("X-Invariant-Workspace");
+        Object selected = request.getSession().getAttribute(HostedWorkspace.SELECTED);
+        if (displayedWorkspace != null) {
+            // Each tab keeps the workspace it displays even when another tab changes the session default.
+            return directory.getObject().access(user, ApiInput.id(displayedWorkspace));
+        }
+        if (!(selected instanceof UUID workspace)) throw ApiError.forbidden();
+        return directory.getObject().access(user, workspace);
     }
 
     private void authorize(String[] path, String method, HostedWorkspace.Access access) {

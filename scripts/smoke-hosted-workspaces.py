@@ -63,9 +63,11 @@ def server_check():
         def redirect_request(self,*args,**kwargs):
             return None
 
-    def api(browser, route, *, expect=200, method='GET', json_data=None, csrf=None, bearer=None):
+    def api(browser, route, *, expect=200, method='GET', json_data=None, csrf=None, bearer=None,
+            workspace_id=None, response_header=None):
         headers = {'Content-Type':'application/json'} if json_data is not None else {}
         if csrf: headers['X-CSRF-Token'] = csrf
+        if workspace_id: headers['X-Invariant-Workspace'] = workspace_id
         if bearer:
             headers['Authorization'] = 'Bearer ' + bearer
             headers['X-Forwarded-Proto'] = 'https'
@@ -74,21 +76,27 @@ def server_check():
         try:
             with browser.open(req,timeout=10) as response:
                 assert response.status == expect,(route,response.status)
+                if response_header:
+                    return response.headers.get(response_header)
                 return json.load(response) if expect != 204 else None
         except urllib.error.HTTPError as error:
             assert error.code == expect,(route,error.code,error.read())
             return error.headers.get('Location')
 
-    def login(subject):
+    def login(subject, signup=False):
         browser = urllib.request.build_opener(NoRedirect(),urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
-        auth_url = api(browser,'/oauth2/authorization/cognito',expect=302)
+        route = '/oauth2/signup/cognito' if signup else '/oauth2/authorization/cognito'
+        auth_url = api(browser,route,expect=302)
+        assert urllib.parse.urlsplit(auth_url).path == ('/signup' if signup else '/authorize')
         query = urllib.parse.parse_qs(urllib.parse.urlsplit(auth_url).query)
         assert query['code_challenge_method'] == ['S256']
         code = secrets.token_urlsafe(16)
         requests[code] = (subject,query['nonce'][0],query['code_challenge'][0])
         callback = urllib.parse.urlsplit(query['redirect_uri'][0]).path
         assert api(browser,callback+'?'+urllib.parse.urlencode({'state':query['state'][0],'code':code}),expect=302) in ('/',base+'/')
-        csrf = api(browser,'/api/v1/session')['csrfToken']
+        session = api(browser,'/api/v1/session')
+        assert session['publicRegistration'] and not session['workspaces']
+        csrf = session['csrfToken']
         assert csrf
         return browser, csrf
 
@@ -111,9 +119,11 @@ def server_check():
                     break
                 time.sleep(.25)
             env = dict(os.environ,INVARIANT_PORT=str(port),INVARIANT_DB_PORT=db_port,INVARIANT_DB_PASSWORD=password,
-                       INVARIANT_OIDC_ISSUER=issuer,INVARIANT_OIDC_CLIENT_ID='test-client',INVARIANT_OIDC_CLIENT_SECRET='local-test-secret')
+                       INVARIANT_OIDC_ISSUER=issuer,INVARIANT_OIDC_CLIENT_ID='test-client',INVARIANT_OIDC_CLIENT_SECRET='local-test-secret',
+                       INVARIANT_PUBLIC_REGISTRATION='true',INVARIANT_OIDC_LOGOUT_RETURN_URI=base)
             with tempfile.TemporaryFile(mode='w+') as log, subprocess.Popen(['java','-jar',
                 'backend/target/invariant-backend-0.1.0-SNAPSHOT.jar','--spring.profiles.active=hosted',
+                '--management.endpoint.health.show-components=always',
                 '--server.servlet.session.cookie.secure=false'],env=env,stdout=log,stderr=log) as spring:
                 try:
                     for _ in range(100):
@@ -124,13 +134,16 @@ def server_check():
                             if spring.poll() is not None: raise RuntimeError('Backend exited')
                             time.sleep(.2)
                     else: raise RuntimeError('Backend health timed out')
-                    alice, at = login('alice')
+                    with urllib.request.urlopen(base+'/actuator/health/readiness',timeout=5) as res:
+                        readiness = json.load(res)
+                        assert readiness['status'] == readiness['components']['db']['status'] == 'UP'
+                    alice, at = login('alice', signup=True)
                     bob, bt = login('bob')
                     root = '/api/v1'
                     def write(client, token, path, value, status=200, method='POST'):
                         return api(client,root+path,method=method,json_data=value,csrf=token,expect=status)
                     workspace = write(alice,at,'/workspaces',{'name':'Alice workspace'})['id']
-                    write(bob,bt,'/workspaces',{'name':'Bob workspace'})
+                    bob_workspace = write(bob,bt,'/workspaces',{'name':'Bob workspace'})['id']
                     bob_project = write(bob,bt,'/projects',{'name':'Bob CI project'},201)['id']
                     project = write(alice,at,'/projects',{'name':'Alice private project'},201)['id']
                     env_id = write(alice,at,'/projects/'+project+'/environments',
@@ -142,6 +155,7 @@ def server_check():
                     write(bob,bt,'/projects/'+project+'/agent-enrollments',{},404)
                     write(bob,bt,'/projects/'+project+'/ci-tokens',{},404)
                     assert [item['id'] for item in api(bob,root+'/projects')['items']] == [bob_project]
+                    api(bob,root+'/projects',workspace_id=workspace,expect=403)
                     ci_token = write(bob,bt,'/projects/'+bob_project+'/ci-tokens', {
                         'name':'Bob CI','scopes':['runs:submit','runs:read'],
                         'expiresAt':(datetime.datetime.now(datetime.UTC)+datetime.timedelta(hours=1)).isoformat()
@@ -159,18 +173,29 @@ def server_check():
                     write(bob,bt,'/workspaces/invitations/accept',{'token':revoked['token']},404)
                     write(bob,bt,'/workspaces/invitations/accept',{'token':invite['token']})
                     api(bob,root+'/projects/'+project)
+                    # Bob's other tab still displays his own workspace after the invitation changes the session default.
+                    assert [item['id'] for item in api(bob,root+'/projects',workspace_id=bob_workspace)['items']] == [bob_project]
+                    tab_project = api(bob,root+'/projects',workspace_id=bob_workspace,csrf=bt,method='POST',
+                                      json_data={'name':'Bob tab project'},expect=201)['id']
+                    api(bob,root+'/projects/'+tab_project,expect=404)
+                    api(bob,root+'/projects/'+tab_project,workspace_id=bob_workspace)
                     write(bob,bt,'/projects',{'name':'Unauthorized'},403)
                     write(bob,bt,'/workspaces/invitations/accept',{'token':invite['token']},404)
                     members = api(alice,root+f'/workspaces/{workspace}/members')
                     member = next(member['id'] for member in members if member['role']=='MEMBER')
                     write(alice,at,f'/workspaces/{workspace}/members/{member}',None,204,'DELETE')
                     api(bob,root+'/projects/'+project,expect=403)
+                    api(bob,root+'/projects',workspace_id=workspace,expect=403)
                     for number in range(9):
                         write(alice,at,'/projects',{'name':f'Quota project {number}'},201)
                     write(alice,at,'/projects',{'name':'Above quota'},409)
-                    write(alice,at,'/session/logout',None,204)
+                    logout = api(alice,root+'/session/logout',expect=204,method='POST',csrf=at,
+                                 response_header='X-Invariant-Logout-Url')
+                    parsed = urllib.parse.urlsplit(logout)
+                    assert parsed.path == '/logout'
+                    assert urllib.parse.parse_qs(parsed.query) == {'client_id':['test-client'], 'logout_uri':[base]}
                     api(alice,root+'/projects',expect=401)
-                    print('Hosted OAuth callback and PKCE, two isolated owners, invitation redemption, owner-only operations and member revocation passed.')
+                    print('Hosted readiness, PKCE, workspace isolation, two-tab scoping, invitations, role checks and revocation passed.')
                 except Exception:
                     log.seek(0)
                     print(log.read()[-5500:])

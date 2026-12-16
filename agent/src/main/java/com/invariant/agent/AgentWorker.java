@@ -151,6 +151,11 @@ final class AgentWorker {
             writeJournal(replacement);
             return submit(replacement);
         }
+        if (received.status() == 409 && "STALE_LEASE".equals(received.body().path("code").asString())) {
+            // The lease is gone. Drop the uncommitted result and let the server decide whether work can be retried.
+            Files.deleteIfExists(journal);
+            return AgentJson.MAPPER.createObjectNode().put("claimed", false);
+        }
         if (received.status() == 404 || received.status() == 409) {
             Files.deleteIfExists(journal);
         }

@@ -137,6 +137,7 @@ button[aria-disabled='true'] {
 }
 
 .login { max-width: 32rem; margin-inline: auto; }
+.auth-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
 .login .health-panel { margin-top: 1rem; }
 
 .workspace-bar,

@@ -39,7 +39,8 @@ export function WorkspaceMembers({ api, workspace }: { api: Api; workspace: stri
       <button disabled={busy}>Create invitation</button>
     </form>
     {invitation && <div className="section-stack">
-      <p>Share this one-use code privately. It expires in 24 hours.</p>
+      <p>Share this one-use invitation privately. It expires in 24 hours.</p>
+      <label>Invitation link<input readOnly value={location.origin + '/#invite=' + encodeURIComponent(invitation.token)} /></label>
       <label>Invitation code<input readOnly value={invitation.token} /></label>
       <button disabled={busy} onClick={() => void act(async () => {
         await api.request(root + '/invitations/' + invitation.id, { method: 'DELETE' });

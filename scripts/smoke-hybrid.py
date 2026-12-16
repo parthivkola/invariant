@@ -2,6 +2,7 @@
 """Exercise Kafka-backed capture and replay using HTTPS and the packaged Java agent."""
 
 import concurrent.futures
+import hashlib
 import http.cookiejar
 import json
 import os
@@ -347,6 +348,20 @@ def run(server, directory):
     recovered = await_claim(disconnected,recovering_token,wait=48)
     assert recovered["taskId"] == lost["taskId"] and recovered["leaseVersion"] > lost["leaseVersion"]
     call(tasks + "/" + lost["taskId"] + "/heartbeat",409,fence_for(lost),token=idle_token)
+    # Restart a worker with the result it saved before losing its lease.
+    mapping = directory / "restarted-targets.json"
+    mapping.write_text(json.dumps(config(candidate["id"])))
+    journal = directory / "stale-result.json"
+    journal.touch(mode=0o600)
+    scope = "\n".join([origin.rstrip("/") + "/api/v1", idle_token, candidate["id"], disconnected])
+    journal.write_text(json.dumps({
+        "taskId": lost["taskId"], "key": str(uuid.uuid4()), "scope": hashlib.sha256(scope.encode()).hexdigest(),
+        "result": fence_for(lost) | {"outcome": "EXECUTION_ERROR", "reasonCode": "TRANSIENT_EXECUTOR_FAILURE",
+                                    "requestState": "NOT_SENT"}
+    }))
+    assert java("poll", origin, candidate["id"], mapping, journal, disconnected,
+                secret_env="INVARIANT_AGENT_CREDENTIAL", secret=idle_token) == {"claimed": False}
+    assert not journal.exists()
     submit(recovered,recovering_token,execute(recovered))
     [case] = case_results(disconnected)
     first_attempt, second_attempt = case["attempts"]

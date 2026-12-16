@@ -1,5 +1,8 @@
 invariant:
   hosted: true
+  public-registration: ${INVARIANT_PUBLIC_REGISTRATION:false}
+  oidc:
+    logout-return-uri: ${INVARIANT_OIDC_LOGOUT_RETURN_URI:}
   retention:
     enabled: true
 server:
@@ -10,6 +13,13 @@ server:
       cookie:
         secure: true
         same-site: lax
+management:
+  endpoint:
+    health:
+      group:
+        readiness:
+          # PostgreSQL is required for workspace reads and run state.
+          include: readinessState,db
 spring:
   security:
     oauth2:

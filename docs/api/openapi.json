@@ -3,7 +3,7 @@
   "info": {
     "title": "Invariant control plane",
     "version": "1.0.0-draft",
-    "description": "Design contract for Invariant. The local runtime uses workspace sessions and optional HTTPS agent dispatch. The EC2 pilot exposes health and machine routes via HTTPS and uses a private tunnel for member routes. See the REST contract availability section for local session and direct execution routes. Scoped CI credentials are implemented. Operations marked planned are reserved for P1."
+    "description": "Design contract for Invariant. The hosted runtime uses a Cognito-backed browser session and scoped machine credentials over HTTPS. Hosted browser resource requests may use X-Invariant-Workspace with the displayed workspace UUID. Membership and resource ownership are checked on every request. Without the header, the server uses the session selection. The local runtime uses workspace sessions and optional HTTPS agent dispatch. See the REST contract for profile-specific availability."
   },
   "servers": [{"url": "/api/v1"}],
   "paths": {
@@ -20,6 +20,10 @@
                   "properties": {
                     "hosted": {
                       "type": "boolean"
+                    },
+                    "publicRegistration": {
+                      "type": "boolean",
+                      "description": "Whether the hosted app offers self-registration through Cognito."
                     },
                     "csrfToken": {
                       "type": [
@@ -64,6 +68,7 @@
                   },
                   "required": [
                     "hosted",
+                    "publicRegistration",
                     "csrfToken",
                     "activeWorkspace",
                     "workspaces"
@@ -81,7 +86,13 @@
         "summary": "End the application session",
         "responses": {
           "204": {
-            "description": "Signed out"
+            "description": "Application session ended",
+            "headers": {
+              "X-Invariant-Logout-Url": {
+                "description": "When configured, navigate the browser here to also clear the Cognito session.",
+                "schema": {"type": "string", "format": "uri"}
+              }
+            }
           },
           "401": {
             "description": "A valid session is required."

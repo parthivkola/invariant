@@ -23,10 +23,11 @@ const sectionFor: Record<string, string> = {
   environments: 'projects', import: 'fixtures', capture: 'baselines', baseline: 'baselines',
   replay: 'runs', run: 'runs', case: 'runs', agents: 'settings',
 };
-const sessionKey = 'invariant-workspace-csrf';
+const inviteKey = 'invariant-pending-invite';
 
 type Session = {
   hosted: boolean;
+  publicRegistration?: boolean;
   csrfToken: string | null;
   activeWorkspace: string | null;
   workspaces: { id: string; name: string; role: string }[];
@@ -36,6 +37,26 @@ export function App() {
   const [session, setSession] = useState<Session>();
   const [error, setError] = useState<unknown>(null);
   const [expired, setExpired] = useState(false);
+  const [invite, setInvite] = useState(() => sessionStorage.getItem(inviteKey) ?? '');
+  useEffect(() => {
+    function readInvite() {
+      // Fragments stay in the browser. Keep the code through the identity provider redirect.
+      const token = new URLSearchParams(location.hash.slice(1)).get('invite');
+      if (token === null) return;
+      if (/^[A-Za-z0-9_-]{43}$/.test(token)) {
+        sessionStorage.setItem(inviteKey, token);
+        setInvite(token);
+      }
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+    readInvite();
+    window.addEventListener('hashchange', readInvite);
+    return () => window.removeEventListener('hashchange', readInvite);
+  }, []);
+  function clearInvite() {
+    sessionStorage.removeItem(inviteKey);
+    setInvite('');
+  }
   const refresh = useCallback(async () => {
     try {
       const { data } = await new Api().request<Session>('/session');
@@ -45,17 +66,25 @@ export function App() {
   }, []);
   useEffect(() => { void refresh(); }, [refresh]);
   const signOut = useCallback(async (reason = false) => {
+    let providerLogoutUrl: string | undefined;
     if (!reason && session?.csrfToken) {
-      try { await new Api(session.csrfToken).request('/session/logout', { method: 'POST' }); }
+      try {
+        ({ providerLogoutUrl } = await new Api(session.csrfToken).request('/session/logout', { method: 'POST' }));
+      }
       catch (failure) { setError(failure); return; }
     }
-    sessionStorage.removeItem(sessionKey);
+    if (!reason) {
+      sessionStorage.removeItem(inviteKey);
+      setInvite('');
+    }
     setExpired(reason);
     setSession(current => current ? { ...current, csrfToken: null, activeWorkspace: null, workspaces: [] } : current);
+    // Fetch clears the app session. A browser navigation lets Cognito clear its own cookie.
+    if (providerLogoutUrl) location.assign(providerLogoutUrl);
   }, [session?.csrfToken]);
 
   const [choosing, setChoosing] = useState(false);
-  if (session?.csrfToken && (!session.hosted || (session.activeWorkspace && !choosing))) {
+  if (session?.csrfToken && (!session.hosted || (session.activeWorkspace && !choosing && !invite))) {
     return <Workspace key={session.activeWorkspace ?? 'local'} csrf={session.csrfToken}
       signOut={signOut} membership={session.workspaces.find(item => item.id === session.activeWorkspace)} switchWorkspace={session.hosted ? () => setChoosing(true) : undefined} />;
   }
@@ -64,18 +93,28 @@ export function App() {
     <main className="content workspace">
       <Retry error={error} retry={refresh} />
       {!session && !error && <Loading label="Loading session" />}
-      {session?.hosted && (session.csrfToken && !expired ? <WorkspacePicker session={session} onChange={async () => {
+      {session?.hosted && (session.csrfToken && !expired ? <WorkspacePicker session={session} invite={invite}
+        onCancelInvite={clearInvite} onChange={async () => {
         await refresh();
+        clearInvite();
         setChoosing(false);
         const clean = new URL(window.location.href);
         clean.search = '';
         history.replaceState(null, '', clean.pathname);
       }} signOut={() => { void signOut(); }} /> :
-        <div className="login"><h1>Sign in to Invariant</h1>
+        <div className="login"><section className="panel section-stack">
+          <h1>Welcome to Invariant</h1>
+          {invite && <p>Use the email address that received your workspace invitation.</p>}
+          {new URLSearchParams(location.search).has('verifyEmail') &&
+            <p role="status">Verify your email using the code Cognito sent, then sign in.</p>}
           {(expired || new URLSearchParams(location.search).has('signInFailed')) &&
             <p role="status">Sign in again with your verified email to continue.</p>}
-          <a className="primary" href="/oauth2/authorization/cognito">Continue to sign in</a>
-        </div>)}
+          {session.publicRegistration && <p>Create an account with your email. You’ll receive a verification code before you can create or join a workspace.</p>}
+          <div className="auth-actions">
+            <a className="button primary" href="/oauth2/authorization/cognito">Sign in</a>
+            {session.publicRegistration && <a className="button" href="/oauth2/signup/cognito">Create account</a>}
+          </div>
+        </section></div>)}
       {session && !session.hosted && <SignIn expired={expired} onSignIn={token => {
         setExpired(false);
         setSession({ ...session, csrfToken: token });
@@ -84,11 +123,11 @@ export function App() {
   </>;
 }
 
-function WorkspacePicker({ session, onChange, signOut }: {
-  session: Session; onChange: () => Promise<void>; signOut: () => void;
+function WorkspacePicker({ session, invite, onCancelInvite, onChange, signOut }: {
+  session: Session; invite: string; onCancelInvite: () => void; onChange: () => Promise<void>; signOut: () => void;
 }) {
   const [name, setName] = useState('');
-  const [invitation, setInvitation] = useState('');
+  const [manualCode, setManualCode] = useState('');
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   async function submit(path: string, json: unknown) {
@@ -100,17 +139,26 @@ function WorkspacePicker({ session, onChange, signOut }: {
     } catch (failure) { setError(failure); }
     finally { setBusy(false); }
   }
-  return <div className="login section-stack"><h1>Choose a workspace</h1><Failure error={error} />
+  return <div className="login section-stack">
+    <h1>{session.workspaces.length ? 'Choose a workspace' : 'Set up your workspace'}</h1><Failure error={error} />
     {session.workspaces.map(workspace => <button key={workspace.id} disabled={busy}
       onClick={() => void submit('/workspaces/select', { id: workspace.id })}>{workspace.name}</button>)}
     <form className="panel form" onSubmit={event => { event.preventDefault(); void submit('/workspaces', { name }); }}>
       <label>Workspace name<input required maxLength={100} value={name} onChange={event => setName(event.target.value)} /></label>
       <button disabled={busy}>Create workspace</button>
     </form>
-    <form className="panel form" onSubmit={event => { event.preventDefault(); void submit('/workspaces/invitations/accept', { token: invitation }); }}>
-      <label>Invitation code<input required type="password" value={invitation} onChange={event => setInvitation(event.target.value)} /></label>
-      <button disabled={busy}>Accept invitation</button>
-    </form>
+    <details className="panel" open={invite ? true : undefined}>
+      <summary>Have an invitation?</summary>
+      <form className="form" onSubmit={event => {
+        event.preventDefault();
+        void submit('/workspaces/invitations/accept', { token: manualCode || invite });
+      }}>
+        <label>Invitation code<input required type="password" autoComplete="off" value={manualCode || invite}
+          onChange={event => { setManualCode(event.target.value); if (invite) onCancelInvite(); }} /></label>
+        <button disabled={busy}>Accept invitation</button>
+        {invite && <button disabled={busy} type="button" onClick={onCancelInvite}>Dismiss invitation</button>}
+      </form>
+    </details>
     <button onClick={signOut}>Sign out</button>
   </div>;
 }
@@ -149,7 +197,8 @@ function Workspace({ csrf, signOut, switchWorkspace, membership }: {
   csrf: string; signOut: (expired?: boolean) => void; switchWorkspace?: () => void;
   membership?: Session['workspaces'][number];
 }) {
-  const api = useMemo(() => new Api(csrf, () => signOut(true)), [csrf, signOut]);
+  const workspaceId = membership?.id;
+  const api = useMemo(() => new Api(csrf, () => signOut(true), workspaceId), [csrf, signOut, workspaceId]);
   const nav = useNavigation();
   const { items, error, loading, refresh } = useCollection<Project>(api, '/projects');
   const [notice, setNotice] = useState('');

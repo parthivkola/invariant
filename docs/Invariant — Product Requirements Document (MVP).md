@@ -1,8 +1,8 @@
 # Invariant
 
-## Product Requirements Document | MVP v1.3 | 15 December 2026
+## Product Requirements Document | MVP v1.4 | 15 December 2026
 
-Status: v1.3 updates the hosting and customer-access requirement: one cost-conscious Invariant-operated AWS control plane serves multiple customer workspaces; customers authenticate to Invariant and run agents in their own network or CI. Use an Amazon Cognito user pool as the OIDC identity provider, with a server-side authorization-code flow and secure application session; do not create an identity pool because clients do not need direct AWS credentials. This supersedes v1.2's single-trusted-workspace assumption and deferral of tenant isolation. Other functional requirements and evaluation targets remain unless amended here. The earlier 10–14 day estimate is no longer valid; re-estimate after the identity and tenant model are designed.
+Status: v1.4 clarifies that customer access includes public self-registration, not only operator-issued Cognito accounts. It adds a coherent branded sign-in/onboarding experience and an importable demo project. The v1.3 hosting model remains: one cost-conscious Invariant-operated AWS control plane serves multiple customer workspaces; customers authenticate to Invariant and run agents in their own network or CI. Use an Amazon Cognito user pool as the OIDC identity provider, with a server-side authorization-code flow and secure application session; do not create an identity pool because clients do not need direct AWS credentials. The original Sydney pilot was decommissioned. A replacement Sydney beta is live with public signup enabled. See implementation status for actual acceptance results. Requirements below describe the target, not current operational availability. The earlier 10–14 day estimate is no longer valid; re-estimate remaining work.
 
 # 1\. Product overview
 
@@ -32,7 +32,7 @@ P2 (post-MVP): intelligent test generation, simultaneous two-target differential
 
 # 3\. End-to-end user workflow
 
-1\. A customer visits the public Invariant site, creates or accepts an organization/workspace invitation, verifies identity, and signs in. The workspace owner creates a project and reference/candidate environments. They download an Invariant-published, versioned and verifiable agent package or use a documented CI action/container. The owner creates a short-lived enrollment secret scoped to the project and selected environments, then delivers it securely to the agent host. The customer configures target URLs and secret references locally. Client or CI starts and seeds target applications; Invariant does not provision them. The customer does not create an AWS account or deploy Invariant infrastructure.
+1\. A customer visits the public Invariant site and chooses **Create account** or **Sign in**. New customers self-register with a verified email through Cognito and return to a branded Invariant experience. Authentication alone does not grant access to an existing workspace. A first-time user can create a workspace and becomes its owner, or accept a valid workspace invitation. Workspace owners can invite teammates later. The owner creates a project and reference/candidate environments. They download an Invariant-published, versioned and verifiable agent package or use a documented CI action/container. The owner creates a short-lived enrollment secret scoped to the project and selected environments, then delivers it securely to the agent host. The customer configures target URLs and secret references locally. Client or CI starts and seeds target applications; Invariant does not provision them. The customer does not create an AWS account or deploy Invariant infrastructure.
 
 2\. Add test cases using a method, relative path, query, headers, JSON body and comparison policy. Validate input and run a baseline capture against the known-good version.
 
@@ -50,11 +50,15 @@ P2 (post-MVP): intelligent test generation, simultaneous two-target differential
 
 ## FR-00 \| Customer identity, workspace access and tenant isolation (P0)
 
-Provide a public HTTPS sign-in and onboarding path using an Amazon Cognito user pool and OpenID Connect (OIDC) authorization-code flow. Keep the browser on a secure, server-managed application session; the backend validates the identity-provider response and maps its stable subject to an Invariant user. Do not put a Cognito app-client secret in browser code or give browsers AWS credentials. A customer identity belongs to an organization/workspace through an explicit membership record. Define at least `OWNER` and `MEMBER`: owners can invite/revoke members, manage workspace projects, issue/revoke project agent enrollments and CI credentials; members can use only the workspace operations granted by the product. Require verified identity before granting workspace access. Support invitation expiry, acceptance, revocation, and owner recovery without exposing another tenant's records.
+Provide a public HTTPS site with distinct **Create account** and **Sign in** actions. Allow self-service Cognito registration using verified email and the server-side OIDC authorization-code flow. Keep the browser on a secure, server-managed application session; the backend validates the identity-provider response and maps its stable subject to an Invariant user. The authentication screens and return path must look and read as one Invariant onboarding flow; if Cognito renders credential screens, apply Invariant branding and explain email verification and password setup. Do not put a Cognito app-client secret in browser code or give browsers AWS credentials.
+
+Authentication is separate from workspace membership. A newly verified user with no memberships is offered two clear next steps: create a workspace (becoming its `OWNER`) or accept an invitation. Do not present invitation acceptance as a required post-login action. Show it when the user follows an invitation link; otherwise keep “Have an invitation?” as an optional secondary action. Never grant workspace access because a user knows its ID. Owners can invite/revoke members, manage workspace projects, issue/revoke project agent enrollments and CI credentials; members can use only granted operations. Support invitation expiry, acceptance, revocation, and owner recovery without exposing another tenant's records.
 
 Every tenant-owned row and operation must be scoped to the authenticated workspace. Enforce ownership in API authorization and data access, including nested resources, pagination/counts, import previews, idempotency receipts, background tasks, evidence, reports, downloads, diagnosis and audit events. Do not trust a workspace/project ID supplied by the browser as proof of access. Separate system operators from customer members; operator access must be audited and use a private administrative path.
 
 Acceptance: two independent customer workspaces cannot read, infer through counts, mutate, enroll agents against, or download each other's data. Repeat these checks for browser, CI token, agent, report/export, import commit, background execution and retry paths. A missing or revoked membership denies access. No customer can create or manage AWS infrastructure through this product.
+
+Public-access acceptance: a new person can register without an operator creating their account, verify email, sign in, create an initial workspace, and reach an empty project view. A second new person can do the same without seeing the first workspace. An invited teammate can register independently and accept only a matching, unexpired invitation. Ordinary sign-in never forces invitation entry. Password reset, sign-out, expired invitation and unverified-email states are understandable and recoverable. Verify the callback/session security, abuse limits, tenant quotas and cross-tenant denials before enabling registration on a deployed service.
 
 ## FR-01 \| Project, environments and test cases (P0)
 
@@ -130,6 +134,12 @@ P0 — Testbed controls: use equivalent seeded data, dependency configuration, c
 P2 — Traffic-derived and intelligent test generation: import sanitized representative traffic or OpenAPI definitions; generate boundary, invalid-type, missing-field and other edge cases through deterministic rules or AI suggestions. Review generated cases, validate expected behavior against explicit contracts or known-good observations, and approve before enabling blocking checks. Bound generation and execution budgets; never treat AI-generated expectations as authoritative.  
 Acceptance: replaying an unchanged version with equivalent inputs yields no unexpected structural findings; a seeded breaking change is detected; adding or retiring a case does not alter prior runs; a revised fixture requires a new approved baseline; uncontrolled state or missing reference evidence cannot yield a passing gate. Post-MVP generated cases must be reproducible and reviewed before gating.
 
+## FR-11 | Guided demo and first project (P0 onboarding)
+
+Ship an optional, clearly labeled demo project that a new workspace owner can create by importing a checked-in fixture file. Do not silently seed or replace data in a customer's workspace, or bypass normal validation, capture, approval, enrollment or authorization. Include a small local mock HTTP service with clean, breaking, warning and slow response modes. Document how to start the reference and candidate targets, create a project, preview and import fixtures, register environments, capture and approve a baseline, enroll a local agent, replay, inspect a JSON Pointer finding, and remove demo records and agents.
+
+Acceptance: a first-time user can follow the guide from an empty workspace and import the sample through the normal UI. State expected fixture counts and verdicts. Explain that mock targets listen only on loopback and identify hosted prerequisites. Never claim a hosted run succeeded while the control plane is unavailable. Samples contain no customer credentials or production data.
+
 # 5\. UI/UX and screen requirements
 
 Global navigation: Overview, Projects, Test Cases, Baselines, Runs and Settings. Keep status text and icons visible alongside color for accessibility. Use desktop-first responsive React/TypeScript layouts.
@@ -181,7 +191,7 @@ Cost efficiency: optimize the shared service for low idle and predictable pilot 
 
 Privacy and retention: use synthetic/staging fixtures; default retention 30 days for execution payloads/logs, configurable; keep approved baseline revisions until explicitly retired. Limit response body to 1 MiB, redact secrets at ingestion, and avoid logging complete payloads.
 
-Usability: accessible public sign-in, workspace onboarding/invitation, clear agent installation/enrollment instructions, errors, progress polling and diffs. Deployment: local Docker Compose for development and one AWS-hosted HTTPS control plane for all customer workspaces; client installs only the agent or runs it in CI. No per-customer Invariant deployment and no provisioning of client applications.
+Usability: accessible, branded public sign-in and self-registration; explicit create-workspace onboarding; optional, contextual invitation acceptance; clear agent installation/enrollment instructions, errors, progress polling and diffs. Deployment: local Docker Compose for development and one AWS-hosted HTTPS control plane for all customer workspaces; client installs only the agent or runs it in CI. No per-customer Invariant deployment and no provisioning of client applications. Public registration opens only after the hosted endpoint, support/recovery path, abuse limits and tenant-isolation checks are ready.
 
 # 8\. Evaluation plan and release targets
 
@@ -213,7 +223,7 @@ Days 5–6: implement Kafka/outbox, cloud dispatch, agent claim/heartbeat/result
 
 Days 7–8: build dashboard, project/fixture/baseline forms, run details, diff viewer and report export; connect UI to real API. Exit: full baseline-to-report workflow works.
 
-The original day-by-day schedule is superseded by v1.3's hosted identity and tenant-isolation requirement. Re-plan around the customer identity/workspace boundary first, then tenant-aware persistence and tests, secure agent distribution/onboarding, and only then reconnect the existing execution workflow and deploy the shared control plane. Do not expose customer signup before cross-tenant acceptance tests pass.
+The original day-by-day schedule is superseded by v1.4's public self-registration, tenant-isolation and onboarding requirements. Re-plan around identity/workspace boundaries, tenant-aware persistence, abuse limits, secure agent distribution and the demo path. Then redeploy the shared service and open registration. Do not enable signup before cross-tenant and unauthenticated-abuse acceptance checks pass.
 
 Days 11–12: integrate evidence ingestion and structured LLM diagnosis, repeated latency checks and optional trend chart. Exit: diagnosis cites evidence and fails gracefully.
 
@@ -231,5 +241,5 @@ Release only when a customer can sign in to the shared public service, create or
 
 Demo script: run a clean candidate against the baseline; introduce a missing required field and a controlled delay; trigger GitHub Actions; observe the blocking schema finding and latency warning; inspect the case diff and correlated diagnosis; fix the change and rerun to PASS. No automatic baseline replacement.
 
-Approval checkpoint: v1.0 approved 10 December; v1.1 testing/baseline amendment 11 December; v1.2 hybrid architecture explicitly approved 12 December 2026; v1.3 changes the hosting/customer model to one shared Invariant-operated control plane with authenticated, tenant-isolated customer workspaces and client-side agents. This v1.3 change requires the architecture, identity/tenant schema, API contracts, onboarding UI and deployment plan to be reconciled before implementation. Preserve previous evaluation targets; report actual measurements and limitations.
+Approval checkpoint: v1.0 approved 10 December; v1.1 testing/baseline amendment 11 December; v1.2 hybrid architecture explicitly approved 12 December 2026; v1.3 changes hosting to one shared Invariant-operated control plane with tenant-isolated workspaces and client-side agents; v1.4 requires open self-registration, branded onboarding and a safe guided demo. Track implementation and live acceptance separately in the implementation status document. Preserve previous evaluation targets; report actual measurements and limitations.
 

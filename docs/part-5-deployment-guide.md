@@ -1,10 +1,14 @@
 # Part 5 · AWS Free Plan pilot and release gate
 
-The pilot runs the Spring Boot control plane, PostgreSQL, Kafka and Caddy on one Amazon Elastic Compute Cloud (EC2) instance. Redis is optional. The public HTTPS edge serves the agent protocol, scoped CI endpoints and health. The React operator workspace runs through an authenticated AWS Systems Manager (SSM) tunnel. CI runs its candidate and Java agent together on the GitHub runner. No cloud network route to the candidate is needed. This topology uses SSM and the loopback workspace key for operator access. It leaves multi-user public browser sign-in for a later deployment.
+This document records how the historical single-instance pilot was deployed. Its topology is not the v1.4 customer target, and the resources described below have been deleted. The target product is one shared customer service with public registration, tenant-isolated workspaces, and client-side agents; see the [hosted customer runbook](hosted-customer-runbook.md).
 
-## Use the existing Sydney pilot
+## Previous Sydney pilot state (historical)
 
-The pilot was paused on 15 December 2026 with its disks and CloudFormation stack retained. The last recorded state is stack `invariant-pilot` with instance `i-09bde2f0529f35511` in `ap-southeast-2` stopped, no current public IP, and a retained encrypted disk. The prior health check returned `UP` before shutdown. These are the last recorded deployment facts; they are not a live status check. Current repository changes have not been deployed there. Start the instance and verify its current public IP, certificate, code version and health before using the tunnel or workflow. [Restart procedure](#6-recovery-and-teardown)
+On 15 December 2026, AWS stack `invariant-pilot` was deleted. Instance `i-09bde2f0529f35511` was terminated, its delete-on-termination encrypted volume was deleted, and Elastic IP `13.54.29.172` was released. The teardown inventory at the time found no running or stopped EC2 instances, EBS volumes or allocated Elastic IPs in `ap-southeast-2`. The replacement beta reused the stack name on 16 December 2026 with a new host and address. Use the [hosted customer runbook](hosted-customer-runbook.md) for the current endpoint and deployment.
+
+## Recovery and teardown procedures for a future recreation
+
+The procedures below describe a recreated pilot only. They do not work against the decommissioned stack or instance above. The currently retained S3 backup must first be downloaded/restored into a newly provisioned database as part of a separately reviewed recovery.
 
 Open the operator tunnel from a workstation with the AWS CLI profile `invariant` and the Session Manager plugin. If the tunnel is already open, use the existing local address.
 
@@ -16,7 +20,7 @@ aws ssm start-session --profile invariant --region ap-southeast-2 \
 
 Open [the private UI](http://127.0.0.1:18081) and sign in with the pilot workspace key. On the original operator workstation the key is in `$HOME/.local/share/invariant/pilot/workspace-key`. On another workstation, use an authorized SSM shell and read the key from `/opt/invariant/.env` on the host. Keep it in private storage.
 
-The existing GitHub pilot already has an approved baseline and candidate. Go to [Invariant release gate](https://github.com/parthivkola/invariant/actions/workflows/invariant-gate.yml), select **Run workflow**, and choose a scenario. The staging CI token was set to expire on **16 December 2026 at 07:44 UTC**. Rotate it before another run after that time. The setup sections below are for a new installation or a replacement credential.
+Historically, the GitHub pilot used an approved baseline and candidate. The workflow and token are not currently connected to a live control plane. Treat the [Invariant release gate](https://github.com/parthivkola/invariant/actions/workflows/invariant-gate.yml) instructions below as a template for a recreated environment; create fresh credentials and a baseline after deployment.
 
 ## 1. Create the project and verify eligibility
 
@@ -32,7 +36,7 @@ Record the instance’s public IPv4 address. If you use a domain, point its DNS 
 
 ### Reproduce the infrastructure with CloudFormation
 
-The [stack template](../deployment/ec2/stack.json) contains the instance, encrypted disk, security group, SSM instance role and a private S3 transfer bucket. Use this for a new deployment. For the existing pilot, inspect its outputs with `aws cloudformation describe-stacks --profile invariant --region ap-southeast-2 --stack-name invariant-pilot`. Verify the three parameter IDs in the selected Region before launching a different stack.
+The [stack template](../deployment/ec2/stack.json) contains the instance, encrypted disk, security group, SSM instance role and a private S3 transfer bucket. The current beta also uses this single-instance template. The live stack's outputs refer to the replacement resources. Verify parameter IDs in the selected Region before creating a stack, and review the PRD v1.4 hosted requirements.
 
 ```sh
 aws cloudformation deploy --profile invariant --region ap-southeast-2 \
@@ -197,7 +201,7 @@ sudo docker compose -f compose.yaml -f deployment/ec2/compose.yaml \
   exec -T postgres pg_restore --exit-on-error -U invariant -d invariant_restore < invariant-pilot.dump
 ```
 
-When pausing a completed demo, disable the workflow or remove its credential, revoke issued staging credentials, and close the operator tunnel. Use `sudo systemctl stop invariant` and then `sudo docker compose -f compose.yaml -f deployment/ec2/compose.yaml --profile messaging down` from `/opt/invariant` to stop services and retain named volumes. The EC2 instance must also be stopped to stop instance compute usage. The disk still consumes storage credits. The current pilot uses an automatically assigned public IPv4. After starting EC2 again, confirm its IP, update `.env` and recreate the Caddy service if it changed, then update the GitHub URL. Bring up Compose services and Spring again if you explicitly stopped them before stopping the instance.
+For a future recreated pilot, pause a completed demo by disabling the workflow or removing its credential, revoking staging credentials, and closing the operator tunnel. On that new host, `sudo systemctl stop invariant` and `sudo docker compose -f compose.yaml -f deployment/ec2/compose.yaml --profile messaging down` from `/opt/invariant` stop services while retaining named volumes. Stop the EC2 instance to stop compute usage; the disk still incurs storage charges. If the recreated host uses an automatically assigned public IPv4, check its address after each start and update `.env`, Caddy and GitHub configuration if it changed.
 
 For **permanent teardown**, verify the backup off-host first. The pilot's root volume deletes with the instance. Check the transfer bucket with `aws s3 ls "s3://$release_bucket/staging/" --profile invariant --region ap-southeast-2` and remove the identified temporary objects, or wait for their lifecycle expiration. CloudFormation cannot delete a nonempty transfer bucket. Delete the `invariant-pilot` stack in the selected Region to remove the managed EC2 instance, security group, instance profile, IAM role, and bucket. Then verify the stack reached `DELETE_COMPLETE`, remove any DNS records or separately created backups you no longer need, and check remaining credits in AWS Settings. [EC2 lifecycle and charges](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html)
 
@@ -212,4 +216,4 @@ The local pilot was tested with real PostgreSQL, Kafka, Caddy HTTPS and the Java
 | [Breaking seeded candidate](https://github.com/parthivkola/invariant/actions/runs/49490802596) | FAIL at `/active`, JSON and JUnit XML still uploaded and checked. |
 | [Unavailable worker](https://github.com/parthivkola/invariant/actions/runs/49490809913) | ERROR at the 15-minute deadline with zero attempts. The gate failed and uploaded both reports. JUnit recorded one error. |
 
-The pilot was paused at the operator’s request after the hosted acceptance. The public health check used `52.62.163.180`, and SSM targets `i-09bde2f0529f35511` in `ap-southeast-2`. The temporary GitHub CI credential was configured to expire on 16 December 2026 at 07:44 UTC. Rotate it before running the gate after that time. Approximate Sydney list cost for 730 hours is USD 19.27 for compute, USD 1.92 for 20 GiB of gp3 disk, and USD 3.65 for one public IPv4 address, about USD 25 before applicable credits, data transfer, backups or tax. The AWS Free Plan credit balance was USD 100 at preflight. Cloud and GitHub usage are tracked separately. [Sydney instance and storage estimate](https://cloud-credits.org/prices/ec2/t3-small/ap-southeast-2) · [EC2 billing lifecycle](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html)
+The pilot passed its historical hosted acceptance, then was decommissioned at the operator's request. The previous health check used `52.62.163.180`; the older SSM instance ID was `i-09bde2f0529f35511`. Those identifiers no longer represent active resources. The staging GitHub CI credential was temporary and its expiry date has passed. A verified PostgreSQL dump was copied to the retained S3 bucket at `s3://invariant-pilot-releasebucket-fo7tootaz4pn/recovery/verified-postgres-backup-2026-12-15.dump`. The retained recovery bucket and `invariant-customers` Cognito stack are separate from the deleted pilot stack. AWS denied Kafka inventory under an explicit service-control policy, so the teardown did not independently verify Kafka. The old USD 25/month estimate described a hypothetical always-on pilot and is not a current bill estimate. Check AWS Settings → Billing for actual charges and the remaining retained resources.

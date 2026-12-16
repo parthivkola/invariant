@@ -12,7 +12,7 @@
     handle @local {
         respond 404
     }
-    @backend path /api/v1/* /oauth2/authorization/* /login/oauth2/code/* /actuator/health
+    @backend path /api/v1/* /oauth2/authorization/* /oauth2/signup/cognito /login/oauth2/code/* /actuator/health /actuator/health/liveness /actuator/health/readiness
     handle @backend {
         reverse_proxy 127.0.0.1:8080
     }

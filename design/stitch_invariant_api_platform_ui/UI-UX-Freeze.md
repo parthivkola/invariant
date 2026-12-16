@@ -1,8 +1,16 @@
 # Invariant MVP UI/UX freeze
 
-**Design baseline v1.2 · 12 December 2026**
+**Design baseline v1.2 · 12 December 2026; v1.3 amendment · 15 December 2026**
 
-The approved [Invariant MVP PRD v1.2](../../docs/Invariant%20%E2%80%94%20Product%20Requirements%20Document%20%28MVP%29.md) governs scope and acceptance. The [Invariant ADD v1.1](../../docs/Invariant%20%E2%80%94%20Architecture%20Design%20Document%20%28ADD%20v1.0%29.md) defines the execution model and frontend responsibilities in §§5, 6, 11 and 14. The filename retains v1.0. This document and the [design system](invariant_design_system.md) define implementation behavior for the 18 screen families. The exports show representative sample states at desktop, tablet and mobile widths. Actions that require real persistence or execution are specified below.
+The [Invariant MVP PRD v1.4](../../docs/Invariant%20%E2%80%94%20Product%20Requirements%20Document%20%28MVP%29.md) governs current scope and acceptance. The [Invariant ADD](../../docs/Invariant%20%E2%80%94%20Architecture%20Design%20Document%20%28ADD%20v1.0%29.md) defines the execution model and frontend responsibilities; its detailed tenant diagrams need an update. This document and the [design system](invariant_design_system.md) define implementation behavior for the 18 existing product screen families. The exports show representative sample states at desktop, tablet and mobile widths. Public authentication/onboarding and the importable demo acceptance are requirements added below; the current export set does not yet show those screens. The replacement Sydney beta implements the hosted entry flow. Actions that require real persistence or execution are specified below.
+
+## Public registration and first workspace (PRD v1.4 amendment)
+
+Add a public entry page that uses the same Invariant logo, typography, color tokens, spacing, button styles, and error language as the authenticated product. Show **Create account** and **Sign in** as clear primary choices. The credential screens may be identity-provider hosted, but should be branded where supported and explain verification, password setup, and recovery. Return users to Invariant after the server-side OIDC flow.
+
+After authentication, route by membership state. A user with no workspace sees **Create workspace** first. Show invitation acceptance only when following a valid invite link, or as a secondary **Have an invitation?** action; never make it look mandatory after every sign-in. Display distinct verified-email, expired-invite, empty-workspace, pending, and recoverable-error states. Preserve keyboard navigation, visible focus, and return focus when dialogs close at desktop, tablet, and mobile widths.
+
+The checked-in Lamp Shop demo is optional and must be created through the normal project and fixture-import workflow. Do not silently seed a real workspace. See [demo/README.md](../../demo/README.md) for the intended user walkthrough and expected clean, warning, and breaking outcomes. The static exports predate these screens. The React application includes the entry and workspace invitation flows. Cognito visual acceptance requires a staging deployment.
 
 ## Screen validation
 

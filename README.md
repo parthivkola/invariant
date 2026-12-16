@@ -2,7 +2,9 @@
 
 Invariant is an API regression testing platform. It captures a sanitized known-good response, requires explicit approval, and replays pinned fixtures against a candidate API. PostgreSQL stores canonical state; a Java agent runs beside the target and connects to the control plane over outbound HTTPS.
 
-> **Deployment status:** the [invite-only Sydney beta](https://13.54.29.172) uses Cognito sign-in. The [verified agent release](https://github.com/parthivkola/invariant/releases/tag/agent-v0.1.0) runs locally or in CI. See [implementation status](docs/implementation-status.md) for release gates still open.
+> **Sydney beta.** The hosted demo is paused between demos. When it is running, open [Invariant](https://16.178.232.197) and choose **Create account** or **Sign in**. The [Lamp Shop walkthrough](demo/README.md) also runs locally with a Java agent on your machine. See [implementation status](docs/implementation-status.md) for the checks and release gaps.
+
+The [architecture overview](docs/system-guide.md#2-architecture-at-a-glance) shows how the hosted control plane coordinates customer-side agents. In local evaluation, the comparator classified 40 of 40 held-out synthetic cases correctly, and replaying 100 duplicate Kafka events left one logical result. [Evaluation methods and results](docs/release-evaluation.md)
 
 ## Start locally
 
@@ -96,7 +98,9 @@ In the terminal with the workspace key and Java trust store, run `npm --prefix f
 
 - [System guide](docs/system-guide.md): architecture, key files, agent/customer workflow, security boundaries, decisions, and next steps.
 - [Implementation status](docs/implementation-status.md): verified behavior, partial work, and open release requirements.
+- [PRD and AWS audit](docs/prd-project-audit.md): requirement-by-requirement findings, Sydney beta inventory, cost analysis, and code revision.
 - [Hosted customer runbook](docs/hosted-customer-runbook.md): Cognito, workspaces, signed agent releases and cost controls.
+- [Demo onboarding guide](demo/README.md): sample fixtures and a loopback mock service for local or hosted replay.
 - [Part 5 AWS pilot guide](docs/part-5-deployment-guide.md): deployment, private operator access, recovery, cost boundaries, and teardown.
 - [P1 runbook](docs/p1-runbook.md) and [release evaluation](docs/release-evaluation.md): configurable diagnosis, trends, measurements, and quality gaps.
 - [REST contract](docs/api/rest-contract.md), [agent contract](docs/api/agent-contract.md), [fixture/policy formats](docs/formats/README.md), [database guide](docs/database/README.md).

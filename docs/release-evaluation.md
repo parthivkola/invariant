@@ -2,6 +2,8 @@
 
 15 December 2026. Part 6 is evaluated on a local checkout. The Sydney installation and its GitHub Actions run record cover the earlier Part 5 pilot. The release checklist separates the two environments.
 
+The [16 December PRD audit](prd-project-audit.md#verification-in-this-review) records the latest local smoke checks and live Sydney beta observations. The held-out corpus, load measurements, and historical GitHub Actions results below retain their original test dates and configurations.
+
 ## Environment and records
 
 | Item | Evaluation configuration |

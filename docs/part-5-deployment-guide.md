@@ -219,3 +219,15 @@ The local pilot was tested with real PostgreSQL, Kafka, Caddy HTTPS and the Java
 | [Unavailable worker](https://github.com/parthivkola/invariant/actions/runs/49490809913) | ERROR at the 15-minute deadline with zero attempts. The gate failed and uploaded both reports. JUnit recorded one error. |
 
 The pilot passed its historical hosted acceptance, then was decommissioned at the operator's request. The previous health check used `52.62.163.180`; the older SSM instance ID was `i-09bde2f0529f35511`. Those identifiers no longer represent active resources. The staging GitHub CI credential was temporary and its expiry date has passed. A verified PostgreSQL dump was copied to the retained S3 bucket at `s3://invariant-pilot-releasebucket-fo7tootaz4pn/recovery/verified-postgres-backup-2026-12-15.dump`. The retained recovery bucket and `invariant-customers` Cognito stack are separate from the deleted pilot stack. AWS denied Kafka inventory under an explicit service-control policy, so the teardown did not independently verify Kafka. The old USD 25/month estimate described a hypothetical always-on pilot and is not a current bill estimate. Check AWS Settings → Billing for actual charges and the remaining retained resources.
+
+## Current Sydney beta verification
+
+On 16 December 2026 the GitHub-hosted gate was reconnected to the replacement Sydney beta. A Java agent captured the authenticated `/health` reference in the dedicated `FR-08 Sydney release gate` project. The three runs used its approved baseline, candidate environment and a scoped CI token.
+
+| GitHub Actions run | Candidate commit | Result |
+| --- | --- | --- |
+| [Clean seed](https://github.com/parthivkola/invariant/actions/runs/49784062275) | `93b5cf0` | Terminal PASS; the workflow succeeded. |
+| [Breaking seed](https://github.com/parthivkola/invariant/actions/runs/49784069859) | `9ac7956` | Terminal FAIL at `/active`; the workflow failed. |
+| [Unavailable worker](https://github.com/parthivkola/invariant/actions/runs/49784076634) | `93b5cf0` | Terminal ERROR at the normal 15-minute deadline, zero attempts; the workflow failed. |
+
+Both JSON and JUnit artifacts were downloaded and checked for each run. The two candidate commits used distinct trusted refs and the synthetic seed modes, not an external application deployment. The release workflow requires explicit terminal PASS before publishing; no new tag or release was created during acceptance. The acceptance credential expires on 17 December 2026 at 11:17 UTC. Start the beta and rotate it before the next release.

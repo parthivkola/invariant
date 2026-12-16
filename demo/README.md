@@ -29,17 +29,7 @@ python3 demo/shop.py breaking --port 8091
 2. Create a project named `Lamp Shop Demo`.
 3. Open **Test Cases → Import JSON**, choose `demo/fixtures.json`, preview it, confirm the three valid rows, then import. This file is not the separate ten-row import-validation example.
 4. Create reference and candidate environments for the project. Allow only `127.0.0.1` for this demo. Keep target URLs and credentials on the agent host.
-5. Download the published agent release and verify its attestation. The repository must be accessible to download the release:
-
-   ```sh
-   mkdir -p demo
-   gh release download agent-v0.1.0 --repo parthivkola/invariant \
-     --pattern invariant-agent.jar --dir demo
-   gh attestation verify demo/invariant-agent.jar --repo parthivkola/invariant \
-     --signer-workflow parthivkola/invariant/.github/workflows/agent-release.yml
-   java -jar demo/invariant-agent.jar --version
-   ```
-
+5. Open **Settings → Manage agents**, download the published JAR, and [verify its attestation](#verify-the-agent) before running it.
 6. Enroll an agent for the reference environment, then start the local worker in a terminal. Repeat for the candidate environment. The worker helper prompts for the one-time enrollment code without echoing it:
 
    ```sh
@@ -53,6 +43,18 @@ python3 demo/shop.py breaking --port 8091
 9. Revoke both temporary agents in Settings when finished. Use a disposable workspace for the demo because project deletion is unavailable. Stop both Python servers with Ctrl+C.
 
 The `slow` mode is only a controlled-delay example. A latency verdict requires the project's documented repeated-sampling and opt-in settings; do not treat one slow response as a performance regression.
+
+## Verify the agent
+
+From the repository root, use Java 21 and a recent GitHub CLI. Save the site download as `demo/invariant-agent.jar`, or download it with the CLI:
+
+```sh
+gh release download agent-v0.1.0 --repo parthivkola/invariant \
+  --pattern invariant-agent.jar --dir demo
+gh attestation verify demo/invariant-agent.jar --repo parthivkola/invariant \
+  --signer-workflow parthivkola/invariant/.github/workflows/agent-release.yml
+java -jar demo/invariant-agent.jar --version
+```
 
 ## Files
 

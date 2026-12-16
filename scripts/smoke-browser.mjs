@@ -321,6 +321,11 @@ try {
     await focusOnHeading('Client agents');
     await button('Edit bindings').waitFor();
     assert(await button('Enroll agent').isEnabled() && await button('Revoke agent').isEnabled());
+    const agentDownload = link('Download agent');
+    await agentDownload.focus();
+    await assertFocused(agentDownload);
+    assert.match(await agentDownload.getAttribute('href'), /^https:\/\//);
+    assert(await link('Verify the agent').isVisible());
     await assertNoOverflow();
     await page.goto(caseUrl);
     await heading('Health contract').waitFor();

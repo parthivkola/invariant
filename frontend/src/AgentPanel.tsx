@@ -7,6 +7,10 @@ import { Failure, formatTime, Link, Loading, Modal, Pager, Retry, Status, useCol
 
 type Enrollment = { enrollmentId: string; enrollmentCredential: string; expiresAt: string };
 
+const agentDownload = import.meta.env.VITE_INVARIANT_AGENT_RELEASES
+  || 'https://github.com/parthivkola/invariant/releases/latest/download/invariant-agent.jar';
+const agentVerification = 'https://github.com/parthivkola/invariant/blob/main/docs/hosted-customer-runbook.md#customer-and-agent-onboarding';
+
 export function AgentPanel({ api, project, nav, canManage }: { api: Api; project: string; nav: Navigation; canManage: boolean }) {
   const agentPage = usePage<Agent>(api, '/projects/' + project + '/agents', nav, 'agentCursor', 5000);
   const environments = useCollection<Environment>(api, '/projects/' + project + '/environments');
@@ -62,7 +66,10 @@ export function AgentPanel({ api, project, nav, canManage }: { api: Api; project
         setName(''); setBindings([]); setIssued(undefined); setMode('enroll');
       }}>Enroll agent</button>}</div>
     <p className="muted">Agents connect over outbound HTTPS. Configure target URLs and credentials on the agent host.</p>
-    {import.meta.env.VITE_INVARIANT_AGENT_RELEASES && <p><a href={import.meta.env.VITE_INVARIANT_AGENT_RELEASES}>Download and verify an agent release</a></p>}
+    <div className="actions">
+      <a className="button" href={agentDownload}>Download agent</a>
+      <a href={agentVerification} target="_blank" rel="noreferrer">Verify the agent</a>
+    </div>
     <Retry error={agentPage.error} retry={agentPage.refresh} first={agentPage.controls.first} />
     <Retry error={environments.error} retry={environments.refresh} />
     {action.notice && !mode && <p role="status" className="message">{action.notice}</p>}

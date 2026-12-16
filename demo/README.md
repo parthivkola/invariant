@@ -64,3 +64,5 @@ java -jar demo/invariant-agent.jar --version
 - `smoke.py` imports the actual demo fixtures, captures and approves a baseline, and checks the clean, warning, and breaking cases with the real Java workers. Run `python3 demo/smoke.py` from the repository root after starting the local HTTPS and Kafka setup and exporting its environment variables. It needs ports 8090 and 8091 and creates a sample project in the selected local database.
 
 The end-to-end smoke verified all three imported fixtures and replay outcomes locally and on the Sydney beta using a client-side agent. See the [hosted runbook](../docs/hosted-customer-runbook.md) for service prerequisites and [implementation status](../docs/implementation-status.md) for current availability.
+
+On 16 December 2026, a fresh Sydney beta user downloaded and verified `agent-v0.1.0`, then completed the guided import, agent enrollment, baseline approval and clean replay. The follow-up replays returned PASS with a warning at `/priceCents` and FAIL at `/active`. All demo agents were revoked afterward. The demo project remains because project deletion is unavailable.

@@ -175,6 +175,9 @@ class DiagnosisService {
         DiagnosisProvider.Answer answer;
         try {
             answer = provider.analyze(credentials, items);
+        } catch (DiagnosisProvider.Rejected rejected) {
+            finish(job,"ERROR",rejected.reason(),null);
+            return;
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
             finish(job,"ERROR","PROVIDER_INTERRUPTED",null);

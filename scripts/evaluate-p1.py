@@ -310,7 +310,7 @@ def latency(api, directory, provider):
                 "required_field":"/active","provider_stub":bool(provider)}
 
 
-def diagnosis_eval(api, provider):
+def diagnosis_eval(api, provider, interval):
     path, known, candidate = api.project("Held-out diagnosis", {"diagnosisEnabled":True})
     if provider is None:
         api.configure_provider(path)
@@ -335,38 +335,73 @@ def diagnosis_eval(api, provider):
     assert api.settle(replay["runId"],failed)["verdict"] == "FAIL"
     records = []
     provider_calls = provider.calls if provider else None
+    last_provider_request = None
     for case in api.cases(replay["runId"]):
         scenario = cases[int(case["name"])]
         label = scenario["label"] if scenario else None
+        if provider is None and scenario is not None:
+            if last_provider_request is not None:
+                time.sleep(max(0, interval - (time.monotonic() - last_provider_request)))
+            last_provider_request = time.monotonic()
         answer = api.diagnose(case["id"])
         output = answer.get("output",{})
         cited = [api.read(f"/results/{case['id']}/evidence/{ref}") for ref in output.get("evidenceIds",[])]
         records.append({"expected":label,"inferred":output.get("suspectedCause"),"status":answer["status"],
-                        "metadata":answer.get("modelMetadata"),"citations":len(cited),
+                        "metadata":answer.get("modelMetadata"),"reason":answer.get("reasonCode"),"citations":len(cited),
                         "valid_citations":sum(row["state"]=="AVAILABLE" for row in cited),
                         "supporting_citations":sum(scenario is not None and row.get("content",{}).get("eventCode")==scenario["signal"] for row in cited)})
     if provider:
         assert provider.calls-provider_calls == 20
     total_citations = sum(row["citations"] for row in records)
-    return {"provider":"protocol stub" if provider else "configured Groq", "scenarios":records,
+    return {"provider":"protocol stub" if provider else os.environ["INVARIANT_EVAL_PROVIDER_NAME"], "scenarios":records,
             "top1":sum(row["expected"]==row["inferred"] for row in records if row["expected"])/len(DIAGNOSIS_CASES),
             "evidence_validity":sum(row["valid_citations"] for row in records)/total_citations if total_citations else None,
             "unsupported_claims":sum(row["inferred"] is not None and not row["supporting_citations"] for row in records),
             "evidence_free_abstentions":sum(row["expected"] is None and row["status"]=="INSUFFICIENT_EVIDENCE" for row in records)}
 
 
+def policy_preview(api):
+    project, known, candidate = api.project("Draft policy preview")
+    api.write(project+"/test-cases", {"name":"Preview fixture","request":{"path":"/policy"},
+                                     "schema":{"type":"object","required":["active"]}})
+    capture = api.write(project+"/baselines", {"environmentId":known,"commitSha":"1"*40,"testbed":TESTBED},202)
+    api.settle(capture["runId"],lambda claim: safe_payload(claim,{"active":True,"version":1}))
+    api.approve(capture)
+    replay = api.write("/runs", {"baselineRevisionId":capture["baselineId"],"candidateEnvironmentId":candidate,
+                                 "commitSha":"2"*40,"testbed":TESTBED},202)
+    api.settle(replay["runId"],lambda claim: safe_payload(claim,{"version":2}))
+    case, = api.cases(replay["runId"])
+    path = f"/results/{case['id']}"
+    before = api.read(path)
+    policy = before["comparisonPolicy"]
+    preview = api.write(path+"/policy-preview",{"policy":policy | {"ignoredPaths":["/version","/active"]}},200)
+    assert any(f["pointer"]=="/active" and f["severity"]=="BREAKING" for f in preview["findings"]), preview
+    assert all(f["pointer"]!="/version" for f in preview["findings"]), preview
+    api.write(path+"/policy-preview",{"policy":policy | {"comparedHeaders":["x-not-captured"]}},422)
+    assert api.read(path) == before
+    return {"required_field_still_breaking":True,"ignored_value_change_removed":True,
+            "missing_headers_rejected":True,"original_result_unchanged":True}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("section", choices=["quality","latency","diagnosis"])
+    parser.add_argument("section", choices=["quality","latency","diagnosis","policy"])
     parser.add_argument("--stub-port", type=int)
+    parser.add_argument("--provider-interval", type=float, default=0,
+                        help="Minimum seconds between live diagnosis requests")
     args = parser.parse_args()
+    if not 0 <= args.provider_interval <= 300:
+        parser.error("--provider-interval must be between 0 and 300 seconds")
     api = Workspace()
     if args.section == "quality":
         print(json.dumps(quality(api),indent=2))
         return
+    if args.section == "policy":
+        print(json.dumps(policy_preview(api),indent=2))
+        return
     def run(provider):
         if args.section == "diagnosis":
-            return diagnosis_eval(api,provider)
+            return diagnosis_eval(api,provider,args.provider_interval)
         with tempfile.TemporaryDirectory() as directory:
             return latency(api,Path(directory),provider)
     if args.stub_port:

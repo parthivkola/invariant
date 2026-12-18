@@ -46,7 +46,7 @@ public class FixtureValidator {
             FixtureSchema.validate(schema);
             candidate.set("schema", schema);
         }
-        candidate.set("policy", policy(input.path("policy")));
+        candidate.set("policy", normalizePolicy(input.path("policy")));
         candidate.put("mandatory", !input.has("mandatory") || ApiInput.flag(input.path("mandatory"), "/mandatory"));
         return candidate;
     }
@@ -204,7 +204,7 @@ public class FixtureValidator {
         return value.toLowerCase(Locale.ROOT);
     }
 
-    private static ObjectNode policy(JsonNode input) {
+    public static ObjectNode normalizePolicy(JsonNode input) {
         if (input.isMissingNode()) {
             input = JSON.objectNode();
         }

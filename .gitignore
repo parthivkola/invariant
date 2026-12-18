@@ -4,3 +4,7 @@ dist/
 *.tsbuildinfo
 .env
 .env.local
+__pycache__/
+/codex-session-*.md
+/docs/study-notes/
+/.obsidian/

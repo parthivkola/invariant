@@ -91,7 +91,12 @@ final class OpenAiCompatibleDiagnosisProvider implements DiagnosisProvider {
         }
         if (result.statusCode() != 200) {
             // Provider bodies can contain request details. Keep them out of errors and logs.
-            throw new IOException("Diagnosis provider unavailable");
+            throw new Rejected(switch (result.statusCode()) {
+                case 401, 403 -> "PROVIDER_AUTHENTICATION_FAILED";
+                case 429 -> "PROVIDER_RATE_LIMITED";
+                case 400, 404, 422 -> "PROVIDER_REQUEST_REJECTED";
+                default -> "PROVIDER_ERROR";
+            });
         }
         JsonNode envelope = JSON.readTree(bytes.toByteArray());
         JsonNode json = JSON.readTree(envelope.path("choices").path(0).path("message").path("content").asString());

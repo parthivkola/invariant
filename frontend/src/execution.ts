@@ -89,6 +89,7 @@ export type Result = {
   fixtureRevisionId: string;
   comparisonPolicyRevisionId: string;
   redactionPolicyRevisionId: string;
+  comparisonPolicy?: unknown;
   mandatory: boolean;
   state: string;
   verdict?: string;

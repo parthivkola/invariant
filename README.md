@@ -2,9 +2,11 @@
 
 Invariant is an API regression testing platform. It captures a sanitized known-good response, requires explicit approval, and replays pinned fixtures against a candidate API. PostgreSQL stores canonical state; a Java agent runs beside the target and connects to the control plane over outbound HTTPS.
 
-> **Sydney beta.** The hosted demo is paused between demos. When it is running, open [Invariant](https://16.178.232.197) and choose **Create account** or **Sign in**. The [Lamp Shop walkthrough](demo/README.md) also runs locally with a Java agent on your machine. See [implementation status](docs/implementation-status.md) for the checks and release gaps.
+[User manual](docs/user-manual.md) · [Lamp Shop demo](demo/README.md)
 
-The [architecture overview](docs/system-guide.md#2-architecture-at-a-glance) shows how the hosted control plane coordinates customer-side agents. In local evaluation, the comparator classified 40 of 40 held-out synthetic cases correctly, and replaying 100 duplicate Kafka events left one logical result. [Evaluation methods and results](docs/release-evaluation.md)
+**Status: student MVP complete.** The [Lamp Shop walkthrough](demo/README.md) shows baseline capture and approval, a passing replay, an advisory warning, and a regression that blocks the CI gate. It runs locally with the Java agent. The Sydney beta was decommissioned on 18 December 2026 to eliminate idle infrastructure costs. Use the local walkthrough or request the current URL when the hosted demo is recreated. [MVP scope and verification](docs/implementation-status.md#student-mvp-closeout)
+
+The [architecture overview](docs/system-guide.md#2-architecture-at-a-glance) shows how the hosted control plane coordinates customer-side agents. In local evaluation, the comparator classified 40 of 40 held-out synthetic cases correctly, and replaying 100 duplicate Kafka events left one logical result. The latest paced live Groq diagnosis evaluation matched 19 of 20 synthetic labeled cases (95%), with all returned evidence citations valid and both evidence-free cases correctly abstaining. [Evaluation methods and results](docs/release-evaluation.md)
 
 ## Start locally
 

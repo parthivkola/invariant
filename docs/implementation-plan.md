@@ -6,16 +6,9 @@ The [PRD v1.4](Invariant%20%E2%80%94%20Product%20Requirements%20Document%20%28MV
 
 Parts 1–4 deliver the local functional workflow. See the [verified status and remaining gaps](implementation-status.md) for the source and test audit. The [system guide](system-guide.md) describes the current topology and explains key files.
 
-Part 5's Sydney pilot was decommissioned after historical staging checks for scoped CI credentials, SSM operator access and a manually triggered GitHub gate; see the [Part 5 guide](part-5-deployment-guide.md). Part 6 implements repeated measurement, advisory diagnosis and trends in the checkout. Part 7 records release-target evidence and gaps. PRD v1.4 requires public self-registration, clear workspace onboarding, tenant isolation and a guided demo. The replacement Sydney beta is live. Signup routing, live Cognito sign-in, workspace isolation and the hosted Lamp Shop replay passed. Real inbox verification, release workflow wiring and the remaining acceptance matrix are open. [Implementation and release evidence](p1-runbook.md) keeps historical results distinct from verification of the current worktree.
+Parts 5–8 delivered hosted CI, optional latency/diagnosis, evaluation and customer onboarding. Historical Sydney acceptance includes real-inbox signup and password recovery, independent workspaces, membership revocation, signed agent delivery, Lamp Shop and the GitHub gate. The full 500-case performance matrix was exercised. The paced live Groq run matched 19 of 20 labeled cases (95%) and met the PRD diagnosis targets. The 100 ms p95 processing-overhead target remains inconsistent.
 
-Complete the remaining hosted acceptance in this order:
-
-1. Deploy the reviewed code. Verify JSON at the HTTPS health endpoints, repeat the current backup restore drill, and establish the backup schedule, service alarms and spend alerts.
-2. Exercise signup and account recovery with a real inbox. Check signup abuse controls, workspace membership and revocation, and browser, agent, CI, export, retry and background paths with two independent tenants.
-3. Run Lamp Shop from a fresh workspace with a verified release agent. Reconnect the GitHub Actions gate and record two candidate commits and an unavailable-worker outcome before wiring it into the release job.
-4. Complete the P1 benchmark matrix and rerun live diagnosis against the labeled corpus. Local evidence still misses the processing-overhead and diagnosis-accuracy targets.
-
-The [PRD audit](prd-project-audit.md) records the acceptance gaps, live AWS inventory, and the USD 24.84 monthly fixed-cost model.
+The student MVP is complete for coursework, portfolio review and controlled demos. The Sydney beta was decommissioned on 18 December 2026. Production hardening is deferred, including signup abuse controls, sole-owner/operator recovery, full hosted cutover, accessibility and consistent performance. See [closeout](implementation-status.md#student-mvp-closeout), [PRD audit](prd-project-audit.md#deferred-public-release-work) and [release measurements](release-evaluation.md).
 
 ## Alignment review
 

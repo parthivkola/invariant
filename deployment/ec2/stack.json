@@ -20,6 +20,35 @@
         "ManagedPolicyArns": [
           "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
         ],
+        "Policies": [
+          {
+            "PolicyName": "InvariantPilotOperations",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "cloudwatch:PutMetricData",
+                  "Resource": "*",
+                  "Condition": {
+                    "StringEquals": { "cloudwatch:namespace": "Invariant/Pilot" }
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": "s3:PutObject",
+                  "Resource": [
+                    { "Fn::Sub": "${ReleaseBucket.Arn}/recovery/scheduled/*" },
+                    { "Fn::Sub": "${ReleaseBucket.Arn}/recovery/latest-checkpoint.dump" }
+                  ],
+                  "Condition": {
+                    "StringEquals": { "s3:x-amz-server-side-encryption": "AES256" }
+                  }
+                }
+              ]
+            }
+          }
+        ],
         "Tags": [
           {
             "Key": "Project",
@@ -162,6 +191,8 @@
     },
     "ReleaseBucket": {
       "Type": "AWS::S3::Bucket",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
       "Properties": {
         "PublicAccessBlockConfiguration": {
           "BlockPublicAcls": true,
@@ -185,6 +216,12 @@
               "Status": "Enabled",
               "ExpirationInDays": 1,
               "Prefix": "staging/"
+            },
+            {
+              "Id": "ExpireScheduledPostgresBackups",
+              "Status": "Enabled",
+              "ExpirationInDays": 14,
+              "Prefix": "recovery/scheduled/"
             }
           ]
         },

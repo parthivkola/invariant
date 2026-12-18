@@ -10,7 +10,6 @@ import java.util.UUID;
 
 import com.invariant.api.ApiError;
 import com.invariant.api.ApiInput;
-import com.invariant.security.WorkspaceBoundary;
 import com.invariant.api.EntityTag;
 import com.invariant.api.Pagination;
 import com.invariant.comparison.DeterministicComparator;
@@ -42,10 +41,6 @@ class BaselineService {
             FROM invariant.baseline_revisions b JOIN invariant.runs r
               ON (r.project_id,r.baseline_id)=(b.project_id,b.id) AND r.mode='CAPTURE'
             """;
-    void requireWorkspace(UUID project, UUID workspace) {
-        WorkspaceBoundary.requireProject(store.jdbc, workspace, project);
-    }
-
     private final ExecutionStore store;
     private final ProjectService projects;
     private final Pagination pagination;
@@ -68,6 +63,19 @@ class BaselineService {
     Baseline read(UUID id) {
         return store.jdbc.sql(VIEW + " WHERE b.id=:id").param("id", id)
                 .query((row, n) -> map(row)).optional().orElseThrow(ApiError::notFound);
+    }
+
+    UUID replayProject(UUID baseline, UUID workspace, CiTokens.Actor actor) {
+        // Resolve ownership before loading any foreign baseline state or capture aggregates.
+        String owner = actor == null ? "p.workspace_id" : "b.project_id";
+        UUID scope = actor == null ? workspace : actor.project();
+        return store.jdbc.sql("""
+                SELECT b.project_id FROM invariant.baseline_revisions b
+                JOIN invariant.projects p ON p.id=b.project_id
+                WHERE b.id=:baseline AND %s=:scope
+                """.formatted(owner))
+                .param("baseline", baseline).param("scope", scope)
+                .query(UUID.class).optional().orElseThrow(ApiError::notFound);
     }
 
     Pagination.Page<JsonNode> list(UUID project, String take, String cursor, String session) {

@@ -245,6 +245,7 @@ export function CaseDetail({ api, nav, id }: { api: Api; nav: Navigation; id: st
   const baselineId = nav.params.get('baseline');
   const snapshot = nav.params.get('snapshot') === 'yes' && baselineId;
   const [settled, setSettled] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
   const resource = useResource<Result>(api, snapshot ? '/baselines/' + baselineId + '/results/' + id : '/results/' + id,
     snapshot || settled ? 0 : 2000);
   const result = resource.data;
@@ -274,7 +275,10 @@ export function CaseDetail({ api, nav, id }: { api: Api; nav: Navigation; id: st
       </li>)}</ul>
       {result.evidenceIssues?.map(issue => <p key={issue.code + issue.path}>
         <code>{issue.path || '/'}</code> {issue.code.replaceAll('_', ' ')}</p>)}
+      {!baselineId && result.state !== 'PENDING' && result.baselineObservation && result.runObservation &&
+        <button type="button" onClick={() => setShowPreview(true)}>Preview draft policy</button>}
     </section>
+    {showPreview && <PolicyPreview api={api} result={result} close={() => setShowPreview(false)} />}
     {result.latency?.candidateMedianMs !== undefined && <section className="panel section-stack">
       <h2>Repeated latency</h2><Status value={result.latency.status} />
       <dl className="metadata">
@@ -314,4 +318,38 @@ export function CaseDetail({ api, nav, id }: { api: Api; nav: Navigation; id: st
     <Reviews api={api} nav={nav} path={'/results/' + id + '/reviews'} target={result} context={result.name} />
     {finding && <EvidenceDrawer finding={finding} result={result} close={() => nav.go({ finding: null }, true)} />}
   </>;
+}
+
+function PolicyPreview({ api, result, close }: { api: Api; result: Result; close: () => void }) {
+  const [policy, setPolicy] = useState(JSON.stringify(result.comparisonPolicy ?? {}, null, 2));
+  const [preview, setPreview] = useState<{ findings: Finding['finding'][]; evidenceComplete: boolean }>();
+  const action = useWrite();
+  return <Modal title="Preview draft comparison policy" close={close} busy={action.busy}>
+    <form className="form" onSubmit={event => {
+      event.preventDefault();
+      setPreview(undefined);
+      void action.run(async () => {
+        let draft: unknown;
+        try { draft = JSON.parse(policy); }
+        catch { throw new Error('Enter a valid comparison policy JSON object.'); }
+        const response = await api.request<{ findings: Finding['finding'][]; evidenceComplete: boolean }>(
+          '/results/' + result.id + '/policy-preview', { method: 'POST', json: { policy: draft } });
+        setPreview(response.data);
+      });
+    }}>
+      <label>Draft policy JSON<textarea rows={10} value={policy} required onChange={event => {
+        setPolicy(event.target.value);
+        setPreview(undefined);
+      }} /></label>
+      <Failure error={action.error} />
+      <div className="actions"><button disabled={action.busy}>Compare retained responses</button></div>
+    </form>
+    {preview && <section className="section-stack" aria-label="Preview findings">
+      <p role="status">{preview.findings.length ? preview.findings.length + ' preview findings' : 'No preview findings'}
+        {' · '}{preview.evidenceComplete ? 'Complete evidence' : 'Incomplete evidence'}</p>
+      <ul className="record-list">{preview.findings.map((item, index) => <li key={index}>
+        <div><Status value={item.severity} /> <code>{item.pointer || '/'}</code><p>{item.reason}</p></div>
+      </li>)}</ul>
+    </section>}
+  </Modal>;
 }

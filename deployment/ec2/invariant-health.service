@@ -1,0 +1,10 @@
+[Unit]
+Description=Publish Invariant pilot health to CloudWatch
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/invariant-ops.env
+ExecStart=/usr/local/sbin/invariant-publish-health
+TimeoutStartSec=45

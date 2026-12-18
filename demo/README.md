@@ -4,7 +4,7 @@ This is an optional, synthetic demo for a fresh Invariant workspace. It does not
 
 ## Current availability
 
-Open the [Sydney beta](https://16.178.232.197) to use the hosted workflow. Run the mock API and agent on your own machine. Supply the beta origin explicitly to both workers.
+Use the current HTTPS address supplied by the demo operator after the Sydney beta is recreated. The previous server and IP were retired on 18 December 2026. Run the mock API and agent on your own machine. Supply the beta origin explicitly to both workers.
 
 To try the project now, use the [local HTTPS and Kafka setup](../README.md#run-kafka-backed-execution-over-https) and start Vite as described there. Sign in with the local workspace key and skip account registration and workspace creation. Use `--origin https://localhost:8443 --jar agent/target/invariant-agent-0.1.0-SNAPSHOT.jar` for both workers and export the README's Java trust store settings in both worker terminals.
 
@@ -33,8 +33,8 @@ python3 demo/shop.py breaking --port 8091
 6. Enroll an agent for the reference environment, then start the local worker in a terminal. Repeat for the candidate environment. The worker helper prompts for the one-time enrollment code without echoing it:
 
    ```sh
-   python3 demo/worker.py reference --origin https://16.178.232.197
-   python3 demo/worker.py candidate --origin https://16.178.232.197
+   python3 demo/worker.py reference --origin https://YOUR-DEMO-HOST
+   python3 demo/worker.py candidate --origin https://YOUR-DEMO-HOST
    ```
 
    Replace the example origin with your running HTTPS origin. Java 21 and a locally downloaded signed agent JAR are required. Supply `--jar /path/to/invariant-agent.jar` if it is not at `demo/invariant-agent.jar`. Do not put enrollment or agent credentials in shell history or commit them.

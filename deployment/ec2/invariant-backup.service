@@ -1,0 +1,13 @@
+[Unit]
+Description=Back up the Invariant PostgreSQL database to private S3
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/invariant-ops.env
+StateDirectory=invariant-ops
+StateDirectoryMode=0700
+ExecStart=/usr/local/sbin/invariant-backup-postgres
+TimeoutStartSec=300

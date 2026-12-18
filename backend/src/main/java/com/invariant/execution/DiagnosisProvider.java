@@ -7,6 +7,19 @@ import tools.jackson.databind.node.ArrayNode;
 interface DiagnosisProvider {
     record Answer(JsonNode output, JsonNode metadata) {}
 
+    final class Rejected extends java.io.IOException {
+        private final String reason;
+
+        Rejected(String reason) {
+            super(reason);
+            this.reason = reason;
+        }
+
+        String reason() {
+            return reason;
+        }
+    }
+
     Answer analyze(DiagnosisProviderSettingsService.Credentials credentials, ArrayNode items) throws Exception;
 
     boolean testMode();

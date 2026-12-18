@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { Api, type Project } from './api';
+import { Api, ApiError, type Project } from './api';
 import { AgentPanel } from './AgentPanel';
 import { WorkspaceMembers } from './WorkspaceMembers';
 import { BaselineDetail, Baselines } from './BaselinePanels';
@@ -136,7 +136,15 @@ function WorkspacePicker({ session, invite, onCancelInvite, onChange, signOut }:
     try {
       await new Api(session.csrfToken ?? undefined).request(path, { method: 'POST', json });
       await onChange();
-    } catch (failure) { setError(failure); }
+    } catch (failure) {
+      if (path === '/workspaces/invitations/accept' && failure instanceof ApiError && failure.status === 404) {
+        setError(new ApiError(failure.status, failure.code,
+          'This invitation could not be accepted. Sign in with the invited email or ask the workspace owner for a new link.',
+          failure.details, failure.correlationId));
+      } else {
+        setError(failure);
+      }
+    }
     finally { setBusy(false); }
   }
   return <div className="login section-stack">
@@ -275,6 +283,24 @@ function Workspace({ csrf, signOut, switchWorkspace, membership }: {
       {loading && projects.length === 0 && !nav.params.has('view') ? null : view === 'projects' ? <ProjectPanel api={api} projects={projects} canManage={canManage} onSaved={value => {
         setSaved(value); selectProject(value.id); refresh();
       }} openEnvironments={id => nav.go(changePage('environments', { project: id }))} />
+        : view === 'settings' ? <div className="view">
+          <h1>Settings</h1>
+          {membership?.role === 'OWNER' && <WorkspaceMembers api={api} workspace={membership.id} />}
+          <div className="panel section-stack">
+            {current ? <>
+              <div className="section-heading"><h2>Client agents</h2>
+                <Link nav={nav} to={changePage('agents')} className="button">Manage agents</Link></div>
+              <div className="section-heading"><h2>Project configuration</h2>
+                <Link nav={nav} to={changePage('environments')} className="button">Configure environments</Link></div>
+              {canManage && <LlmSettingsPanel api={api} projectId={current.id} />}
+              {canManage && <CiCredentials api={api} project={current.id} />}
+            </> : !loading && <p>
+              {canManage ? 'Create a project to configure environments and agents.' : 'Project settings appear when a project is available.'}{' '}
+              <Link nav={nav} to={changePage('projects')}>Open projects</Link>
+            </p>}
+            <HealthPanel />
+          </div>
+        </div>
         : !context ? <><h1>{sections.find(([name]) => name === section)?.[1] ?? 'Workspace'}</h1>
           {!loading && <p className="panel">Create a project to continue. <Link nav={nav} to={changePage('projects')}>Open projects</Link></p>}</>
           : <div className="view" key={headingKey}>
@@ -293,17 +319,6 @@ function Workspace({ csrf, signOut, switchWorkspace, membership }: {
             {view === 'replay' && (nav.params.get('replayFrom')
               ? <ReplayAgain {...context} run={nav.params.get('replayFrom')!} /> : <SchedulePanel {...context} mode="replay" />)}
             {view === 'agents' && <AgentPanel {...context} canManage={canManage} />}
-            {view === 'settings' && <>
-              {membership?.role === 'OWNER' && <WorkspaceMembers api={api} workspace={membership.id} />}
-              <h1>Settings</h1><div className="panel section-stack">
-                <div className="section-heading"><h2>Client agents</h2>
-                  <Link nav={nav} to={changePage('agents')} className="button">Manage agents</Link></div>
-                <div className="section-heading"><h2>Project configuration</h2>
-                  <Link nav={nav} to={changePage('environments')} className="button">Configure environments</Link></div>
-                {canManage && <LlmSettingsPanel api={api} projectId={context.project} />}
-                {canManage && <CiCredentials api={api} project={context.project} />}
-                <HealthPanel />
-              </div></>}
           </div>}
     </main>
   </div>;

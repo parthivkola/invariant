@@ -109,6 +109,7 @@ Import previews are principal/project-bound, accept 1–100 rows, expire after 1
 | POST /runs | Schedule replay (202, **key**) with `baselineRevisionId`, `candidateEnvironmentId`, `commitSha`, testbed metadata, and optional sanitized `evidenceRefs`. Browser or CI with `runs:submit`. |
 | GET /runs/{runId} | Canonical polling view. Browser or owning CI identity with `runs:read`. |
 | GET /runs/{runId}/results · GET /results/{resultId} | Case list and evidence detail, including attempts and findings. List filters by `severity`. Browser or owning CI identity with `runs:read`. |
+| POST /results/{resultId}/policy-preview | Browser session with CSRF. Accepts a `policy` object and returns the draft's deterministic findings and `evidenceComplete` for the retained observations of a settled replay case. |
 | GET /runs/{runId}/report | Browser or owning CI identity with `runs:read`. `format=json\|junit` selects redacted JSON or JUnit-compatible XML. Returns `409 RUN_NOT_TERMINAL` until terminal. |
 | GET/POST /results/{resultId}/diagnosis · GET /results/{resultId}/evidence/{evidenceId} | Read diagnosis, request/retry (202, **key**, no body) advisory diagnosis for a failed case in a settled replay, or read its cited evidence by ID. Browser session. |
 

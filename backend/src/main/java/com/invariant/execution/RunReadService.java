@@ -12,6 +12,10 @@ import java.util.UUID;
 
 import com.invariant.api.ApiError;
 import com.invariant.api.Pagination;
+import com.invariant.comparison.ComparisonPolicy;
+import com.invariant.comparison.DeterministicComparator;
+import com.invariant.comparison.ResponseSchema;
+import com.invariant.fixture.FixtureValidator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,7 +25,7 @@ import tools.jackson.databind.node.ObjectNode;
 @Service
 class RunReadService {
     private static final String CASE = """
-            SELECT c.*, f.name, f.is_mandatory, f.explicit_schema, f.comparison_policy_revision_id,
+            SELECT c.*, f.name, f.is_mandatory, f.explicit_schema, f.comparison_policy_revision_id, f.comparison_policy,
                    r.redaction_revision_id, r.baseline_id, r.mode, progress.state, tr.id AS task_result,
                    p.diagnosis_enabled, diagnostic.state AS diagnosis_state,
                    (e.purge_after <= clock_timestamp()) AS expired
@@ -219,8 +223,58 @@ class RunReadService {
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public JsonNode result(UUID id) {
-        return evidence(store.jdbc.sql(CASE + " WHERE c.id=:id").param("id",id)
-                .query(RunReadService::map).optional().orElseThrow(ApiError::notFound));
+        return evidence(findCase(id));
+    }
+
+    private Case findCase(UUID id) {
+        return store.jdbc.sql(CASE + " WHERE c.id=:id").param("id",id)
+                .query(RunReadService::map).optional().orElseThrow(ApiError::notFound);
+    }
+
+    private record PreviewContext(JsonNode policy, JsonNode rules, JsonNode requestHeaders,
+                                  JsonNode testbed, boolean mutation, String engine) {}
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public JsonNode previewPolicy(UUID id, JsonNode input) {
+        Case item = findCase(id);
+        var retained = item.replay() && !item.expired() ? evidence(item) : null;
+        if (retained == null || !retained.has("baselineObservation") || !retained.has("runObservation")
+                || retained.path("state").asString().equals("PENDING")) {
+            throw conflict("POLICY_PREVIEW_UNAVAILABLE", "Preview requires a settled replay case with retained observations.");
+        }
+        ApiInput.object(input, "", "policy");
+        if (!input.has("policy")) throw ApiError.invalid("/policy", "OBJECT_REQUIRED");
+        var draft = FixtureValidator.normalizePolicy(input.get("policy"));
+        var context = store.jdbc.sql("""
+                SELECT f.comparison_policy,f.headers,p.rules,r.declared_testbed,t.is_mutation,r.comparison_engine_version
+                FROM invariant.runs r
+                JOIN invariant.redaction_policy_revisions p ON (p.project_id,p.id)=(r.project_id,r.redaction_revision_id)
+                JOIN invariant.execution_tasks t ON (t.project_id,t.run_id)=(r.project_id,r.id)
+                JOIN invariant.test_case_revisions f ON (f.project_id,f.id)=(t.project_id,t.fixture_revision_id)
+                WHERE r.project_id=:project AND r.id=:run AND t.run_case_id=:case AND t.sample_index=0
+                """).param("project",item.project()).param("run",item.run()).param("case",id)
+                .query((row,n) -> new PreviewContext(json(row,"comparison_policy"),json(row,"rules"),
+                        json(row,"headers"),json(row,"declared_testbed"),row.getBoolean("is_mutation"),
+                        row.getString("comparison_engine_version"))).single();
+        if (!DeterministicComparator.VERSION.equals(context.engine())) {
+            throw conflict("POLICY_PREVIEW_UNAVAILABLE", "The original comparison engine is unavailable.");
+        }
+        var pinned = JSON.treeToValue(context.policy(),ComparisonPolicy.class);
+        var proposed = JSON.treeToValue(draft,ComparisonPolicy.class);
+        // A preview can only compare headers the original policy told the agent to capture.
+        if (!pinned.comparedHeaders().containsAll(proposed.comparedHeaders())) {
+            throw ApiError.invalid("/policy/comparedHeaders", "HEADER_NOT_CAPTURED");
+        }
+        var reference = RunEvidence.read(retained.get("baselineObservation"),pinned,context.rules(),context.requestHeaders());
+        var observed = RunEvidence.read(retained.get("runObservation"),pinned,context.rules(),context.requestHeaders());
+        var testbed = retained.path("observedTestbed");
+        boolean equivalent = comparable(context.testbed(),testbed,context.mutation())
+                && comparable(retained.path("baselineTestbed"),testbed,context.mutation());
+        var schema = retained.get("schema");
+        var evaluation = DeterministicComparator.evaluate(reference,observed,proposed,
+                schema == null ? null : ResponseSchema.compile(schema),
+                retained.path("schemaSource").asString().equals("INFERRED"),equivalent);
+        return JSON.valueToTree(evaluation);
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -411,6 +465,7 @@ class RunReadService {
         if (schema != null) {
             result.set("schema",schema);
         }
+        result.set("comparisonPolicy",json(rs,"comparison_policy"));
         return new Case(uuid(rs,"id"),uuid(rs,"project_id"),uuid(rs,"run_id"),uuid(rs,"baseline_id"),
                 uuid(rs,"fixture_revision_id"),uuid(rs,"task_result"),rs.getObject("created_at",OffsetDateTime.class),
                 rs.getString("mode").equals("REPLAY"),rs.getBoolean("expired"),result);

@@ -144,13 +144,8 @@ class ExecutionController {
                                     HttpServletRequest request, Principal member) throws IOException {
         JsonNode input = ApiInput.body(request);
         var actor = ci.authorize(request,"runs:submit");
-        var baseline = baselines.read(ExecutionStore.inputId(input,"baselineRevisionId"));
-        var project = ApiInput.id(baseline.body().path("projectId").asString());
-        if (actor == null) {
-            baselines.requireWorkspace(project, HostedWorkspace.projectWorkspace(request));
-        } else if (!project.equals(actor.project())) {
-            throw ApiError.notFound();
-        }
+        var project = baselines.replayProject(ExecutionStore.inputId(input,"baselineRevisionId"),
+                HostedWorkspace.projectWorkspace(request), actor);
         return accepted(baselines.schedule(project,actor == null ? member.getName() : null,
                 key,input,true,actor == null ? null : actor.id()));
     }
@@ -207,6 +202,11 @@ class ExecutionController {
         var result = ApiInput.id(id);
         ci.requireOwned(ci.authorize(request,"runs:read"),result,"result");
         return runs.result(result);
+    }
+
+    @PostMapping(value="/results/{id}/policy-preview", consumes="application/json")
+    JsonNode previewPolicy(@PathVariable String id, HttpServletRequest request) throws IOException {
+        return runs.previewPolicy(ApiInput.id(id),ApiInput.body(request,16384));
     }
 
     @GetMapping("/{collection:baselines|results}/{id}/reviews")

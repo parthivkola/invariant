@@ -2719,6 +2719,46 @@
         }
       }
     },
+    "/results/{resultId}/policy-preview": {
+      "post": {
+        "operationId": "previewCasePolicy",
+        "summary": "Preview a draft comparison policy against retained case observations",
+        "description": "Requires a settled replay case with both observations retained. Only headers captured by the pinned policy can be compared. The preview does not update the case, verdict, or policy revisions.",
+        "security": [{"browser": [], "csrf": []}],
+        "parameters": [
+          {"name": "resultId", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {
+            "type": "object",
+            "properties": {"policy": {"$ref": "#/components/schemas/ComparisonPolicy"}},
+            "required": ["policy"],
+            "additionalProperties": false
+          }}}
+        },
+        "responses": {
+          "200": {
+            "description": "Draft comparison",
+            "content": {"application/json": {"schema": {
+              "type": "object",
+              "properties": {
+                "findings": {"type": "array", "items": {"$ref": "#/components/schemas/Finding"}},
+                "evidenceComplete": {"type": "boolean"}
+              },
+              "required": ["findings", "evidenceComplete"]
+            }}}
+          },
+          "400": {"$ref": "#/components/responses/Error400"},
+          "401": {"$ref": "#/components/responses/Error401"},
+          "403": {"$ref": "#/components/responses/Error403"},
+          "404": {"$ref": "#/components/responses/Error404"},
+          "409": {"$ref": "#/components/responses/Error409"},
+          "413": {"$ref": "#/components/responses/Error413"},
+          "422": {"$ref": "#/components/responses/Error422"}
+        }
+      }
+    },
     "/runs/{runId}/report": {
       "get": {
         "operationId": "downloadReport",
@@ -4144,6 +4184,7 @@
           "fixtureRevisionId": {"type": "string", "minLength": 1},
           "comparisonPolicyRevisionId": {"type": "string", "minLength": 1},
           "redactionPolicyRevisionId": {"type": "string", "minLength": 1},
+          "comparisonPolicy": {"$ref": "#/components/schemas/ComparisonPolicy"},
           "name": {"type": "string", "minLength": 1},
           "mandatory": {"type": "boolean"},
           "state": {"type": "string", "enum": ["PENDING", "SUCCEEDED", "TERMINAL_ERROR"]},

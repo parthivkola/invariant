@@ -1,12 +1,14 @@
 # Hosted customer runbook
 
+**18 December 2026 update:** The hosted compute stack, disk, reserved IPv4, S3 buckets, and CloudWatch alarms were retired after the final database checkpoint was restored and the configuration archived privately. The Cognito identity directory is retained. A future hosted demo requires recreation and a new HTTPS URL. The former IP has been released. The deployment descriptions below record historical acceptance.
+
 ## Hosted service status
 
-The [Sydney beta](https://16.178.232.197) was recreated on 16 December 2026. It runs on EC2 instance `i-04f8391dfcfe01854` in stack `invariant-pilot` in `ap-southeast-2`. The reserved IPv4 allocation is `eipalloc-05dc193aff5f794b1`. The replacement uses the retained `invariant-customers` Cognito user pool, with public registration enabled and an updated HTTPS callback. The database starts empty. The earlier pilot's verified backup remains under `recovery/verified-postgres-backup-2026-12-15.dump` in the old transfer bucket. The previous IP has been released.
+The former Sydney beta was recreated on 16 December 2026. It runs on EC2 instance `i-04f8391dfcfe01854` in stack `invariant-pilot` in `ap-southeast-2`. The reserved IPv4 allocation is `eipalloc-05dc193aff5f794b1`. The replacement uses the retained `invariant-customers` Cognito user pool, with public registration enabled and an updated HTTPS callback. The database starts empty. The earlier pilot's verified backup remains under `recovery/verified-postgres-backup-2026-12-15.dump` in the old transfer bucket. The previous IP has been released.
 
 The installer runs through an authenticated Systems Manager session and checks the build bundle hash before unpacking. It reads the build bundle and protected environment from the private transfer bucket using a temporary, narrowly scoped instance policy. Both staging objects and that policy were removed after startup. PostgreSQL and Kafka listen on loopback. Redis is disabled. The live health check at `/actuator/health` returned JSON with `UP`. The revised checkout also routes `/actuator/health/liveness` and `/actuator/health/readiness` through Caddy and checks PostgreSQL in readiness. Verify both return JSON after deployment. [Installer](../deployment/ec2/install-hosted.sh) · [Audit verification](prd-project-audit.md#verification-in-this-review)
 
-The live signup page loaded over HTTPS. Two temporary, preverified users passed Cognito sign-in, first workspace creation and cross-workspace denial. A client-side Java agent then captured and approved the three Lamp Shop fixtures and replayed the clean, warning and breaking candidates against the Sydney control plane. A fresh customer verifying their own inbox and completing password recovery remain acceptance checks.
+The live signup page loaded over HTTPS. Two temporary, preverified users passed Cognito sign-in, first workspace creation and cross-workspace denial. A client-side Java agent then captured and approved the three Lamp Shop fixtures and replayed the clean, warning and breaking candidates against the Sydney control plane. On revision `4f72696`, a fresh tester reported receiving both the signup and password reset emails and keeping owner access to the same workspace after signing back in.
 
 For a pause, stop the EC2 instance and keep the reserved IP attached so the Cognito callback survives. Disk and reserved IPv4 charges can continue. For teardown, verify a current database backup, remove the `invariant-pilot` stack and release its separately allocated IP. Keep the Cognito stack only if retaining the customer identities. Check [AWS Settings](https://settings.aws.com/) for the project's credits and spend.
 
@@ -26,7 +28,25 @@ python3 scripts/smoke-hosted-workspaces.py
 npm --prefix frontend run build
 ```
 
-The smoke script starts and removes a fresh PostgreSQL 17 container and starts a loopback backend. Its local provider signs test ID tokens with a temporary key. The script checks database readiness, the callback and PKCE, distinct workspace owners, scoped reads and writes from two tabs, blocked project and nested-route access, invitation email matching, one-use redemption, revocation, and sign-out.
+The smoke script starts a loopback backend and a disposable Compose project with PostgreSQL 17, Kafka, and Redis. Its local provider signs test ID tokens with a temporary key. The script checks readiness, the callback and PKCE, denial of unverified email, and invitations and revocation. Two workspace owners then exercise import receipts, independent capture and replay, agent lease retries, CI exports, review and evidence access, pagination, and retention. The script removes its test containers and volumes afterward. [FR-00 tenant-isolation results](prd-project-audit.md#fr-00-tenant-isolation)
+
+## Verify signup and owner account recovery
+
+1. Open the running former Sydney beta in a private window. Choose **Create account** and use an unused address in an inbox you control.
+2. Confirm that Cognito prompts for the email code. Enter it in the browser, finish signing in, create a test workspace, and verify that you see the empty project view as owner.
+3. Sign out. From **Sign in**, choose **Forgot your password?** on the Cognito form. Use the reset code from the same inbox and set a new password.
+4. Sign in with the new password. Confirm that the same workspace opens and the owner controls are available. This checks that password recovery preserves the Cognito subject linked to the owner.
+
+Record which steps passed and any visible error. Keep email addresses, passwords, verification codes and reset codes out of the acceptance log.
+
+## Verify two hosted workspaces
+
+Workspace owners can open **Settings → Workspace members** as soon as they create a workspace. The invitation controls are available with an empty project list.
+
+1. In separate browser profiles, sign in with the first owner and register a second account with a different verified email. Create one workspace and one recognizable test project per owner.
+2. Confirm each workspace shows only its own project. While signed in as the second owner, open the first workspace’s project URL and verify that its details are unavailable.
+3. From the first workspace's Settings, invite the second account. Open the invitation in the second account’s browser. Accept it and verify that the first workspace now appears with member access. Switch back to the second account’s own workspace and confirm it still has owner controls there.
+4. Revoke the second account’s membership from the first workspace. Refresh the second account’s first-workspace tab and verify that it loses access. Confirm it still has access to its own workspace.
 
 ## Configure the production sign-in
 
@@ -40,7 +60,7 @@ The smoke script starts and removes a fresh PostgreSQL 17 container and starts a
    ```
 
    Store `INVARIANT_OIDC_CLIENT_ID`, `INVARIANT_OIDC_CLIENT_SECRET` and `INVARIANT_OIDC_ISSUER` in the protected server environment. The issuer points to the user pool rather than the hosted sign-in domain. Keep a separate pool and callback for live staging. The template applies the Invariant palette through Cognito classic CSS. Check the credential screens on staging.
-3. Build the React bundle. Once a signed release exists, set `VITE_INVARIANT_AGENT_RELEASES` to the repository's release page during the build to show the download link under **Settings → Client agents**.
+3. Build the React bundle. **Settings → Manage agents** provides the official agent download and verification instructions by default. Set `VITE_INVARIANT_AGENT_RELEASES` during the build only if you need to direct users to a different release location.
 4. Set `SPRING_PROFILES_ACTIVE=hosted`, `SERVER_FORWARD_HEADERS_STRATEGY=framework` and `INVARIANT_EDGE_CONFIG=Caddyfile.hosted` together. Use the existing EC2 Compose override and service unit. PostgreSQL, Kafka and optional Redis stay on private listeners. Run the application on loopback behind Caddy, which supplies HTTPS forwarding headers. The default edge configuration still serves the private pilot.
 5. Before inviting the public, validate the branded **Create account** and **Sign in** paths, email verification, password reset, first-workspace creation, and optional/contextual invitation acceptance. Use two newly self-registered users to check workspace isolation across browser and scoped credentials. Replay a private target with the released agent. Confirm logout, revocation, health, backup restore and a failing CI gate. Keep production registration disabled until staging acceptance passes.
 
@@ -72,7 +92,15 @@ See [GitHub artifact attestations](https://docs.github.com/en/actions/how-tos/se
 
 Use a dedicated project and the gate's one-fixture reference setup in the [CI guide](part-5-deployment-guide.md#4-capture-a-known-good-fixture-and-issue-the-ci-credential). Use your hosted workspace session in the browser to configure it and issue a scoped CI token. The bundled gate candidate serves one authenticated `GET /health` with its own testbed versions. The three-fixture Lamp Shop baseline is for the manual demo.
 
-Set `INVARIANT_BACKEND_URL=https://16.178.232.197`, `INVARIANT_BASELINE_ID` and `INVARIANT_CANDIDATE_ID` as GitHub Actions variables, and store the fresh token as the `INVARIANT_CI_TOKEN` secret. The previous deployment's project and token do not carry over to the new database. Dispatch the clean and breaking scenarios and check both reports. The test runner passed locally; this repository's GitHub-hosted workflow still needs fresh credentials for the replacement.
+Set `INVARIANT_BACKEND_URL=https://16.178.232.197`, `INVARIANT_BASELINE_ID` and `INVARIANT_CANDIDATE_ID` as GitHub Actions variables, and store the project-scoped token as the `INVARIANT_CI_TOKEN` secret. The current gate uses the `FR-08 Sydney release gate` project. [Hosted acceptance](part-5-deployment-guide.md#current-sydney-beta-verification) covers the clean, breaking and unavailable-worker runs. The acceptance token expires on 17 December 2026 at 11:17 UTC. Start the pilot and rotate the token before releasing again.
+
+## Prepare the customer testbed
+
+Use a deterministic seed and record the seed, dependency, settings and concurrency versions in both the baseline capture and replay. Have your CI workflow start the candidate, reset its data, and wait for readiness before invoking the Invariant gate. Use the same preparation on the known-good side. The Java agent reads target secrets locally. When tokens expire, refresh the secret from the customer secret store before starting the agent and restart the worker with the new value if needed. Keep mutation fixtures out of ordinary test runs unless the target can be reset and isolated. [Gate workflow and target setup](part-5-deployment-guide.md)
+
+## Account and workspace recovery
+
+Use Cognito password reset when the owner can access the verified inbox. An existing workspace owner can invite the user's replacement verified identity. If the sole owner permanently loses inbox access, document the report through a private support channel. Keep current authorization in place pending independently verified ownership and an approved, audited recovery process. An invitation to another workspace does not restore membership in the original workspace. The beta has exercised verified-inbox password reset. Sole-owner transfer and operator audit acceptance are open.
 
 ## Cost boundaries
 
